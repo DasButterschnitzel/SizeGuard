@@ -1,4 +1,4 @@
-# Passt ins Portal – Promo: Shotlist
+# Sizeguard (Arbeitstitel „Passt ins Portal“) – Promo: Shotlist
 20 s · 120 BPM · 40 Beats (1 Beat = 0,5 s) · Formate: 9x16 (primär), 16x9
 Musik: synthetisierter House-Bed, D-Dur (beats.py), Intro Beat 0–8, Hauptteil ab Beat 8, Ende ab Beat 36 · ohne Sprecher
 
@@ -16,7 +16,7 @@ App-Bildschirme (`assets/screens/roh_*.png`), keine nachgebauten Oberflächen.
 | 6 | 22–24 | 11,0–12,0 | „PDF erstellen.“ | `roh_erstellen.png` | kurzer Halt | Display schiebt zum Ergebnis | whoosh 22 |
 | 7 | 24–30 | 12,0–15,0 | „Passt.“ + Balken 15,6 → 4,7 MB | `roh_ergebnis.png`, Ergebniszeile als großer Ausschnitt | Ausschnitt springt groß nach vorn; grüner Moment; Balken schrumpft unter die 5-MB-Marke und wird grün | Display schiebt zu „Meine PDFs“ | bell 24, whoosh 26, bell 27,5 |
 | 8 | 30–36 | 15,0–18,0 | „Bleibt auf deinem Handy.“ + Chips: Offline · Ohne Konto · Ohne Abo · Ohne Werbung | `roh_meine_pdfs.png` | Chips springen nacheinander ein | alles fliegt nach oben raus, Logo baut sich auf | whoosh 30, blip 31/31,75/32,5/33,25 |
-| 9 | 36–40 | 18,0–20,0 | Endkarte: Logo, Name, „Fotos rein. PDF passt.“, „Für Android · einmalig 2,99 €“ | Logo (Vektor, `assets/logo.svg`) | Blatt fällt ein, drei Fotokarten fächern auf, Haken ploppt | – (Halt 2 s) | impact 36, bell 37,5, pop 38 |
+| 9 | 36–40 | 18,0–20,0 | Endkarte: Logo, Name „Sizeguard“, Claim „Passt ins Portal.“, Preis-Pille „einmalig 2,99 €“, „Für Android“ | Logo (Vektor, `assets/logo.svg`) | Blatt fällt ein, drei Fotokarten fächern auf, Name, Claim und Preis mit dem Impact, Haken ploppt auf 37 | – (Halt ca. 1,5 s) | impact 36, bell 37 (Stand Runde 5) |
 
 Formate:
 - 9x16: Überschrift oben im sicheren Bereich (y 250–560), Handy darunter mittig; Balken über dem Handy.

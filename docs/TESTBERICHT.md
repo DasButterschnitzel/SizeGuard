@@ -240,6 +240,19 @@ Was die Oberflächentests unter Robolectric konkret prüfen (`AppFlowTest`, `Scr
 dazwischen zu. Auf dem Gerät kommt zwischen zwei Touch-Ereignissen normalerweise ein Frame. Deshalb schicken die
 Tests jede Bewegung einzeln. Wie sich das Ziehen mit einem echten Finger anfühlt, ist **nicht geprüft**.
 
+### Mehrsprachigkeit (9 Sprachen)
+
+| Geprüft | Wie | Ergebnis |
+|---|---|---|
+| Alle 9 Sprachen laden ihre eigenen Texte | `LocalizationTest`: Dateiname je Sprache, Rückfall auf Englisch (z. B. Russisch) | ✅ |
+| Zahlen-, Listen- und Pluralformate | `LocalizationTest`: en „4.7 MB · under 5 MB · 7 pages“, de „4,7 MB · unter 5 MB · 7 Seiten“, fr „4,7 Mo · moins de 5 Mo“, pl 1 strona / 2 strony / 5 stron / 22 strony | ✅ |
+| Englische Oberfläche als Bild | `WerbeRohbildschirmeEnTest`: 7 Bildschirme mit englischen Texten; prüft „Sizeguard“ und „4.7 MB“ (Punkt als Dezimaltrenner) | ✅, Sichtprüfung der Bilder |
+| Vollständigkeit der Übersetzungen | Prüfskript (Platzhalter, Plurale, HTML, Längen) über alle 8 Übersetzungen | 0 Fehler, 4 Längenhinweise |
+| Lint `MissingQuantity` | Form „many“ für es, fr, it, pt-BR ergänzt (greift bei genau 1 000 000) | behoben |
+
+**Nicht geprüft:** Bildschirme in es, fr, it, nl, pl, pt-BR und tr als Bild (Umbrüche, abgeschnittene Texte), 200 %
+Schrift und TalkBack in diesen Sprachen, Lektorat durch Muttersprachler. Siehe [UEBERSETZUNG.md](UEBERSETZUNG.md).
+
 ## 6. Nicht gelaufen: offene Prüfungen
 
 Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf echten Geräten geprüft werden:
@@ -272,6 +285,8 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     - Gefühl, Vibration (`LongPress`, `SegmentTick`) und Auto-Scroll-Tempo auf echten Geräten;
     - ob Scrollen und langes Drücken sich in die Quere kommen.
 13. **„Meine PDFs“ über ein App-Update hinweg** und bei vollem Speicher.
+14. **Andere Sprachen als Deutsch und Englisch auf dem Bildschirm** (Umbrüche, Länge, 200 % Schrift, TalkBack-Ansagen)
+    und ein Lektorat durch Muttersprachler.
 
 ## 7. Weitere offene Punkte
 

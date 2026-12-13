@@ -1,10 +1,15 @@
-# Passt ins Portal
+# Sizeguard (Arbeitstitel „Passt ins Portal“)
 
 Android-App: Mehrere Handyfotos werden zu **einer sortierten, lesbaren PDF**, die **unter einer Dateigrenze** bleibt,
 etwa 5 MB für ein Upload-Portal.
 
 - Alles läuft auf dem Gerät: keine Internet-Berechtigung, kein Konto, keine Telemetrie.
-- Kotlin und Jetpack Compose. Deutsch.
+- Kotlin und Jetpack Compose.
+- 9 Sprachen: Deutsch, Englisch (Standard), Spanisch, Französisch, Italienisch, Niederländisch, Polnisch,
+  Portugiesisch (Brasilien), Türkisch. Alle Übersetzungen sind **KI-übersetzt und nur KI-lektoriert**, siehe
+  [Übersetzung](docs/UEBERSETZUNG.md).
+- Name **Sizeguard**: Ergebnis der Namensrecherche, Markenprüfung **vorläufig**, siehe
+  [Strategie](docs/STRATEGIE-INTERNATIONAL.md#name). Der Paketname ist noch `de.passtinsportal.app`.
 
 **Was die App kann:**
 
@@ -18,7 +23,7 @@ etwa 5 MB für ein Upload-Portal.
 
 **Status:** Version 0.1.0, Testversion.
 
-- Nicht veröffentlicht, nichts hochgeladen.
+- Nicht veröffentlicht, nichts hochgeladen, keine Werbung geschaltet.
 - Getestet nur automatisiert, auf dem Build-Rechner (JVM und Robolectric).
 - **Nicht** auf einem Emulator und **nicht** auf einem echten Gerät, siehe [Testbericht](docs/TESTBERICHT.md).
 
@@ -26,16 +31,16 @@ etwa 5 MB für ein Upload-Portal.
 
 | Datei | Paket | Was |
 |---|---|---|
-| `dist/PasstInsPortal-0.1.0-test.apk` | `de.passtinsportal.app.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
-| `dist/PasstInsPortal-0.1.0-debug.apk` | `de.passtinsportal.app.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
-| `dist/PasstInsPortal-0.1.0-release-unsigned.aab` | `de.passtinsportal.app` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
+| `dist/Sizeguard-0.1.0-test.apk` | `de.passtinsportal.app.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
+| `dist/Sizeguard-0.1.0-debug.apk` | `de.passtinsportal.app.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
+| `dist/Sizeguard-0.1.0-release-unsigned.aab` | `de.passtinsportal.app` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
 
 Prüfsummen: `dist/SHA256SUMS.txt`.
 
 Installieren (USB-Debugging an oder APK aufs Handy kopieren und öffnen):
 
 ```
-adb install dist/PasstInsPortal-0.1.0-test.apk
+adb install dist/Sizeguard-0.1.0-test.apk
 ```
 
 Die APKs sind mit einem Debug-Schlüssel aus der Build-Umgebung signiert. Der Schlüssel liegt nicht im Repo. Ist schon
@@ -102,6 +107,8 @@ docs/   Dokumentation (siehe unten), bilder/: Store-Motive und Kontrollbilder.
 dist/   Installierbare Test-APKs, vorbereitetes AAB, Prüfsummen.
 testmaterial/druckvorlagen/  Musterseiten zum Ausdrucken für den Nutzertest.
 tools/  Lesbarkeitsprüfung (OCR) und Kontaktbogen.
+marketing/  Marke (brand.json, Logo, Store-Icon), echte App-Bildschirme DE/EN (screens/), Werbebilder
+            (ads/src → ads/out, `node marketing/ads/render.cjs de|en`), Promo-Video (promo/, fertige Videos in video/).
 ```
 
 Der riskanteste Teil, die Größenlogik mit exakt vorhergesagter PDF-Größe, liegt in `core/`. Er ist dort ohne
@@ -116,6 +123,11 @@ Android-Gerät testbar.
 - [Store-Texte und Screenshot-Motive](docs/STORE-TEXTE.md)
 - [Prompts für App-Symbol und Funktionsgrafik (Nano Banana)](docs/STORE-GRAFIK-PROMPTS.md)
 - [Release-Checkliste (2,99 € / US$ 2.99)](docs/RELEASE-CHECKLISTE.md)
+- [Strategie international: Konkurrenz, Name, Sprachen, Preis](docs/STRATEGIE-INTERNATIONAL.md), Einzelberichte in
+  [docs/recherche/](docs/recherche/)
+- [Übersetzung: Sprachen, Ablauf, offene Fragen](docs/UEBERSETZUNG.md)
+- Marketing: [Copy-Deck und Werbebilder](marketing/ads/COPY.md), [Promo-Video: Shotlist](marketing/promo/docs/shotlist.md)
+  und [Prüfrunden](marketing/promo/docs/critique.md)
 - [Nutzertest: 15 Minuten, 5 Personen](docs/NUTZERTEST.md)
 - [Bibliotheken: Pflege, Lizenz, Kompatibilität](docs/BIBLIOTHEKEN.md)
 

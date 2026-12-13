@@ -62,7 +62,7 @@ const HITS = [
   [33.25, 'Chip 4', 'blip', { pitch: 'D7' }],
   [35.5, 'alles raus', 'whoosh', { len: 0.5 }],
   [36, 'Endkarte', 'impact'],
-  [37, 'Haken', 'bell', { pitch: 'D6' }],   // allein in der leisen Musik nach dem Schlusston
+  [37, 'Haken', 'bell', { pitch: 'A6', gain: 0.5 }],   // allein in der leisen Musik nach dem Schlusston
 ];
 
 // ---------------------------------------------------------------- Layout je Format
