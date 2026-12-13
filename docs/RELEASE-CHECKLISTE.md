@@ -47,9 +47,14 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 - [ ] **Data-Safety-Formular**: Pflicht, auch wenn keine Daten erhoben werden. Entwurf in
   [DATENSCHUTZ-TECHNIK.md](DATENSCHUTZ-TECHNIK.md#3-entwurf-data-safety-angaben-play-console). **[prüfen]**
 - [ ] **Datenschutzerklärung**:
-  - Pflicht für alle Apps: öffentliche URL (keine PDF) in der Play Console plus Link in der App. **[prüfen]**
-  - Entwurf liegt in DATENSCHUTZ-TECHNIK.md. **[recht]**
-  - **Der Link in der App fehlt noch** und muss eingebaut werden.
+  - Pflicht für alle Apps: öffentliche URL (keine PDF) in der Play Console, dazu in der App ein Link **oder der
+    Text**. **[prüfen]**
+  - [x] In der App: vollständiger Text unter „Datenschutz & Info“, ohne Internet. Ein Test prüft, dass er erreichbar
+    ist.
+  - [ ] Drei Platzhalter in `strings.xml` füllen: Verantwortlicher, Bestelldaten von Google, Betroffenenrechte.
+    **[recht]**
+  - [ ] Denselben Text als öffentliche Webseite veröffentlichen und die URL in der Play Console eintragen.
+  - Entwurf und Begründung: [DATENSCHUTZ-TECHNIK.md](DATENSCHUTZ-TECHNIK.md#in-der-app-oder-als-link).
 - [ ] **Inhaltseinstufung (IARC-Fragebogen)**, **Zielgruppe** (Erwachsene; keine Kinder-App), **Werbung: nein**,
   **App-Zugriff: keine Anmeldung nötig**.
 - [ ] **Keine falsche Behördennähe**:
@@ -101,7 +106,7 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   jarsigner -verify app/build/outputs/bundle/release/app-release.aab
   ```
   Ohne diese Variablen entsteht ein **unsigniertes** AAB. So ist es im Repo vorbereitet:
-  `app-release.aab`, 3.574.894 Bytes, unsigniert, **nicht hochgeladen**.
+  `app-release.aab`, 3.686.843 Bytes, unsigniert, **nicht hochgeladen**.
 - [ ] `versionCode` (derzeit 1) bei jedem Upload erhöhen und `versionName` (0.1.0) pflegen.
 - [ ] R8-Build vor dem Upload **auf Geräten testen**:
   - Die QA-Variante (`assembleQa`) entspricht dem Release, ist aber mit dem Debug-Schlüssel signiert.
@@ -112,11 +117,13 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 ## E. Store-Eintrag
 
 - [x] Texte (Entwurf): [STORE-TEXTE.md](STORE-TEXTE.md)
-- [x] 3 Telefon-Screenshots 1080 × 1920 in `docs/bilder/store_*.png`. Google verlangt mindestens 2.
+- [x] 5 Telefon-Screenshots 1080 × 1920 in `docs/bilder/store_*.png`: Ergebnis, Seiten, Ziehen, Limit,
+  „Meine PDFs“. Google verlangt mindestens 2.
 - [ ] Offenlegung zu Motiv 1: Beispielwert 4,6 MB, gemessen wurden 4,7 MB. Entscheiden, ob ein echter Wert gezeigt
   werden soll (siehe STORE-TEXTE.md).
-- [ ] Hi-Res-Icon 512 × 512 PNG (noch nicht erstellt).
-- [ ] Feature-Grafik 1024 × 500 (noch nicht erstellt).
+- [ ] Hi-Res-Icon 512 × 512 PNG: noch nicht erstellt. Prompts für Nano Banana liegen in
+  [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
+- [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda.
 - [ ] Kontakt-E-Mail für den Store-Eintrag.
 
 ## F. Pflicht-Testrunde vor der Produktion
@@ -138,9 +145,14 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 
 ## G. Technische Restpunkte vor Version 1.0
 
-- [ ] Link zur Datenschutzerklärung in der App, z. B. „Über die App“ mit Version, Datenschutz und Lizenzhinweisen der
-  Open-Source-Bibliotheken (Apache-2.0: Lizenztext beilegen, siehe [BIBLIOTHEKEN.md](BIBLIOTHEKEN.md)).
-- [ ] „Neu beginnen“ soll auch ältere PDFs aus dem Cache löschen, außer einer gerade geteilten (siehe
-  DATENSCHUTZ-TECHNIK.md).
-- [ ] Entscheidung zu Drag & Drop beim Umsortieren (optional).
+- [x] „Datenschutz & Info“ in der App: Datenschutzerklärung, Version, Open-Source-Bibliotheken und Apache-2.0-Lizenztext
+  (siehe [BIBLIOTHEKEN.md](BIBLIOTHEKEN.md)).
+- [x] Fertige PDFs bleiben in „Meine PDFs“, bis die Person sie löscht. Der 24-Stunden-Cache entfällt.
+- [x] Umsortieren per Ziehen: am Griff sofort, auf der Karte nach langem Druck, mit Auto-Scroll am Rand. Die Pfeile
+  und TalkBack-Aktionen bleiben.
+- [ ] Auf Geräten prüfen:
+  - Ziehen mit Finger: Gefühl, Vibration, Auto-Scroll, Konflikt mit Scrollen;
+  - Teilen aus Galerie, Google Fotos und Dateien-App in die App: ein und mehrere Bilder, auch während die App offen
+    ist;
+  - „Meine PDFs“ nach Neustart und App-Update.
 - [ ] Lint-Warnungen prüfen (derzeit 0 Fehler, 7 Warnungen; siehe Testbericht).

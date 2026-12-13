@@ -30,6 +30,11 @@ Systemdienste außerhalb der App:
     `com.google.android.gms.metadata.ModuleDependencies` im Manifest.
   - Ohne diese Nachrüstung öffnet sich die Dokumentauswahl des Systems.
   - Die App bekommt nur die ausgewählten Bilder.
+- **Teilen an die App:**
+  - Die App steht im Teilen-Menü anderer Apps als „Zu PDF (Passt ins Portal)“, aber nur für Bilder
+    (`ACTION_SEND` und `ACTION_SEND_MULTIPLE` mit `image/*`).
+  - Sie bekommt dabei nur die geteilten Bilder, mit einer vorübergehenden Leseberechtigung der teilenden App.
+  - Die Bilder werden wie bei der Fotoauswahl sofort in den Entwurf kopiert. Defekte Dateien werden einzeln gemeldet.
 - **Speichern und Teilen:**
   - Speichern läuft über den Systemdialog „Speichern unter“ (Storage Access Framework).
   - Teilen läuft über das Teilen-Menü des Systems.
@@ -41,16 +46,20 @@ Systemdienste außerhalb der App:
 |---|---|---|---|
 | Kopien der ausgewählten Fotos (unverändert, mit allen Metadaten des Originals) und Seitenliste `entwurf.json` | `noBackupFilesDir/entwurf` | nie | bei „Neu beginnen“ sofort. Einzelne Fotos, die zu keiner Seite mehr gehören (z. B. entfernt), beim nächsten App-Start, wenn sie älter als 10 Minuten sind |
 | Arbeitsdateien während des Exports | `cacheDir/arbeit` | nie | vom Export selbst, auch bei Abbruch und Fehler. Reste nach einem Absturz beim nächsten App-Start |
-| Fertige PDFs | `cacheDir/export/<Zeit>-<Zufall>/<Name>.pdf` | nie | beim App-Start, wenn älter als 24 Stunden. Nach jedem Export die älteren als 24 Stunden, außer dem gerade angezeigten Ergebnis |
-| Miniaturen | nur im Arbeitsspeicher (max. 24 MB) | – | mit dem App-Prozess |
+| Fertige PDFs („Meine PDFs“) | `filesDir/ablage/<Zeit>-<Zufall>/<Name>.pdf` plus `info.json` (Seitenzahl, geprüftes Limit, Zeitpunkt) | nie | **nur durch die Person:** „Löschen“ bzw. „Alle löschen“ in „Meine PDFs“, oder Deinstallation. Halbfertige Exporte ohne `info.json` (Absturz) beim nächsten App-Start, wenn älter als 10 Minuten |
+| PDFs aus früheren Testbuilds (vor „Meine PDFs“) | `cacheDir/export` | nie | beim App-Start vollständig |
+| Miniaturen | nur im Arbeitsspeicher (Seiten max. 24 MB, „Meine PDFs“ max. 8 MB) | – | mit dem App-Prozess |
 | Originalfotos | wo sie liegen (Galerie, Cloud-Anbieter …) | – | **werden nie verändert oder gelöscht** |
 
-Warum die PDFs 24 Stunden bleiben und je Export einen eigenen Ordner haben:
+Warum fertige PDFs bleiben („Meine PDFs“) und je Export einen eigenen Ordner haben:
 
-- Beim Teilen liest die Ziel-App die Datei oft erst später, etwa eine Mail-App beim Senden.
-- Ein neuer Export mit gleichem Namen überschreibt deshalb nie eine Datei, die gerade geteilt wird.
-- Kein laufender Export wird gelöscht. Beim App-Start läuft noch keiner, und nach einem Export wird nur Älteres
-  gelöscht.
+- Portale verlangen oft dieselben Unterlagen mehrmals, oder ein Upload schlägt fehl. Die geprüfte PDF soll ohne neuen
+  Export wieder teilbar sein. Das war der Wunsch nach einer „lokalen Wallet“.
+- `filesDir` statt `cacheDir`, weil Android den Cache bei Speichermangel ohne Rückfrage leeren darf.
+- Beim Teilen liest die Ziel-App die Datei oft erst später, etwa eine Mail-App beim Senden. Ein neuer Export mit
+  gleichem Namen überschreibt nie eine vorhandene Datei.
+- Erst wenn der Export erfolgreich geprüft ist, schreibt die App `info.json`. Ohne diese Datei taucht nichts in der
+  Liste auf.
 
 Wichtig für die Datenschutzerklärung:
 
@@ -59,12 +68,15 @@ Wichtig für die Datenschutzerklärung:
   - Sie bleiben im privaten App-Speicher und landen **nicht** in der PDF.
   - Die PDF enthält nur neu kodierte Bilddaten. Tests bestätigen: kein EXIF, keine Kameradaten, kein PDF-Info-Eintrag,
     kein XMP.
-- „Neu beginnen“ löscht den Entwurf sofort, **nicht aber** die letzte PDF im Cache.
-  - Diese wird erst nach 24 Stunden beim nächsten App-Start gelöscht.
-  - Android kann den Cache bei Speichermangel jederzeit leeren.
-  - Wird die App nicht mehr geöffnet, bleibt die PDF im privaten Cache, bis das System ihn leert oder die App
-    deinstalliert wird.
-  - Mögliche Verbesserung: „Neu beginnen“ löscht auch alte PDFs, außer einer gerade geteilten.
+  - Ein Robolectric-Test schreibt GPS-Ort, Kamerahersteller, Modell und Aufnahmezeit in ein Testfoto, exportiert
+    es mit der Android-Kodierung und findet danach weder diese Werte noch ein APP1-Segment (EXIF/XMP) in der PDF.
+    Auf einem echten Gerät ist das nicht geprüft. Dort kodiert dieselbe Funktion (`Bitmap.compress`).
+- „Neu beginnen“ löscht den Entwurf sofort, **nicht** die fertigen PDFs. Diese bleiben in „Meine PDFs“, bis die
+  Person sie löscht.
+  - Der Hinweis steht in der App an drei Stellen: im Ergebnis („liegt jetzt auch in ‚Meine PDFs‘ – nur auf diesem
+    Gerät“), oben in „Meine PDFs“ und in der Datenschutzerklärung.
+  - Löschen in der App entfernt den ganzen Ordner des Eintrags sofort. Ob Teile physisch auf dem Speicherchip
+    überschreibbar bleiben, entscheidet Android bzw. das Dateisystem. Dazu macht die App keine Zusage.
 - Beim Deinstallieren löscht Android alle genannten Ordner.
 
 **Backups:**
@@ -108,13 +120,14 @@ Netzwerkzugriff. Kopien lassen sich also technisch weitergeben. Das ist bewusst 
 > **Kurz:** Die App verarbeitet deine Fotos ausschließlich auf deinem Gerät. Sie hat keine Internet-Berechtigung,
 > überträgt nichts an uns oder Dritte, nutzt keine Analyse- oder Werbedienste und legt kein Konto an.
 >
-> **Welche Daten:** Die Fotos, die du in der Fotoauswahl deines Geräts auswählst. Die App kopiert sie in ihren
-> privaten Speicher, damit dein Entwurf erhalten bleibt. Daraus erstellt sie auf dem Gerät eine PDF. Ort- und
-> Kameradaten aus den Fotos übernimmt sie nicht in die PDF.
+> **Welche Daten:** Nur die Fotos, die du selbst auswählst oder mit „Teilen“ an die App schickst. Die App kopiert
+> sie in ihren privaten Speicher, damit dein Entwurf erhalten bleibt. Daraus erstellt sie auf dem Gerät eine PDF.
+> Ort und Kameradaten aus den Fotos übernimmt sie nicht in die PDF. Auf deine übrige Galerie hat die App keinen
+> Zugriff.
 >
-> **Speicherdauer:** Den Entwurf löscht „Neu beginnen“. Erstellte PDFs löscht die App nach spätestens 24 Stunden beim
-> nächsten Start aus ihrem Zwischenspeicher. Beim Deinstallieren entfernt Android alle Daten der App. Deine
-> Originalfotos verändert oder löscht die App nicht.
+> **Speicherdauer:** Entwurf: bis du „Neu beginnen“ wählst. Fertige PDFs: in „Meine PDFs“, bis du sie dort löschst.
+> Alles liegt im privaten Speicher der App, ist von Android-Backups und der Übertragung auf ein neues Gerät
+> ausgeschlossen und wird beim Deinstallieren gelöscht. Deine Originalfotos verändert oder löscht die App nicht.
 >
 > **Weitergabe:** Nur wenn du selbst „Teilen“ oder „Speichern“ wählst, und nur an das Ziel, das du auswählst. Für die
 > weitere Verarbeitung dort ist der jeweilige Anbieter verantwortlich.
@@ -129,9 +142,24 @@ Netzwerkzugriff. Kopien lassen sich also technisch weitergeben. Das ist bewusst 
 >
 > Stand: [Datum]
 
-Google verlangt die Erklärung als **öffentlich erreichbare Webseite**, nicht als PDF, und zusätzlich einen Link in
-der App **[prüfen]**.
+### In der App oder als Link?
 
-- Derzeit gibt es in der App keinen solchen Link.
-- Er würde als Text-URL ohne Netzwerkzugriff funktionieren und den Browser öffnen.
-- Das ist vor der Veröffentlichung nachzurüsten.
+Beides wird gebraucht, aber an verschiedenen Stellen **[prüfen]**:
+
+- **In der App:** Google verlangt einen Link **oder den Text** der Datenschutzerklärung in der App. Die App zeigt den
+  vollständigen Text unter „Datenschutz & Info“ (Startbildschirm und Menü der Seitenliste), ohne Internet. Ein
+  Link ist nicht nötig.
+- **In der Play Console:** Dort ist zusätzlich eine **öffentlich erreichbare URL** Pflicht (keine PDF), z. B. eine
+  einfache Seite auf der eigenen Website oder GitHub Pages mit demselben Text.
+- Quellen: [Nutzerdaten-Richtlinie](https://support.google.com/googleplay/android-developer/answer/10144311),
+  [Datenschutzerklärung angeben](https://support.google.com/googleplay/android-developer/answer/9859455).
+  Gelesen wurden nur Suchauszüge.
+
+Der Text in der App (`res/values/strings.xml`, `privacy_*`) entspricht diesem Entwurf. Vor der Veröffentlichung sind
+dort **drei Platzhalter** zu füllen bzw. rechtlich zu prüfen:
+
+- Verantwortlicher (Name, Anschrift, E-Mail);
+- welche Bestelldaten Google beim Kauf weitergibt;
+- Rechte der betroffenen Person.
+
+Sonst zeigt die App die eckigen Klammern.

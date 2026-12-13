@@ -6,6 +6,16 @@ etwa 5 MB für ein Upload-Portal.
 - Alles läuft auf dem Gerät: keine Internet-Berechtigung, kein Konto, keine Telemetrie.
 - Kotlin und Jetpack Compose. Deutsch.
 
+**Was die App kann:**
+
+- Fotos über die Fotoauswahl des Systems holen oder per „Teilen“ aus anderen Apps bekommen.
+- Seiten per Ziehen, Pfeilen oder TalkBack sortieren, drehen und entfernen.
+- Eine PDF unter 2, 5, 10 MB oder einem eigenen Limit erstellen und die fertige Datei messen.
+- Die PDF mit Zoom ansehen, teilen und speichern.
+- **„Meine PDFs“:** Fertige PDFs bleiben lokal, bis man sie löscht. Man kann sie erneut teilen, speichern,
+  umbenennen oder löschen.
+- **„Datenschutz & Info“:** Datenschutzerklärung, Version und Open-Source-Lizenzen stehen direkt in der App.
+
 **Status:** Version 0.1.0, Testversion.
 
 - Nicht veröffentlicht, nichts hochgeladen.
@@ -51,7 +61,7 @@ Debug-, Test- und Release-Paket haben verschiedene Paketnamen und können nebene
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleQa           # app/build/outputs/apk/qa/app-qa.apk (R8, Debug-Signatur)
 ./gradlew :app:bundleRelease        # app/build/outputs/bundle/release/app-release.aab
-./gradlew :core:test :app:testDebugUnitTest   # alle 63 automatischen Tests
+./gradlew :core:test :app:testDebugUnitTest   # alle 77 automatischen Tests
 ./gradlew :app:lintDebug
 ```
 
@@ -101,9 +111,10 @@ Android-Gerät testbar.
 
 - [Größenlogik](docs/GROESSENLOGIK.md): MB-Definition, Puffer, Qualitätsleiter, Lesbarkeits-Untergrenze, Randfälle.
 - [Testbericht](docs/TESTBERICHT.md): Eingangs- und Exportgrößen, Qualität, was **nicht** getestet wurde, offene Punkte.
-- [Datenschutz – technischer Stand](docs/DATENSCHUTZ-TECHNIK.md): Speicherorte, Aufräumen, Backups, Entwurf für
-  Data Safety und Datenschutzerklärung.
+- [Datenschutz – technischer Stand](docs/DATENSCHUTZ-TECHNIK.md): Speicherorte, „Meine PDFs“, Backups, Entwurf
+  für Data Safety und Datenschutzerklärung, und ob ein Link nötig ist oder der Text in der App reicht.
 - [Store-Texte und Screenshot-Motive](docs/STORE-TEXTE.md)
+- [Prompts für App-Symbol und Funktionsgrafik (Nano Banana)](docs/STORE-GRAFIK-PROMPTS.md)
 - [Release-Checkliste (4,99 €)](docs/RELEASE-CHECKLISTE.md)
 - [Nutzertest: 15 Minuten, 5 Personen](docs/NUTZERTEST.md)
 - [Bibliotheken: Pflege, Lizenz, Kompatibilität](docs/BIBLIOTHEKEN.md)

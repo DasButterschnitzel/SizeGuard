@@ -21,8 +21,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -33,8 +36,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.passtinsportal.app.R
 import de.passtinsportal.app.data.ImportProblem
+import de.passtinsportal.app.ui.screens.ConfirmDialog
 import de.passtinsportal.app.ui.screens.ErrorScreen
 import de.passtinsportal.app.ui.screens.ExportingScreen
+import de.passtinsportal.app.ui.screens.InfoScreen
+import de.passtinsportal.app.ui.screens.LibraryScreen
 import de.passtinsportal.app.ui.screens.PagesScreen
 import de.passtinsportal.app.ui.screens.PreviewScreen
 import de.passtinsportal.app.ui.screens.ResultScreen
@@ -61,15 +67,23 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
     val launchPicker = {
         pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
+    // Welche Datei gerade über „Speichern unter" gesichert wird (übersteht eine neu erzeugte Activity).
+    var savePath by rememberSaveable { mutableStateOf<String?>(null) }
     val saveDocument = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-        val file = vm.resultFile
-        if (uri != null && file != null) {
+        val file = savePath?.let(::File)
+        savePath = null
+        if (uri != null && file != null && file.exists()) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { copyAndVerify(context, file, uri) }
-                vm.onSaved(ok)
+                vm.onSaved(ok, file.name)
             }
         }
     }
+    val saveFile = { file: File ->
+        savePath = file.path
+        saveDocument.launch(file.name)
+    }
+    val shareFile = { file: File -> share(context, file) { vm.onShareFailed() } }
 
     BackHandler(enabled = state.screen !in setOf(Screen.START, Screen.PAGES)) { vm.onBack() }
 
@@ -79,6 +93,8 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
     val savedText = (state.message as? UiMessage.Saved)?.let { stringResource(R.string.saved, it.fileName) }
     val saveFailedText = stringResource(R.string.save_failed)
     val shareFailedText = stringResource(R.string.share_failed)
+    val deletedText = (state.message as? UiMessage.Deleted)?.let { stringResource(R.string.deleted, it.fileName) }
+    val renameFailedText = stringResource(R.string.rename_failed)
     LaunchedEffect(state.message) {
         val m = state.message ?: return@LaunchedEffect
         // Eigener Scope: consumeMessage() ändert den Schlüssel dieses Effekts und würde eine hier
@@ -92,13 +108,21 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
                 is UiMessage.Saved -> snackbar.showSnackbar(savedText!!)
                 UiMessage.SaveFailed -> snackbar.showSnackbar(saveFailedText)
                 UiMessage.ShareFailed -> snackbar.showSnackbar(shareFailedText)
+                is UiMessage.Deleted -> snackbar.showSnackbar(deletedText!!)
+                UiMessage.RenameFailed -> snackbar.showSnackbar(renameFailedText)
             }
         }
         vm.consumeMessage()
     }
 
     when (state.screen) {
-        Screen.START -> StartScreen(importing = state.importing, onAddPhotos = launchPicker)
+        Screen.START -> StartScreen(
+            importing = state.importing,
+            onAddPhotos = launchPicker,
+            libraryCount = state.library.size,
+            onOpenLibrary = vm::openLibrary,
+            onOpenInfo = vm::openInfo,
+        )
         Screen.PAGES -> PagesScreen(
             pages = state.pages,
             importing = state.importing,
@@ -110,6 +134,8 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             onRemove = vm::removePage,
             onStartOver = vm::askStartOver,
             onNext = vm::goToSettings,
+            onOpenLibrary = vm::openLibrary,
+            onOpenInfo = vm::openInfo,
         )
         Screen.SETTINGS -> SettingsScreen(
             pageCount = state.pages.size,
@@ -130,16 +156,33 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             ResultScreen(
                 result = result,
                 snackbarHostState = snackbar,
-                loadFirstPage = { vm.renderPreview(0, 1000) },
-                onShare = { share(context, result.file) { vm.onShareFailed() } },
-                onSave = { saveDocument.launch(result.file.name) },
-                onPreview = vm::openPreview,
+                loadFirstPage = { vm.renderResultFirstPage(1000) },
+                onShare = { shareFile(result.file) },
+                onSave = { saveFile(result.file) },
+                onPreview = { vm.openPreview() },
                 onEditPages = vm::goToPages,
+                onOpenLibrary = vm::openLibrary,
             )
         }
-        Screen.PREVIEW -> (state.result as? ExportResult.Success)?.let { result ->
-            PreviewScreen(result.pageCount, renderPage = vm::renderPreview, onClose = vm::closePreview)
+        Screen.PREVIEW -> state.preview?.let { preview ->
+            PreviewScreen(preview.pageCount, renderPage = vm::renderPreview, onClose = vm::closePreview)
         }
+        Screen.LIBRARY -> LibraryScreen(
+            entries = state.library,
+            snackbarHostState = snackbar,
+            loadThumbnail = vm::libraryThumbnail,
+            onBack = vm::closeOverlay,
+            onView = { vm.openPreview(it) },
+            onShare = { shareFile(it.file) },
+            onSave = { saveFile(it.file) },
+            onRename = vm::askRename,
+            onDelete = vm::askDelete,
+            onDeleteAll = vm::askDeleteAll,
+            renamingId = state.renaming?.id,
+            onRenameConfirm = vm::rename,
+            onRenameCancel = vm::dismissLibraryDialog,
+        )
+        Screen.INFO -> InfoScreen(onBack = vm::closeOverlay)
         Screen.TOO_LARGE -> (state.result as? ExportResult.TooLarge)?.let { result ->
             TooLargeScreen(result, onUseLimit = vm::useLimitAndRetry, onChangeLimit = vm::goToSettings, onEditPages = vm::goToPages)
         }
@@ -149,6 +192,24 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
     }
 
     if (state.importProblems.isNotEmpty()) ImportProblemsDialog(state.importProblems, vm::dismissImportProblems)
+    state.confirmDelete?.let { entry ->
+        ConfirmDialog(
+            title = stringResource(R.string.delete_title, entry.name),
+            text = stringResource(R.string.delete_text),
+            confirm = stringResource(R.string.delete),
+            onConfirm = { vm.delete(entry) },
+            onDismiss = vm::dismissLibraryDialog,
+        )
+    }
+    if (state.confirmDeleteAll) {
+        ConfirmDialog(
+            title = stringResource(R.string.delete_all_title),
+            text = stringResource(R.string.delete_all_text),
+            confirm = stringResource(R.string.delete_all),
+            onConfirm = vm::deleteAll,
+            onDismiss = vm::dismissLibraryDialog,
+        )
+    }
     if (state.confirmStartOver) {
         AlertDialog(
             onDismissRequest = vm::dismissStartOver,

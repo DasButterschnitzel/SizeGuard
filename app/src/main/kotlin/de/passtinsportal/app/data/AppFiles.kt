@@ -2,7 +2,6 @@ package de.passtinsportal.app.data
 
 import android.content.Context
 import java.io.File
-import java.util.UUID
 
 /**
  * Ablageorte und Aufräum-Strategie (siehe docs/DATENSCHUTZ-TECHNIK.md):
@@ -12,38 +11,22 @@ import java.util.UUID
  *   zu keiner Seite mehr gehören, beim nächsten App-Start.
  * - Arbeitsdateien eines Exports: cacheDir/arbeit. Der Export löscht sie selbst (auch bei Abbruch);
  *   übrig gebliebene Reste (z. B. nach Absturz) beim nächsten App-Start, wenn kein Export läuft.
- * - Fertige PDFs: cacheDir/export/<eindeutig>/<Name>.pdf – eigener Ordner je Export, damit ein
- *   gleicher Dateiname nie eine gerade geteilte Datei überschreibt. Gelöscht beim App-Start, wenn
- *   älter als 24 Stunden und nicht das aktuell angezeigte Ergebnis. Die 24 Stunden schützen
- *   Dateien, die eine andere App nach dem Teilen noch verzögert liest.
+ * - Fertige PDFs: „Meine PDFs" in filesDir/ablage (siehe [PdfLibrary]). Sie bleiben, bis die Person
+ *   sie löscht; nicht im Backup. Abgebrochene Exporte werden beim nächsten App-Start entfernt.
  * - Originalfotos werden nur gelesen, nie verändert.
  */
 class AppFiles(context: Context) {
     val draftDir: File = File(context.noBackupFilesDir, "entwurf")
     val workDir: File = File(context.cacheDir, "arbeit")
-    val exportRoot: File = File(context.cacheDir, "export")
+    val libraryRoot: File = File(context.filesDir, "ablage")
+
+    /** Export-Ordner der Version 0.1.0 (Cache, 24 h). Wird beim Start einmalig entfernt. */
+    val legacyExportDir: File = File(context.cacheDir, "export")
 
     fun draftFile(name: String) = File(draftDir, name)
 
-    /** Neuer, eindeutiger Ort für eine fertige PDF mit dem gewünschten Dateinamen. */
-    fun newExportFile(fileName: String, now: Long = System.currentTimeMillis()): File {
-        val dir = File(exportRoot, "$now-${UUID.randomUUID().toString().take(8)}")
-        dir.mkdirs()
-        return File(dir, fileName)
-    }
-
     fun cleanWorkDir() {
         workDir.listFiles()?.forEach { it.deleteRecursively() }
-    }
-
-    /** Löscht Export-Ordner älter als [maxAgeMs], außer dem von [keep]. */
-    fun cleanExports(keep: File?, now: Long = System.currentTimeMillis(), maxAgeMs: Long = EXPORT_MAX_AGE_MS) {
-        val keepDir = keep?.parentFile
-        exportRoot.listFiles()?.forEach { dir ->
-            if (dir == keepDir) return@forEach
-            val created = dir.name.substringBefore('-').toLongOrNull() ?: dir.lastModified()
-            if (now - created > maxAgeMs) dir.deleteRecursively()
-        }
     }
 
     /**
@@ -62,7 +45,6 @@ class AppFiles(context: Context) {
     }
 
     companion object {
-        const val EXPORT_MAX_AGE_MS = 24L * 60 * 60 * 1000
         const val ORPHAN_MIN_AGE_MS = 10L * 60 * 1000
     }
 }

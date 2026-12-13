@@ -17,7 +17,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListItemInfo
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -28,8 +33,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,8 +51,26 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -56,9 +82,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
 import de.passtinsportal.app.data.DraftPage
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun StartScreen(importing: Boolean, onAddPhotos: () -> Unit) {
+fun StartScreen(
+    importing: Boolean,
+    onAddPhotos: () -> Unit,
+    libraryCount: Int = 0,
+    onOpenLibrary: () -> Unit = {},
+    onOpenInfo: () -> Unit = {},
+) {
     Scaffold { padding ->
         Column(
             Modifier
@@ -96,11 +129,19 @@ fun StartScreen(importing: Boolean, onAddPhotos: () -> Unit) {
                     icon = painterResource(R.drawable.ic_photo),
                 )
             }
+            if (libraryCount > 0) {
+                SecondaryButton(
+                    stringResource(R.string.library_open_count, libraryCount),
+                    onClick = onOpenLibrary,
+                    icon = painterResource(R.drawable.ic_folder),
+                )
+            }
             Text(
                 stringResource(R.string.start_privacy),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            TextButton(onClick = onOpenInfo) { Text(stringResource(R.string.info_title)) }
         }
     }
 }
@@ -118,13 +159,62 @@ fun PagesScreen(
     onRemove: (Int) -> Unit,
     onStartOver: () -> Unit,
     onNext: () -> Unit,
+    onOpenLibrary: () -> Unit = {},
+    onOpenInfo: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
+    val haptics = LocalHapticFeedback.current
+    val currentPages by rememberUpdatedState(pages)
+    val currentOnMove by rememberUpdatedState(onMove)
+    val drag = remember(listState) {
+        PageDragState(
+            listState = listState,
+            pageKeys = { currentPages.map { it.id } },
+            onMove = { from, to -> currentOnMove(from, to - from) },
+            onSwap = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) },
+        )
+    }
+    // Auto-Scroll, solange die gezogene Seite über den Rand ragt (auch wenn der Finger stillsteht).
+    // Läuft nur am Rand; in der Mitte wartet nichts auf Frames.
+    val edgeSpeedPx = with(LocalDensity.current) { 14.dp.toPx() }
+    LaunchedEffect(drag.draggingKey) {
+        if (drag.draggingKey == null) return@LaunchedEffect
+        snapshotFlow { drag.edgeOverscroll() != 0f }.collectLatest { atEdge ->
+            while (atEdge) {
+                withFrameNanos { }
+                val over = drag.edgeOverscroll()
+                if (over == 0f) break
+                val consumed = listState.scrollBy((over / 6f).coerceIn(-edgeSpeedPx, edgeSpeedPx))
+                drag.checkSwap()
+                if (consumed == 0f) break // Listenende erreicht
+            }
+        }
+    }
+    var menuOpen by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(pagesText(pages.size), modifier = Modifier.semantics { heading() }) },
-                actions = { TextButton(onClick = onStartOver) { Text(stringResource(R.string.start_over)) } },
+                actions = {
+                    IconButton(onClick = onOpenLibrary) {
+                        Icon(painterResource(R.drawable.ic_folder), contentDescription = stringResource(R.string.library_title))
+                    }
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.start_over)) },
+                                onClick = { menuOpen = false; onStartOver() },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.info_title)) },
+                                onClick = { menuOpen = false; onOpenInfo() },
+                            )
+                        }
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -142,7 +232,21 @@ fun PagesScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (pages.size > 1) {
+                item(key = "hinweis") {
+                    Text(
+                        stringResource(R.string.drag_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
+            }
             itemsIndexed(pages, key = { _, p -> p.id }) { index, page ->
+                val dragging = drag.draggingKey == page.id
+                val startDrag = {
+                    if (drag.start(page.id)) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
                 PageRow(
                     page = page,
                     index = index,
@@ -151,7 +255,26 @@ fun PagesScreen(
                     onMove = onMove,
                     onRotate = onRotate,
                     onRemove = onRemove,
-                    modifier = Modifier.animateItem(),
+                    dragging = dragging,
+                    handleModifier = Modifier.pointerInput(page.id) {
+                        detectDragGestures(
+                            onDragStart = { startDrag() },
+                            onDrag = { change, amount -> change.consume(); drag.drag(amount.y) },
+                            onDragEnd = { drag.end() },
+                            onDragCancel = { drag.end() },
+                        )
+                    },
+                    modifier = (if (dragging) Modifier else Modifier.animateItem())
+                        .zIndex(if (dragging) 1f else 0f)
+                        .graphicsLayer { translationY = drag.translationOf(page.id) }
+                        .pointerInput(page.id) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { startDrag() },
+                                onDrag = { change, amount -> change.consume(); drag.drag(amount.y) },
+                                onDragEnd = { drag.end() },
+                                onDragCancel = { drag.end() },
+                            )
+                        },
                 )
             }
             item {
@@ -186,6 +309,8 @@ fun PageRow(
     onRotate: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    dragging: Boolean = false,
+    handleModifier: Modifier = Modifier,
 ) {
     val number = index + 1
     val orientation = stringResource(if (page.isLandscape) R.string.page_landscape else R.string.page_portrait)
@@ -207,8 +332,10 @@ fun PageRow(
                 }
             },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (dragging) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (dragging) 10.dp else 1.dp),
     ) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val ratio = if (page.isLandscape) 1.414f else 0.707f
@@ -225,7 +352,26 @@ fun PageRow(
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.page_label, number), style = MaterialTheme.typography.titleLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.page_label, number),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // Ziehgriff: sofort ziehen (ohne langes Drücken). Für TalkBack gibt es die Aktionen „nach oben/unten".
+                    Box(
+                        handleModifier
+                            .size(48.dp)
+                            .testTag("ziehgriff_$number"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_drag_handle),
+                            contentDescription = null,
+                            tint = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 Text(
                     orientation,
                     style = MaterialTheme.typography.bodyMedium,
@@ -261,5 +407,88 @@ fun PageRow(
                 }
             }
         }
+    }
+}
+
+/**
+ * Umsortieren per Ziehen in einer LazyColumn. Das gezogene Element folgt dem Finger
+ * (translationY); sobald seine Mitte über einem Nachbarn liegt, wird in der Liste getauscht.
+ * Nach einem Tausch wird erst wieder getauscht, wenn das Layout die neue Position zeigt –
+ * so entstehen keine Doppel-Tausche aus veralteten Positionen.
+ */
+@Stable
+class PageDragState(
+    private val listState: LazyListState,
+    private val pageKeys: () -> List<Any>,
+    private val onMove: (from: Int, to: Int) -> Unit,
+    private val onSwap: () -> Unit,
+) {
+    var draggingKey by mutableStateOf<Any?>(null)
+        private set
+    private var startOffset by mutableIntStateOf(0)
+    private var delta by mutableFloatStateOf(0f)
+    private var pendingKeyIndex: Int? = null
+
+    private fun visible(key: Any?): LazyListItemInfo? = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }
+
+    fun translationOf(key: Any): Float {
+        if (key != draggingKey) return 0f
+        val item = visible(key) ?: return 0f
+        return startOffset + delta - item.offset
+    }
+
+    fun start(key: Any): Boolean {
+        val item = visible(key) ?: return false
+        draggingKey = key
+        startOffset = item.offset
+        delta = 0f
+        pendingKeyIndex = null
+        return true
+    }
+
+    fun drag(dy: Float) {
+        if (draggingKey == null) return
+        delta += dy
+        checkSwap()
+    }
+
+    /** Tauscht mit dem Nachbarn, über dem die Mitte des gezogenen Elements gerade liegt. */
+    fun checkSwap() {
+        val key = draggingKey ?: return
+        val item = visible(key) ?: return
+        val keys = pageKeys()
+        val listIndex = keys.indexOf(key)
+        if (listIndex < 0) return
+        // Nach einem Tausch erst weitermachen, wenn die Liste die neue Position zeigt.
+        pendingKeyIndex?.let { expected -> if (listIndex != expected) return else pendingKeyIndex = null }
+        val middle = startOffset + delta + item.size / 2f
+        val target = listState.layoutInfo.visibleItemsInfo.firstOrNull { other ->
+            other.key != key && other.key in keys && middle >= other.offset && middle <= other.offset + other.size
+        } ?: return
+        val targetIndex = keys.indexOf(target.key)
+        if (targetIndex < 0 || targetIndex == listIndex) return
+        pendingKeyIndex = targetIndex
+        onMove(listIndex, targetIndex)
+        onSwap()
+    }
+
+    /** Wie weit das gezogene Element über den sichtbaren Bereich hinausragt (für Auto-Scroll). */
+    fun edgeOverscroll(): Float {
+        val key = draggingKey ?: return 0f
+        val item = visible(key) ?: return 0f
+        val info = listState.layoutInfo
+        val top = startOffset + delta
+        val bottom = top + item.size
+        return when {
+            delta > 0 && bottom > info.viewportEndOffset -> bottom - info.viewportEndOffset
+            delta < 0 && top < info.viewportStartOffset -> top - info.viewportStartOffset
+            else -> 0f
+        }
+    }
+
+    fun end() {
+        draggingKey = null
+        delta = 0f
+        pendingKeyIndex = null
     }
 }

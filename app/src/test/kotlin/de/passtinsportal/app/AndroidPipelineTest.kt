@@ -2,12 +2,14 @@ package de.passtinsportal.app
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.passtinsportal.app.data.AppFiles
 import de.passtinsportal.app.data.Draft
 import de.passtinsportal.app.data.DraftPage
 import de.passtinsportal.app.data.DraftStore
+import de.passtinsportal.app.data.PdfLibrary
 import de.passtinsportal.app.data.ImageImporter
 import de.passtinsportal.app.data.ImportProblem
 import de.passtinsportal.app.export.AndroidPageSource
@@ -28,6 +30,7 @@ import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -126,6 +129,35 @@ class AndroidPipelineTest {
     private fun isBlue(c: Int) = (c and 0xFF) > 150 && (c shr 16 and 0xFF) < 90
 
     @Test
+    fun `Ort und Kameradaten aus dem Foto landen nicht in der PDF`(): Unit = runBlocking {
+        val photo = copy("foto1_entgelt_exif6.jpg")
+        ExifInterface(photo.path).apply {
+            setLatLong(50.110924, 8.682127)
+            setAttribute(ExifInterface.TAG_MAKE, "TESTKAMERA-HERSTELLER")
+            setAttribute(ExifInterface.TAG_MODEL, "TESTMODELL-XYZ")
+            setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, "2026:12:01 09:15:02")
+            saveAttributes()
+        }
+        // Vorbedingung: das Eingangsfoto trägt die Daten wirklich
+        ExifInterface(photo.path).let { exif ->
+            assertNotNull(exif.latLong)
+            assertEquals("TESTKAMERA-HERSTELLER", exif.getAttribute(ExifInterface.TAG_MAKE))
+            assertEquals(ExifInterface.ORIENTATION_ROTATE_90, exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, 0))
+        }
+        val result = PdfExporter(PdfInspect.verifier).export(
+            AndroidPageSource(listOf(PageInput(photo, 0))), SizeLimit.megabytes(5), File(tmp.root, "work"), File(tmp.root, "out/ohne-exif.pdf"),
+        ) as ExportResult.Success
+        val pdf = result.file.readBytes()
+        val text = String(pdf, Charsets.ISO_8859_1)
+        for (needle in listOf("Exif", "TESTKAMERA", "TESTMODELL", "2026:12:01", "GPS")) {
+            assertFalse("„$needle“ steht in der PDF", text.contains(needle))
+        }
+        // Auch kein APP1-Segment (EXIF/XMP) in den eingebetteten JPEGs
+        val app1 = (0 until pdf.size - 1).count { pdf[it] == 0xFF.toByte() && pdf[it + 1] == 0xE1.toByte() }
+        assertEquals("APP1-Segmente in der PDF", 0, app1)
+    }
+
+    @Test
     fun `alle 8 EXIF-Ausrichtungen inklusive Spiegelungen werden korrekt angewandt`() {
         for (orientation in 1..8) {
             val stored = TestJpeg.storeForOrientation(upright(), orientation)
@@ -197,7 +229,7 @@ class AndroidPipelineTest {
     }
 
     @Test
-    fun `Entwurf uebersteht Neustart, Aufraeumen schont aktuelle und frische Exporte`() {
+    fun `Entwurf uebersteht Neustart, Aufraeumen schont laufende Exporte und Meine PDFs`() {
         val context = ApplicationProvider.getApplicationContext<android.app.Application>()
         val files = AppFiles(context)
         val store = DraftStore(files)
@@ -209,16 +241,21 @@ class AndroidPipelineTest {
         store.save(draft)
         assertEquals(draft, store.load())
 
-        val now = 10L * 24 * 60 * 60 * 1000
-        val old = files.newExportFile("Unterlagen.pdf", now = now - 25L * 60 * 60 * 1000).apply { writeText("alt") }
-        val fresh = files.newExportFile("Unterlagen.pdf", now = now - 60_000).apply { writeText("neu") }
-        val current = files.newExportFile("Unterlagen.pdf", now = now - 48L * 60 * 60 * 1000).apply { writeText("aktuell") }
+        // Meine PDFs liegt im App-Speicher (filesDir), nicht im Cache – das System räumt es nicht weg.
+        assertTrue(files.libraryRoot.path.startsWith(context.filesDir.path))
+        val library = PdfLibrary(files.libraryRoot)
+        val now = System.currentTimeMillis()
+        val abgebrochen = library.newEntryFile("Unterlagen.pdf", now = now - 3_600_000).apply { writeText("halb") }
+        val laeuftGerade = library.newEntryFile("Unterlagen.pdf", now = now - 60_000).apply { writeText("läuft") }
+        val fertig = library.newEntryFile("Unterlagen.pdf", now = now - 48L * 60 * 60 * 1000).apply { writeText("%PDF") }
+        library.complete(fertig, pageCount = 2, limitBytes = 5_000_000, now = now - 48L * 60 * 60 * 1000)
         // Gleicher Dateiname → eigene Ordner, nichts wird überschrieben
-        assertNotEquals(old.parentFile, fresh.parentFile)
-        files.cleanExports(keep = current, now = now)
-        assertFalse(old.exists())
-        assertTrue(fresh.exists())
-        assertTrue(current.exists())
+        assertNotEquals(abgebrochen.parentFile, laeuftGerade.parentFile)
+        library.cleanIncomplete(now)
+        assertFalse("Abgebrochener Export bleibt nicht liegen", abgebrochen.parentFile!!.exists())
+        assertTrue("Jüngerer Ordner könnte ein laufender Export sein", laeuftGerade.exists())
+        assertTrue("Fertige PDFs bleiben, auch nach 48 Stunden", fertig.exists())
+        assertEquals(listOf(fertig), library.list().map { it.file })
 
         files.draftDir.mkdirs()
         File(files.draftDir, "verwaist.jpeg").apply { writeText("x"); setLastModified(System.currentTimeMillis() - 3_600_000) }
@@ -229,6 +266,46 @@ class AndroidPipelineTest {
         assertTrue(File(files.draftDir, "gerade_importiert.jpeg").exists())
         assertTrue(File(files.draftDir, "a.jpeg").exists())
         assertTrue(File(files.draftDir, DraftStore.INDEX_FILE).exists())
+    }
+
+    @Test
+    fun `Meine PDFs - auflisten, umbenennen, loeschen, defekte Eintraege werden uebersprungen`() {
+        val library = PdfLibrary(tmp.newFolder("ablage"))
+        val a = library.newEntryFile("Unterlagen.pdf", now = 1_000).apply { writeBytes(ByteArray(1234)) }
+        library.complete(a, pageCount = 3, limitBytes = 5_000_000, now = 1_000)
+        val b = library.newEntryFile("Unterlagen.pdf", now = 2_000).apply { writeBytes(ByteArray(10)) }
+        library.complete(b, pageCount = 1, limitBytes = 2_000_000, now = 2_000)
+        // Defekt: info.json zeigt auf eine fehlende Datei → wird übersprungen, nicht angezeigt
+        val c = library.newEntryFile("weg.pdf", now = 3_000)
+        File(c.parentFile, PdfLibrary.INFO_FILE).writeText("""{"file":"weg.pdf","pages":1,"limitBytes":1,"created":3000}""")
+        // Defekt: kaputtes JSON
+        val d = library.newEntryFile("kaputt.pdf", now = 4_000).apply { writeText("%PDF") }
+        File(d.parentFile, PdfLibrary.INFO_FILE).writeText("{kein json")
+
+        val list = library.list()
+        assertEquals("neueste zuerst, defekte übersprungen", listOf(2_000L, 1_000L), list.map { it.createdAt })
+        assertEquals(1234L, list[1].sizeBytes)
+        assertEquals(3, list[1].pageCount)
+        assertEquals(5_000_000L, list[1].limitBytes)
+        assertEquals(1244L, library.totalBytes(list))
+
+        val renamed = assertNotNullValue(library.rename(list[1], "Lohn Juni: 2026"))
+        assertEquals("Lohn Juni- 2026.pdf", renamed.name)
+        assertTrue(renamed.file.exists())
+        assertFalse(a.exists())
+        assertEquals("Name bleibt nach erneutem Laden", "Lohn Juni- 2026.pdf", library.list()[1].name)
+        assertEquals(list[1].createdAt, library.list()[1].createdAt)
+
+        assertTrue(library.delete(library.list()[0]))
+        assertFalse(b.exists())
+        assertEquals(listOf("Lohn Juni- 2026.pdf"), library.list().map { it.name })
+        library.deleteAll()
+        assertTrue(library.list().isEmpty())
+    }
+
+    private fun <T> assertNotNullValue(value: T?): T {
+        assertTrue("Wert fehlt", value != null)
+        return value!!
     }
 
     private fun report(case: String, inputBytes: Long, outcome: String, ms: Long) {

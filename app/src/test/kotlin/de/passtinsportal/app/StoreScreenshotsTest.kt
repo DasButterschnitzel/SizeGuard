@@ -23,7 +23,10 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -32,11 +35,14 @@ import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import de.passtinsportal.app.data.DraftPage
+import de.passtinsportal.app.data.SavedPdf
 import de.passtinsportal.app.export.AndroidPageSource
 import de.passtinsportal.app.export.BitmapLoader
 import de.passtinsportal.app.export.PageInput
 import de.passtinsportal.app.testing.PdfBoxBackend
 import de.passtinsportal.app.testing.TestApp
+import de.passtinsportal.app.ui.screens.InfoScreen
+import de.passtinsportal.app.ui.screens.LibraryScreen
 import de.passtinsportal.app.ui.screens.PagesScreen
 import de.passtinsportal.app.ui.screens.ResultScreen
 import de.passtinsportal.app.ui.screens.SettingsScreen
@@ -58,6 +64,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.io.RandomAccessFile
 
 /**
  * Store-Motive (1080 × 1920 px, 9:16) und Kontrollbilder für große Schrift.
@@ -142,6 +149,73 @@ class StoreScreenshotsTest {
             }
         }
         capture("store_3_limit.png")
+    }
+
+    @Test
+    fun `Motiv 2b - Seite per Ziehen einsortieren`() {
+        val (pages, thumbs) = sevenPages()
+        compose.setContent {
+            StoreFrame("Per Ziehen sortieren", "Seite am Griff fassen und an die richtige Stelle schieben") {
+                PagesScreen(pages, false, loadThumbnail = { thumbs[it.id] }, snackbarHostState = SnackbarHostState(),
+                    onAddPhotos = {}, onMove = { _, _ -> }, onRotate = {}, onRemove = {}, onStartOver = {}, onNext = {})
+            }
+        }
+        // Finger bleibt unten: Seite 2 schwebt mitten im Ziehen (kein Tausch, da onMove hier nichts tut)
+        compose.onNodeWithTag("ziehgriff_2").performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, 9f)) }
+        }
+        capture("store_2b_ziehen.png")
+    }
+
+    /** Drei Beispiel-Einträge für „Meine PDFs" (Dateigrößen nur als Platzhalter, Vorschaubilder echte Testfotos). */
+    private fun sampleLibrary(): Pair<List<SavedPdf>, Map<String, Bitmap>> {
+        val (_, thumbs) = sevenPages()
+        val base = 1_797_099_420_000L // 12.12.2026, 18:17 (UTC, Zeitzone unter Robolectric)
+        fun entry(id: String, name: String, bytes: Long, pages: Int, limitMb: Int, minutesAgo: Long): SavedPdf {
+            val file = File(tmp.root, "$id/$name").apply { parentFile!!.mkdirs() }
+            RandomAccessFile(file, "rw").use { it.setLength(bytes) }
+            return SavedPdf(id, file, pages, SizeLimit.megabytes(limitMb).limitBytes, base - minutesAgo * 60_000)
+        }
+        val entries = listOf(
+            entry("a", "Unterlagen Wohnung.pdf", 4_612_345, 7, 5, 12),
+            entry("b", "Gehaltsnachweise.pdf", 1_873_210, 3, 2, 60 * 26),
+            entry("c", "Kontoauszüge Mai.pdf", 812_904, 2, 5, 60 * 24 * 6),
+        )
+        // Vorschaubild passend zum Namen: Mietbescheinigung, Entgeltabrechnung, Kontoauszug (quer)
+        val pics = mapOf("a" to thumbs["s2"]!!, "b" to thumbs["s0"]!!, "c" to thumbs["s1"]!!)
+        return entries to pics
+    }
+
+    @Test
+    fun `Motiv 4 - Meine PDFs`() {
+        val (entries, pics) = sampleLibrary()
+        compose.setContent {
+            StoreFrame("Meine PDFs", "Fertige PDFs bleiben auf deinem Handy – jederzeit wieder teilen") {
+                LibraryScreen(entries, SnackbarHostState(), loadThumbnail = { pics[it.id] }, onBack = {}, onView = {}, onShare = {},
+                    onSave = {}, onRename = {}, onDelete = {}, onDeleteAll = {})
+            }
+        }
+        capture("store_4_meine_pdfs.png")
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun `Kontrollbild - grosse Schrift Meine PDFs mit Umbenennen`() {
+        val (entries, pics) = sampleLibrary()
+        compose.setContent {
+            PasstInsPortalTheme {
+                LibraryScreen(entries, SnackbarHostState(), loadThumbnail = { pics[it.id] }, onBack = {}, onView = {}, onShare = {},
+                    onSave = {}, onRename = {}, onDelete = {}, onDeleteAll = {}, renamingId = "a")
+            }
+        }
+        capture("schrift200_meine_pdfs.png")
+    }
+
+    @Test
+    fun `Kontrollbild - Datenschutz und Info`() {
+        compose.setContent { PasstInsPortalTheme { InfoScreen(onBack = {}) } }
+        capture("info.png")
     }
 
     @Test

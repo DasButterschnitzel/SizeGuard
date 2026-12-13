@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- „Seite %d" ist eine Seitennummer, keine Mengenangabe – daher keine Plurals. -->
     <string name="app_name">Passt ins Portal</string>
+    <string name="share_target_label">Zu PDF (Passt ins Portal)</string>
 
     <!-- Start -->
     <string name="start_title">Aus Fotos wird eine PDF, die ins Portal passt.</string>
@@ -31,11 +32,13 @@
     <string name="next">Weiter</string>
     <string name="start_over">Neu beginnen</string>
     <string name="start_over_title">Alle Seiten verwerfen?</string>
-    <string name="start_over_text">Deine Fotos bleiben in der Galerie. Nur die Seitenliste in dieser App wird geleert.</string>
+    <string name="start_over_text">Deine Fotos bleiben in der Galerie, deine fertigen PDFs in „Meine PDFs“. Nur die Seitenliste wird geleert.</string>
     <string name="discard">Verwerfen</string>
     <string name="cancel">Abbrechen</string>
     <string name="back">Zurück</string>
     <string name="ok">OK</string>
+    <string name="more_options">Weitere Optionen</string>
+    <string name="drag_hint">Zum Sortieren eine Seite am Griff ziehen oder gedrückt halten und ziehen – oder die Pfeile nutzen.</string>
     <string name="format_untested">Format %1$s – bitte in der Vorschau prüfen</string>
 
     <!-- Import-Probleme -->
@@ -85,6 +88,34 @@
     <string name="save_failed">Speichern hat nicht geklappt. Bitte versuche es erneut.</string>
     <string name="share_chooser">PDF teilen</string>
     <string name="share_failed">Keine App zum Teilen gefunden.</string>
+    <string name="result_in_library">Die PDF liegt jetzt auch in „Meine PDFs“ – nur auf diesem Gerät.</string>
+
+    <!-- Meine PDFs -->
+    <string name="library_title">Meine PDFs</string>
+    <string name="library_open_count">Meine PDFs (%1$d)</string>
+    <plurals name="library_summary">
+        <item quantity="one">%1$d PDF · %2$s</item>
+        <item quantity="other">%1$d PDFs · %2$s</item>
+    </plurals>
+    <string name="library_privacy">Nur auf diesem Gerät gespeichert, nicht im Backup. Sie bleiben, bis du sie löschst oder die App deinstallierst.</string>
+    <string name="library_empty_title">Noch keine PDFs</string>
+    <string name="library_empty_text">Jede PDF, die du erstellst, landet hier. So kannst du sie später noch einmal teilen oder speichern.</string>
+    <string name="library_item_meta">%1$s · %2$s</string>
+    <string name="library_item_checked">%1$s · unter %2$s geprüft</string>
+    <string name="library_view">%1$s ansehen</string>
+    <string name="library_share">%1$s teilen</string>
+    <string name="library_save">%1$s speichern</string>
+    <string name="library_more">Weitere Aktionen für %1$s</string>
+    <string name="rename">Umbenennen</string>
+    <string name="rename_title">PDF umbenennen</string>
+    <string name="rename_failed">Umbenennen hat nicht geklappt.</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_title">„%1$s“ löschen?</string>
+    <string name="delete_text">Die PDF wird aus dieser App gelöscht. Kopien, die du schon geteilt oder gespeichert hast, bleiben erhalten.</string>
+    <string name="delete_all">Alle löschen</string>
+    <string name="delete_all_title">Alle PDFs löschen?</string>
+    <string name="delete_all_text">Alle PDFs in „Meine PDFs“ werden aus dieser App gelöscht. Kopien, die du schon geteilt oder gespeichert hast, bleiben erhalten.</string>
+    <string name="deleted">Gelöscht: %1$s</string>
 
     <!-- Zu groß -->
     <string name="too_large_title">Datei ist zu groß</string>
@@ -115,4 +146,30 @@
     <string name="preview_hint">Für Kleingedrucktes: mit zwei Fingern vergrößern oder doppelt tippen.</string>
     <string name="thumbnail_cd">Vorschau von Seite %1$d</string>
     <string name="zoom_level">Vergrößerung %1$d %%</string>
+
+    <!-- Datenschutz & Info (Datenschutztext direkt in der App, funktioniert offline) -->
+    <string name="info_title">Datenschutz &amp; Info</string>
+    <string name="privacy_heading">Datenschutzerklärung</string>
+    <string name="privacy_short_heading">Kurz gesagt</string>
+    <string name="privacy_short">Die App verarbeitet deine Fotos ausschließlich auf diesem Gerät. Sie hat keine Internet-Berechtigung, überträgt nichts an uns oder an Dritte, nutzt keine Analyse- oder Werbedienste und braucht kein Konto.</string>
+    <string name="privacy_data_heading">Welche Daten</string>
+    <string name="privacy_data">Nur die Fotos, die du selbst auswählst oder mit „Teilen“ an die App schickst. Die App kopiert sie in ihren privaten Speicher, damit dein Entwurf erhalten bleibt, und erstellt daraus auf dem Gerät eine PDF. Ort und Kameradaten aus den Fotos übernimmt sie nicht in die PDF. Auf deine übrige Galerie hat die App keinen Zugriff.</string>
+    <string name="privacy_storage_heading">Wo die Daten liegen und wie lange</string>
+    <string name="privacy_storage">Entwurf: bis du „Neu beginnen“ wählst. Fertige PDFs: in „Meine PDFs“, bis du sie dort löschst. Alles liegt im privaten Speicher der App, ist von Android-Backups und der Übertragung auf ein neues Gerät ausgeschlossen und wird beim Deinstallieren gelöscht. Deine Originalfotos verändert oder löscht die App nicht.</string>
+    <string name="privacy_sharing_heading">Weitergabe</string>
+    <string name="privacy_sharing">Nur wenn du selbst „Teilen“ oder „Speichern“ wählst – und nur an das Ziel, das du dabei auswählst. Für die Verarbeitung dort ist der jeweilige Anbieter verantwortlich.</string>
+    <string name="privacy_purchase_heading">Kauf</string>
+    <string name="privacy_purchase">Der Kauf läuft über Google Play. Dafür gelten die Datenschutzbestimmungen von Google. [Vor der Veröffentlichung prüfen und eintragen: welche Bestelldaten Google an uns weitergibt.]</string>
+    <string name="privacy_rights_heading">Deine Rechte und Kontakt</string>
+    <string name="privacy_rights">Die App selbst überträgt keine Daten an uns. Fragen zum Datenschutz: siehe „Verantwortlich“. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren. [Vor der Veröffentlichung rechtlich prüfen lassen und ergänzen.]</string>
+    <string name="privacy_controller_heading">Verantwortlich</string>
+    <string name="privacy_controller">[Vor der Veröffentlichung eintragen: Name, Anschrift, E-Mail]</string>
+    <string name="privacy_date">Stand: Dezember 2026</string>
+    <string name="about_heading">Über die App</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_no_guarantee">Die App prüft Dateigröße und Seitenzahl der fertigen PDF. Ob ein Portal die Datei annimmt, entscheidet das Portal.</string>
+    <string name="licenses_heading">Open-Source-Lizenzen</string>
+    <string name="licenses_intro">Diese App nutzt folgende Open-Source-Bibliotheken unter der Apache License 2.0:</string>
+    <string name="licenses_show">Lizenztext anzeigen</string>
+    <string name="licenses_hide">Lizenztext ausblenden</string>
 </resources>

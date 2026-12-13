@@ -14,6 +14,7 @@ import de.passtinsportal.app.data.DraftPage
 import de.passtinsportal.app.data.DraftStore
 import de.passtinsportal.app.data.ImageImporter
 import de.passtinsportal.app.data.ImportProblem
+import de.passtinsportal.app.data.SavedPdf
 import de.passtinsportal.app.export.AndroidPageSource
 import de.passtinsportal.app.export.PageInput
 import de.passtinsportal.app.export.PageRenderer
@@ -33,14 +34,23 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 
-enum class Screen { START, PAGES, SETTINGS, EXPORTING, RESULT, TOO_LARGE, ERROR, PREVIEW }
+enum class Screen { START, PAGES, SETTINGS, EXPORTING, RESULT, TOO_LARGE, ERROR, PREVIEW, LIBRARY, INFO }
+
+/** Bildschirme, die über einen anderen gelegt werden und mit „Zurück" dorthin zurückkehren. */
+private val OVERLAYS = setOf(Screen.PREVIEW, Screen.LIBRARY, Screen.INFO)
+
+/** Welche PDF die Vorschau zeigt (Ergebnis oder Eintrag aus „Meine PDFs"). */
+data class PreviewTarget(val file: File, val pageCount: Int)
 
 sealed interface UiMessage {
     data class Saved(val fileName: String) : UiMessage
     data object SaveFailed : UiMessage
     data object ShareFailed : UiMessage
     data class PageRemoved(val pageNumber: Int) : UiMessage
+    data class Deleted(val fileName: String) : UiMessage
+    data object RenameFailed : UiMessage
 }
 
 data class UiState(
@@ -56,6 +66,14 @@ data class UiState(
     val lastRemoved: Pair<Int, DraftPage>? = null,
     val message: UiMessage? = null,
     val confirmStartOver: Boolean = false,
+    /** „Meine PDFs", neueste zuerst. */
+    val library: List<SavedPdf> = emptyList(),
+    /** Rücksprungziele für Überlagerungen (Vorschau, Meine PDFs, Info). */
+    val backStack: List<Screen> = emptyList(),
+    val preview: PreviewTarget? = null,
+    val confirmDelete: SavedPdf? = null,
+    val confirmDeleteAll: Boolean = false,
+    val renaming: SavedPdf? = null,
 ) {
     val pages: List<DraftPage> get() = draft.pages
     val fileName: String get() = FileNames.sanitize(draft.fileBaseName)
@@ -70,6 +88,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as PasstInsPortalApp
     private val files = app.files
     private val store = DraftStore(files)
+    private val library = app.library
     val thumbnails = app.thumbnails
     private val importer = ImageImporter(application.contentResolver, files, thumbnails)
     private val pdfBackend = app.pdfBackend
@@ -80,6 +99,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var exportJob: Job? = null
     private var renderer: PageRenderer? = null
+    private var rendererFile: File? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val renderDispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -91,6 +111,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val (present, missing) = draft.pages.partition { files.draftFile(it.fileName).exists() }
         val custom = draft.limit.limitBytes !in SizeLimit.PRESETS_MB.map { it * SizeLimit.BYTES_PER_MB }
         return UiState(
+            library = library.list(),
             draft = draft.copy(pages = present),
             screen = if (present.isEmpty()) Screen.START else Screen.PAGES,
             importProblems = missing.map { ImportProblem(it.displayName, ImportProblem.Reason.IO) },
@@ -123,6 +144,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
         }
+    }
+
+    /** Fotos, die eine andere App mit „Teilen" geschickt hat: wie ausgewählte Fotos anhängen. */
+    fun onPhotosShared(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        if (_state.value.screen == Screen.EXPORTING) return
+        _state.update { it.copy(backStack = emptyList(), preview = null) }
+        onPhotosPicked(uris)
     }
 
     fun dismissImportProblems() = _state.update { it.copy(importProblems = emptyList()) }
@@ -177,15 +206,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             files.deleteDraft()
             store.save(Draft(limit = keepLimit))
         }
-        _state.value = UiState(draft = Draft(limit = keepLimit), screen = Screen.START)
+        // „Meine PDFs" bleibt erhalten; nur der Entwurf wird verworfen.
+        _state.value = UiState(draft = Draft(limit = keepLimit), screen = Screen.START, library = _state.value.library)
     }
 
     // ---------- Navigation ----------
 
-    fun goToSettings() = _state.update { it.copy(screen = Screen.SETTINGS) }
-    fun goToPages() = _state.update { it.copy(screen = if (it.pages.isEmpty()) Screen.START else Screen.PAGES) }
-    fun openPreview() = _state.update { it.copy(screen = Screen.PREVIEW) }
-    fun closePreview() = _state.update { it.copy(screen = Screen.RESULT) }
+    fun goToSettings() = _state.update { it.copy(screen = Screen.SETTINGS, backStack = emptyList()) }
+    fun goToPages() = _state.update {
+        it.copy(screen = if (it.pages.isEmpty()) Screen.START else Screen.PAGES, backStack = emptyList())
+    }
+
+    private fun push(screen: Screen) = _state.update { s ->
+        if (s.screen == screen) s
+        else s.copy(screen = screen, backStack = (s.backStack + s.screen).filter { it != screen })
+    }
+
+    /** Zurück aus einer Überlagerung; landet nie auf einem Ergebnis, das es nicht mehr gibt. */
+    private fun pop() {
+        val s = _state.value
+        val target = s.backStack.lastOrNull()
+        val valid = when (target) {
+            null -> false
+            Screen.RESULT -> s.result is ExportResult.Success
+            Screen.TOO_LARGE -> s.result is ExportResult.TooLarge
+            Screen.ERROR -> s.result is ExportResult.Failed
+            Screen.PREVIEW -> s.preview != null && s.preview.file.exists()
+            Screen.EXPORTING -> false
+            else -> true
+        }
+        if (target == Screen.PREVIEW || s.screen == Screen.PREVIEW) closeRenderer()
+        _state.update {
+            it.copy(
+                screen = if (valid) target!! else if (it.pages.isEmpty()) Screen.START else Screen.PAGES,
+                backStack = if (valid) it.backStack.dropLast(1) else emptyList(),
+                preview = if (it.screen == Screen.PREVIEW) null else it.preview,
+            )
+        }
+    }
+
+    fun openPreview() {
+        val r = _state.value.result as? ExportResult.Success ?: return
+        openPreview(PreviewTarget(r.file, r.pageCount))
+    }
+
+    fun openPreview(entry: SavedPdf) = openPreview(PreviewTarget(entry.file, entry.pageCount))
+
+    private fun openPreview(target: PreviewTarget) {
+        _state.update { it.copy(preview = target) }
+        push(Screen.PREVIEW)
+    }
+
+    fun closePreview() = pop()
+    fun openLibrary() { refreshLibrary(); push(Screen.LIBRARY) }
+    fun openInfo() = push(Screen.INFO)
+    fun closeOverlay() = pop()
 
     /** Systemweites „Zurück". true, wenn die App den Schritt selbst behandelt hat. */
     fun onBack(): Boolean {
@@ -193,7 +268,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Screen.START, Screen.PAGES -> return false
             Screen.SETTINGS, Screen.RESULT, Screen.TOO_LARGE, Screen.ERROR -> goToPages()
             Screen.EXPORTING -> cancelExport()
-            Screen.PREVIEW -> closePreview()
+            Screen.LIBRARY -> if (_state.value.renaming != null) dismissLibraryDialog() else pop()
+            Screen.PREVIEW, Screen.INFO -> pop()
         }
         return true
     }
@@ -225,8 +301,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (s.pages.isEmpty() || exportJob?.isActive == true) return
         closeRenderer()
         val pages = s.pages.map { PageInput(files.draftFile(it.fileName), it.rotation) }
-        val output = files.newExportFile(s.fileName)
-        _state.update { it.copy(screen = Screen.EXPORTING, progress = null, result = null) }
+        val output = library.newEntryFile(s.fileName)
+        _state.update { it.copy(screen = Screen.EXPORTING, progress = null, result = null, backStack = emptyList(), preview = null) }
         exportJob = viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.Default) {
@@ -234,8 +310,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         _state.update { it.copy(progress = p) }
                     }
                 }
-                if (result !is ExportResult.Success) output.parentFile?.deleteRecursively()
-                if (result is ExportResult.Success) files.cleanExports(keep = result.file)
+                if (result is ExportResult.Success) {
+                    withContext(Dispatchers.IO) {
+                        // Ohne info.json bleibt die PDF nutzbar, erscheint aber nicht in „Meine PDFs".
+                        try { library.complete(result.file, result.pageCount, limit.limitBytes) } catch (e: IOException) { }
+                    }
+                    refreshLibrary()
+                } else {
+                    output.parentFile?.deleteRecursively()
+                }
                 _state.update {
                     it.copy(
                         result = result,
@@ -275,28 +358,148 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val resultFile: File? get() = (_state.value.result as? ExportResult.Success)?.file
 
-    suspend fun renderPreview(page: Int, longEdgePx: Int): Bitmap? = withContext(renderDispatcher) {
-        val file = resultFile ?: return@withContext null
-        try {
-            val r = renderer ?: pdfBackend.openRenderer(file).also { renderer = it }
-            r.render(page, longEdgePx)
-        } catch (e: Exception) {
-            null
-        } catch (e: OutOfMemoryError) {
-            null
-        }
+    /** Seite der aktuell geöffneten Vorschau. */
+    suspend fun renderPreview(page: Int, longEdgePx: Int): Bitmap? {
+        val file = _state.value.preview?.file ?: return null
+        return renderPage(file, page, longEdgePx)
     }
 
-    fun onSaved(success: Boolean) = _state.update {
-        it.copy(message = if (success) UiMessage.Saved(resultFile?.name ?: it.fileName) else UiMessage.SaveFailed)
+    /** Erste Seite des Ergebnisses (für die Ergebnis-Ansicht). */
+    suspend fun renderResultFirstPage(longEdgePx: Int): Bitmap? {
+        val file = resultFile ?: return null
+        return renderPage(file, 0, longEdgePx)
+    }
+
+    /** Kleine Vorschau der ersten Seite eines Eintrags in „Meine PDFs" (im Speicher zwischengespeichert). */
+    suspend fun libraryThumbnail(entry: SavedPdf): Bitmap? {
+        val key = "${entry.file.path}@${entry.file.lastModified()}"
+        libraryThumbs.get(key)?.let { return it }
+        return renderPage(entry.file, 0, LIBRARY_THUMB_PX, keepOpen = false)?.also { libraryThumbs.put(key, it) }
+    }
+
+    private val libraryThumbs = object : android.util.LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+
+    private suspend fun renderPage(file: File, page: Int, longEdgePx: Int, keepOpen: Boolean = true): Bitmap? =
+        withContext(renderDispatcher) {
+            try {
+                if (!keepOpen && rendererFile != file) {
+                    pdfBackend.openRenderer(file).use { it.render(page, longEdgePx) }
+                } else {
+                    if (rendererFile != file) {
+                        try { renderer?.close() } catch (e: Exception) { }
+                        renderer = null
+                        rendererFile = null
+                    }
+                    val r = renderer ?: pdfBackend.openRenderer(file).also { renderer = it; rendererFile = file }
+                    r.render(page, longEdgePx)
+                }
+            } catch (e: Exception) {
+                null
+            } catch (e: OutOfMemoryError) {
+                null
+            }
+        }
+
+    fun onSaved(success: Boolean, fileName: String) = _state.update {
+        it.copy(message = if (success) UiMessage.Saved(fileName) else UiMessage.SaveFailed)
     }
 
     fun onShareFailed() = _state.update { it.copy(message = UiMessage.ShareFailed) }
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
+    // ---------- Meine PDFs ----------
+
+    fun refreshLibrary() {
+        viewModelScope.launch {
+            val list = withContext(Dispatchers.IO) { library.list() }
+            _state.update { it.copy(library = list) }
+        }
+    }
+
+    fun askDelete(entry: SavedPdf) = _state.update { it.copy(confirmDelete = entry) }
+    fun askDeleteAll() = _state.update { it.copy(confirmDeleteAll = true) }
+    fun askRename(entry: SavedPdf) = _state.update { it.copy(renaming = entry) }
+    fun dismissLibraryDialog() = _state.update { it.copy(confirmDelete = null, confirmDeleteAll = false, renaming = null) }
+
+    fun delete(entry: SavedPdf) {
+        dismissLibraryDialog()
+        viewModelScope.launch {
+            releaseIfOpen(entry.file)
+            val ok = withContext(Dispatchers.IO) { library.delete(entry) }
+            forgetFile(entry.file)
+            if (ok) _state.update { it.copy(message = UiMessage.Deleted(entry.name)) }
+            refreshLibrary()
+        }
+    }
+
+    fun deleteAll() {
+        dismissLibraryDialog()
+        viewModelScope.launch {
+            withContext(renderDispatcher) {
+                try { renderer?.close() } catch (e: Exception) { }
+                renderer = null
+                rendererFile = null
+            }
+            withContext(Dispatchers.IO) { library.deleteAll() }
+            libraryThumbs.evictAll()
+            _state.update { s ->
+                s.copy(
+                    result = if (s.result is ExportResult.Success) null else s.result,
+                    preview = null,
+                    backStack = s.backStack.filter { it != Screen.RESULT && it != Screen.PREVIEW },
+                )
+            }
+            refreshLibrary()
+        }
+    }
+
+    fun rename(entry: SavedPdf, newBaseName: String) {
+        dismissLibraryDialog()
+        viewModelScope.launch {
+            releaseIfOpen(entry.file)
+            val renamed = withContext(Dispatchers.IO) { library.rename(entry, newBaseName) }
+            if (renamed == null) {
+                _state.update { it.copy(message = UiMessage.RenameFailed) }
+            } else if (renamed.file != entry.file) {
+                _state.update { s ->
+                    val r = s.result
+                    s.copy(
+                        result = if (r is ExportResult.Success && r.file == entry.file) r.copy(file = renamed.file) else r,
+                        preview = s.preview?.let { p -> if (p.file == entry.file) p.copy(file = renamed.file) else p },
+                    )
+                }
+            }
+            refreshLibrary()
+        }
+    }
+
+    /** Schließt den Renderer, falls er gerade diese Datei offen hat (vor Löschen/Umbenennen). */
+    private suspend fun releaseIfOpen(file: File) = withContext(renderDispatcher) {
+        if (rendererFile == file) {
+            try { renderer?.close() } catch (e: Exception) { }
+            renderer = null
+            rendererFile = null
+        }
+    }
+
+    /** Nach dem Löschen: kein Ergebnis und keine Vorschau mehr auf eine Datei zeigen lassen, die es nicht gibt. */
+    private fun forgetFile(file: File) = _state.update { s ->
+        val r = s.result
+        val resultGone = r is ExportResult.Success && r.file == file
+        val previewGone = s.preview?.file == file
+        s.copy(
+            result = if (resultGone) null else r,
+            preview = if (previewGone) null else s.preview,
+            backStack = s.backStack.filter { (it != Screen.RESULT || !resultGone) && (it != Screen.PREVIEW || !previewGone) },
+        )
+    }
+
     private fun closeRenderer() {
         val r = renderer ?: return
         renderer = null
+        rendererFile = null
         viewModelScope.launch(renderDispatcher) { try { r.close() } catch (e: Exception) { } }
     }
 
@@ -306,6 +509,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
+        const val LIBRARY_THUMB_PX = 360
+
         /** Nimmt die Application aus den CreationExtras der Activity (nicht aus einem statischen Zwischenspeicher). */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer { MainViewModel(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]!!) }

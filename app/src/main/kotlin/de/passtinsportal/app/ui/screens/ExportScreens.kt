@@ -98,6 +98,7 @@ fun ResultScreen(
     onSave: () -> Unit,
     onPreview: () -> Unit,
     onEditPages: () -> Unit,
+    onOpenLibrary: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -160,6 +161,17 @@ fun ResultScreen(
             }
             PrimaryButton(stringResource(R.string.share), onClick = onShare, icon = rememberVectorPainter(Icons.Filled.Share))
             SecondaryButton(stringResource(R.string.save), onClick = onSave, icon = painterResource(R.drawable.ic_save))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painterResource(R.drawable.ic_folder),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.size(10.dp))
+                Text(stringResource(R.string.result_in_library), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+            TextButton(onClick = onOpenLibrary) { Text(stringResource(R.string.library_title)) }
             Text(
                 stringResource(R.string.result_disclaimer),
                 style = MaterialTheme.typography.bodySmall,

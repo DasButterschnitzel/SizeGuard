@@ -63,6 +63,8 @@ Teilnehmenden.**
 ### a) Verständnis (Minute 10–13)
 
 1. „Was hast du gerade erstellt? Wo ist die Datei jetzt?“ Kann die Person die Datei wiederfinden?
+   Nachfrage: „Du musst sie morgen noch einmal hochladen. Zeig mir, wie.“ Findet die Person „Meine PDFs“ von selbst?
+   „Würdest du erwarten, dass die App alte PDFs irgendwann von selbst löscht?“
 2. „Woran erkennst du, dass die Datei unter 5 MB ist? Wie sicher bist du?“ (1–5)
 3. „Ist die PDF lesbar?“ Gemeinsam die gespeicherte Datei in einer PDF-App öffnen. Kann die Person die
    6-pt-Kleingedruckt-Zeile lesen, wenn sie hineinzoomt?
@@ -95,6 +97,8 @@ wichtiger als das Ja.
 | Zeit bis „Gespeichert“ | |
 | Ergebnis | geschafft ohne Hilfe / mit Stillstand > 2 min / nicht geschafft |
 | Reihenfolge geprüft oder geändert? Drehung korrigiert? Dublette entfernt? | |
+| Wie umsortiert: am Griff gezogen / lange gedrückt und gezogen / Pfeile / gar nicht? Fehlversuche beim Ziehen? | |
+| „Meine PDFs“ gefunden (Frage 1)? Erwartung zum automatischen Löschen? | |
 | Limit bewusst angesehen/geändert? (5 MB ist vorausgewählt) | |
 | Vorschau geöffnet? Hineingezoomt? | |
 | Speichern oder Teilen gewählt? Wohin gespeichert? | |

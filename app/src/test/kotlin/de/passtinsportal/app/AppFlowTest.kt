@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -67,9 +68,14 @@ class AppFlowTest {
     private val freshAppData = object : ExternalResource() {
         override fun before() {
             val app = ApplicationProvider.getApplicationContext<PasstInsPortalApp>()
-            listOf(app.files.draftDir, app.files.workDir, app.files.exportRoot).forEach { dir ->
+            listOf(app.files.draftDir, app.files.workDir, app.files.libraryRoot).forEach { dir ->
                 dir.listFiles()?.forEach { it.deleteRecursively() }
             }
+            // FileProvider merkt sich die Pfade prozessweit (statischer Cache). Robolectric gibt jedem
+            // Test einen neuen Datenordner im selben Prozess – deshalb hier leeren. Auf dem Gerät
+            // ändert sich der Datenordner nie, dort ist der Cache richtig.
+            FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+                .let { (it.get(null) as MutableMap<*, *>).clear() }
         }
     }
     private val composeRule = createAndroidComposeRule<MainActivity>()
@@ -107,7 +113,24 @@ class AppFlowTest {
         return value!!
     }
 
-    private fun exportPdfs() = files.exportRoot.walkTopDown().filter { it.isFile }.toList()
+    private fun exportPdfs() = files.libraryRoot.walkTopDown().filter { it.isFile && it.extension == "pdf" }.toList()
+
+    private fun copyToGallery(name: String): Uri =
+        Uri.fromFile(TestDataSet.file(name).copyTo(File(tmp.root, "galerie/$name"), overwrite = true))
+
+    /** Prüft den zuletzt gestarteten Teilen-Dialog und gibt die geteilten Bytes zurück. */
+    private fun sharedBytes(): ByteArray {
+        val chooser = assertNotNull(shadowOf(activity).nextStartedActivity, "Kein Sharesheet")
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        @Suppress("DEPRECATION")
+        val send = assertNotNull(chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT), "Kein Teilen-Intent")
+        assertEquals("application/pdf", send.type)
+        assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        @Suppress("DEPRECATION")
+        val uri = assertNotNull(send.getParcelableExtra<Uri>(Intent.EXTRA_STREAM), "Keine Datei im Intent")
+        assertEquals("${activity.packageName}.dateien", uri.authority)
+        return activity.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+    }
     private fun workFiles() = files.workDir.listFiles().orEmpty().toList()
 
     @Test
@@ -156,6 +179,10 @@ class AppFlowTest {
         assertTrue(result.sizeBytes <= 4_900_000)
         assertEquals("Unterlagen.pdf", file.name)
         assertEquals(3, PdfInspect.verifier.countPages(file))
+        // Die PDF liegt in „Meine PDFs" (eigener Ordner im App-Speicher)
+        compose.waitUntil(10_000) { vm.state.value.library.size == 1 }
+        assertEquals(file, vm.state.value.library.single().file)
+        assertTrue(file.path.startsWith(files.libraryRoot.path))
         // Seitenformate folgen Reihenfolge und Drehung: quer, hoch, quer
         val sizes = PdfInspect.pageSizes(file)
         assertEquals(listOf(true, false, true), sizes.map { (w, h) -> w > h })
@@ -287,5 +314,129 @@ class AppFlowTest {
         val restored = MainViewModel(activity.application)
         assertEquals(Screen.PAGES, restored.state.value.screen)
         assertEquals(listOf("foto1_entgelt_exif6.jpg", "screenshot_transparent.png"), restored.state.value.pages.map { it.displayName })
+    }
+
+    @Test
+    fun `Meine PDFs - bleibt nach Neu beginnen und Neustart, teilen, umbenennen, ansehen, loeschen`() {
+        clickButton("Fotos hinzufügen")
+        answerPicker(listOf("foto1_entgelt_exif6.jpg", "foto3_miete_exif3.jpg"))
+        waitForText("2 Seiten")
+        clickButton("Weiter")
+        clickButton("PDF erstellen")
+        waitForText("PDF ist fertig")
+        val ok = vm.state.value.result as ExportResult.Success
+        compose.onNodeWithText("Die PDF liegt jetzt auch in „Meine PDFs“", substring = true).assertExists()
+
+        // Neu beginnen (Menü): Entwurf weg, PDF bleibt
+        clickButton("Seiten bearbeiten")
+        compose.onNodeWithContentDescription("Weitere Optionen").performClick()
+        clickButton("Neu beginnen")
+        clickButton("Verwerfen")
+        waitForText("Meine PDFs (1)")
+        assertTrue(ok.file.exists())
+        // Neuer Prozess ≙ neuer ViewModel: Eintrag ist weiterhin da
+        assertEquals(listOf(ok.file), MainViewModel(activity.application).state.value.library.map { it.file })
+
+        clickButton("Meine PDFs (1)")
+        waitForText("Unterlagen.pdf")
+        compose.onNodeWithText(keepUnitsTogether("${SizeFormat.size(ok.sizeBytes)} · 2 Seiten")).assertIsDisplayed()
+        compose.onNodeWithText(keepUnitsTogether("unter 5 MB geprüft"), substring = true).assertIsDisplayed()
+
+        // Teilen direkt aus der Ablage: genau diese Datei
+        compose.onNodeWithContentDescription("Unterlagen.pdf teilen").performClick()
+        assertArrayEquals(ok.file.readBytes(), sharedBytes())
+
+        // Umbenennen
+        compose.onNodeWithContentDescription("Weitere Aktionen für Unterlagen.pdf").performClick()
+        clickButton("Umbenennen")
+        // Erst abbrechen (Zurück-Taste): Name bleibt
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).performTextReplacement("Verworfen")
+        compose.runOnUiThread { activity.onBackPressedDispatcher.onBackPressed() }
+        waitForText("Unterlagen.pdf")
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).assertDoesNotExist()
+        assertEquals("noch in der Ablage", Screen.LIBRARY, vm.state.value.screen)
+        // Dann wirklich umbenennen
+        compose.onNodeWithContentDescription("Weitere Aktionen für Unterlagen.pdf").performClick()
+        clickButton("Umbenennen")
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).performTextReplacement("Lohn Juni")
+        compose.onNodeWithText("Wird gespeichert als: Lohn Juni.pdf").assertExists()
+        clickButton("Umbenennen")
+        waitForText("Lohn Juni.pdf")
+        val renamed = File(ok.file.parentFile, "Lohn Juni.pdf")
+        assertTrue(renamed.exists())
+        assertFalse(ok.file.exists())
+
+        // Ansehen: Vorschau der umbenannten Datei, zurück in die Ablage
+        compose.onNodeWithText("Lohn Juni.pdf").performClick()
+        waitForText("Seite 1 von 2")
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitForText("Lohn Juni.pdf")
+
+        // Löschen mit Rückfrage
+        compose.onNodeWithContentDescription("Weitere Aktionen für Lohn Juni.pdf").performClick()
+        clickButton("Löschen")
+        waitForText("„Lohn Juni.pdf“ löschen?")
+        clickButton("Löschen")
+        waitForText("Noch keine PDFs")
+        waitForText("Gelöscht: Lohn Juni.pdf")
+        assertTrue(exportPdfs().isEmpty())
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitForText("Fotos hinzufügen")
+        compose.onNode(hasText("Meine PDFs", substring = true) and hasClickAction()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `Fotos per Teilen aus einer anderen App kommen in denselben Entwurf`() {
+        // Manifest: als Teilen-Ziel für Bilder eingetragen (ein und mehrere Bilder)
+        for (action in listOf(Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE)) {
+            val targets = activity.packageManager.queryIntentActivities(
+                Intent(action).setType("image/jpeg").setPackage(activity.packageName), 0,
+            )
+            assertEquals(action, listOf(MainActivity::class.java.name), targets.map { it.activityInfo.name })
+        }
+        val multiple = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = "image/*"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf(copyToGallery("foto1_entgelt_exif6.jpg"), copyToGallery("foto2_kontoauszug_quer.jpg")))
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        compose.runOnUiThread { activity.handleIncoming(multiple) }
+        waitForText("2 Seiten")
+
+        val single = Intent(Intent.ACTION_SEND).apply {
+            type = "image/jpeg"
+            putExtra(Intent.EXTRA_STREAM, copyToGallery("foto3_miete_exif3.jpg"))
+        }
+        compose.runOnUiThread { activity.handleIncoming(single) }
+        waitForText("3 Seiten")
+        // Defekte geteilte Datei wird einzeln gemeldet, wie bei der Fotoauswahl
+        val broken = Intent(Intent.ACTION_SEND).apply {
+            type = "image/jpeg"
+            putExtra(Intent.EXTRA_STREAM, copyToGallery("kaputt_kein_bild.jpg"))
+        }
+        compose.runOnUiThread { activity.handleIncoming(broken) }
+        waitForText("1 Datei nicht hinzugefügt")
+        clickButton("OK")
+        // Andere Intents werden ignoriert
+        compose.runOnUiThread { activity.handleIncoming(Intent(Intent.ACTION_VIEW)) }
+        compose.waitForIdle()
+        assertEquals(
+            listOf("foto1_entgelt_exif6.jpg", "foto2_kontoauszug_quer.jpg", "foto3_miete_exif3.jpg"),
+            vm.state.value.pages.map { it.displayName },
+        )
+    }
+
+    @Test
+    fun `Datenschutz und Lizenzen stehen direkt in der App, ohne Internet`() {
+        clickButton("Datenschutz & Info")
+        waitForText("Datenschutzerklärung")
+        compose.onNodeWithText("Kurz gesagt").assertExists()
+        compose.onNodeWithText("keine Internet-Berechtigung", substring = true).assertExists()
+        compose.onNodeWithText("Version 0.1.0", substring = true).assertExists()
+        compose.onNodeWithText("Apache License 2.0", substring = true).assertExists()
+        clickButton("Lizenztext anzeigen")
+        waitForText("Version 2.0, January 2004")
+        clickButton("Lizenztext ausblenden")
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitForText("Fotos hinzufügen")
     }
 }

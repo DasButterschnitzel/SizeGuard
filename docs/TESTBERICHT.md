@@ -19,8 +19,12 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 63 von 63 bestanden. Davon laufen 36 im Kern (JVM) und 27 in der App
+**Ergebnis aller automatischen Tests:** 77 von 77 bestanden. Davon laufen 36 im Kern (JVM) und 41 in der App
 (Robolectric). Befehl: `./gradlew :core:test :app:testDebugUnitTest`.
+
+- Vorher waren es 63 Tests.
+- Die 14 neuen Tests decken ab: Umsortieren per Ziehen, „Meine PDFs“, Teilen an die App, „Datenschutz & Info“,
+  Ort- und Kameradaten in der PDF und Store-Motive.
 
 ## 2. Testdaten: nur synthetisch
 
@@ -154,6 +158,11 @@ Was die Oberflächentests unter Robolectric konkret prüfen (`AppFlowTest`, `Scr
 - **Fotoauswahl:** Die App startet die Systemauswahl `MediaStore.ACTION_PICK_IMAGES`. Kein Galeriezugriff.
 - **Seitenliste:**
   - Seiten hoch und runter verschieben, drehen, entfernen;
+  - **Ziehen am Griff:** Seite 1 auf Seite 2 ziehen ergibt genau einen Tausch, Nummern und TalkBack-Texte stimmen
+    danach;
+  - **Langes Drücken auf die Karte:** Seite 3 ganz nach oben ziehen tauscht schrittweise zu [3, 1, 2];
+  - **Kurzes Wischen** auf der Karte ohne langes Drücken verschiebt nichts (Scrollen bleibt möglich);
+  - **Auto-Scroll:** 7 Seiten, Seite 1 am unteren Rand 3 s halten, danach steht sie auf Position 5 oder tiefer;
   - „Rückgängig“ in der Snackbar;
   - TalkBack-Aktionen auf jeder Seitenkarte;
   - Berührungsflächen ≥ 48 dp.
@@ -167,8 +176,28 @@ Was die Oberflächentests unter Robolectric konkret prüfen (`AppFlowTest`, `Scr
   - bei „zu groß“ und bei Fehlern gibt es keinen Teilen-Knopf.
 - **Teilen:**
   - `ACTION_SEND` über das Sharesheet, Typ `application/pdf`;
-  - `content://…dateien/…` mit **nur Lesezugriff**;
+  - `content://<Paket>.dateien/pdf/…` mit **nur Lesezugriff**;
   - Die über den FileProvider gelesenen Bytes sind identisch mit der Datei.
+- **„Meine PDFs“:**
+  - Nach dem Export liegt die PDF in der Ablage. „Neu beginnen“ und ein neuer ViewModel (≙ Neustart) ändern daran
+    nichts.
+  - Aus der Ablage teilen: genau diese Bytes.
+  - Umbenennen direkt in der Karte. „Zurück“ bricht ab, ohne etwas zu ändern. Danach heißt die Datei
+    „Lohn Juni.pdf“.
+  - Ansehen öffnet die Vorschau der umbenannten Datei.
+  - Löschen mit Rückfrage: Datei weg, Hinweis „Gelöscht: …“, Startbildschirm ohne „Meine PDFs“.
+  - Defekte Einträge (ohne `info.json`, ohne PDF, kaputtes JSON) werden übersprungen.
+  - Halbfertige Exporte werden beim Start erst nach 10 Minuten aufgeräumt.
+- **Teilen an die App:**
+  - Das Manifest meldet die App für `SEND` und `SEND_MULTIPLE` mit Bildern an.
+  - Zwei geteilte Bilder ergeben 2 Seiten, ein weiteres 3.
+  - Eine defekte Datei wird einzeln gemeldet.
+  - Ein `VIEW`-Intent wird ignoriert.
+- **Datenschutz & Info:** erreichbar vom Startbildschirm. Datenschutzerklärung, Version 0.1.0 und
+  Apache-2.0-Lizenztext lassen sich aufklappen, alles ohne Internet.
+- **Ort- und Kameradaten:**
+  - Ein Testfoto bekommt GPS, Hersteller, Modell und Aufnahmezeit.
+  - Nach dem Export (Android-Kodierung) steht keiner dieser Werte in der PDF, und es gibt kein APP1-Segment.
 - **Speichern:**
   - Systemdialog `ACTION_CREATE_DOCUMENT` mit Vorschlag „Unterlagen.pdf“;
   - danach Kopie und Kontrolle durch Zurücklesen, Meldung „Gespeichert: Unterlagen.pdf“;
@@ -195,6 +224,21 @@ Was die Oberflächentests unter Robolectric konkret prüfen (`AppFlowTest`, `Scr
    - Jetzt bleiben Zahl und Einheit zusammen.
 4. **Aktionsknöpfe der Seitenkarte brachen auf 360 dp in zwei Zeilen um.**
    - Die Miniatur ist jetzt 100 dp breit, die vier Knöpfe passen in eine Zeile.
+5. **Auto-Scroll beim Ziehen lief jeden Frame,** auch wenn der Finger in der Mitte stillstand.
+   - Aufgefallen, weil der Test nie zur Ruhe kam.
+   - Jetzt läuft die Schleife nur, solange die Seite über den Rand ragt, und stoppt am Listenende.
+6. **Umbenennen im Dialog hing unter Robolectric.**
+   - Schon ein minimaler Material-Dialog mit Textfeld wurde nie „idle“.
+   - Ob das auch auf Geräten Folgen hätte, ist offen.
+   - Das Umbenennen läuft jetzt direkt in der Karte, ohne eigenes Fenster.
+7. **Teilen schlug im zweiten Test fehl** („Failed to find configured root“).
+   - Ursache: `FileProvider` merkt sich seine Pfade in einem statischen Zwischenspeicher.
+   - Robolectric gibt jedem Test einen neuen Datenordner im selben Prozess, auf dem Gerät ändert er sich nie.
+   - Der Test leert den Zwischenspeicher. An der App ändert sich nichts.
+
+**Hinweis zu den Zieh-Tests:** Ein einzelner `performTouchInput`-Block stellt alle Bewegungen ohne Bildaufbau
+dazwischen zu. Auf dem Gerät kommt zwischen zwei Touch-Ereignissen normalerweise ein Frame. Deshalb schicken die
+Tests jede Bewegung einzeln. Wie sich das Ziehen mit einem echten Finger anfühlt, ist **nicht geprüft**.
 
 ## 6. Nicht gelaufen: offene Prüfungen
 
@@ -207,6 +251,7 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
 3. **Flugmodus-Test** (Import, Erstellen, lokal speichern).
 4. **Echte Systemdialoge:**
    - Fotoauswahl auf Android 13+;
+   - Teilen **an** die App aus Galerie, Google Fotos und Dateien, auch während die App schon offen ist (`singleTask`);
    - Backport über Google-Play-Dienste auf Android 8–12;
    - Speichern in „Dateien“, Google Drive und SD-Karte;
    - Teilen an Mail- und Messenger-Apps.
@@ -223,11 +268,15 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
 9. **Die optimierte Testversion (`qa`, mit R8)** lief in keinem Test. Alle Tests nutzen die Debug-Variante.
 10. **Echte Handyfotos.** Alle Messungen nutzen synthetische Fotos (siehe Einschränkung in Abschnitt 4).
 11. **Ob Portale die Dateien annehmen.** Nicht geprüft und nicht Ziel der App.
+12. **Ziehen mit dem Finger:**
+    - Gefühl, Vibration (`LongPress`, `SegmentTick`) und Auto-Scroll-Tempo auf echten Geräten;
+    - ob Scrollen und langes Drücken sich in die Quere kommen.
+13. **„Meine PDFs“ über ein App-Update hinweg** und bei vollem Speicher.
 
 ## 7. Weitere offene Punkte
 
-- **Drag & Drop** zum Umsortieren ist nicht eingebaut. Laut Auftrag optional; Hoch- und Runter-Knöpfe und
-  TalkBack-Aktionen sind vorhanden.
+- **„Meine PDFs“ wächst, bis die Person löscht.** Die App zeigt die Gesamtgröße oben in der Liste, löscht aber
+  nichts selbst. Ob eine Erinnerung bei viel Speicher nötig ist, soll der Nutzertest zeigen.
 - **Store-Motiv 1 zeigt Beispielwerte.** „4,6 MB“ ist die Vorgabe aus dem Auftrag; der echte Lauf mit den 7 Testfotos
   ergab 4,7 MB (4.731.531 B). Die Vorschau im Motiv ist die echte erste Seite dieses Exports.
 - **Lint:** 0 Fehler, 7 Warnungen.

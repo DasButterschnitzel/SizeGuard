@@ -3,6 +3,7 @@ package de.passtinsportal.app
 import android.app.Application
 import de.passtinsportal.app.data.AppFiles
 import de.passtinsportal.app.data.DraftStore
+import de.passtinsportal.app.data.PdfLibrary
 import de.passtinsportal.app.data.Thumbnails
 import de.passtinsportal.app.export.PdfBackend
 import de.passtinsportal.app.export.SystemPdfBackend
@@ -16,16 +17,20 @@ open class PasstInsPortalApp : Application() {
         private set
     lateinit var thumbnails: Thumbnails
         private set
+    lateinit var library: PdfLibrary
+        private set
 
     override fun onCreate() {
         super.onCreate()
         files = AppFiles(this)
         thumbnails = Thumbnails(files)
+        library = PdfLibrary(files.libraryRoot)
         // Aufräumen beim Start: Es läuft noch kein Export, also dürfen Arbeitsreste weg.
         thread(name = "aufraeumen", priority = Thread.MIN_PRIORITY) {
             try {
                 files.cleanWorkDir()
-                files.cleanExports(keep = null)
+                library.cleanIncomplete()
+                files.legacyExportDir.deleteRecursively()
                 val referenced = DraftStore(files).load().pages.map { it.fileName }.toSet()
                 files.cleanDraft(referenced)
             } catch (e: Exception) {

@@ -47,9 +47,14 @@ Alle stehen nach Angabe der Projekte unter **Apache-2.0**.
 
 **Pflicht aus Apache-2.0:** Beim Weitergeben der App müssen Lizenztext und ggf. NOTICE-Hinweise beiliegen.
 
-- Derzeit gibt es keinen Lizenz-Bildschirm in der App, das ist ein offener Punkt in der Release-Checkliste.
-- Mögliche Umsetzung ohne zusätzliche Bibliothek: eine statische Liste der Bibliotheken plus Apache-2.0-Text als
-  Ressource.
+- Umgesetzt unter „Datenschutz & Info“, ohne zusätzliche Bibliothek: eine statische Liste der mitgelieferten
+  Bibliotheken plus der vollständige Apache-2.0-Text als Ressource (`res/raw/apache_license_2_0.txt`).
+  - Der Text stammt aus `META-INF/LICENSE` von Guava 33.7.2.
+  - Er ist byteweise identisch mit `/usr/share/common-licenses/Apache-2.0`.
+- Ein Test öffnet den Bildschirm und klappt den Lizenztext auf.
+- NOTICE-Dateien: Im Debug-APK liegt keine (geprüft mit `unzip -l`). Ob die Quellprojekte NOTICE-Dateien
+  haben, deren Hinweise beiliegen müssten, ist **nicht geprüft**. **[recht]**
+- Bei neuen Bibliotheken die Liste in `LibraryScreens.kt` (`OPEN_SOURCE_LIBRARIES`) nachziehen.
 
 **Kompatibilität:**
 

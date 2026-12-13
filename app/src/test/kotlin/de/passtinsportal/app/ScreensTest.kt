@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -18,9 +19,12 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.passtinsportal.app.data.DraftPage
@@ -67,6 +71,130 @@ class ScreensTest {
         compose.onNodeWithText("Fotos hinzufügen").assertIsDisplayed().assertHeightIsAtLeast(56.dp).performClick()
         assertEquals(1, clicks)
         compose.onNodeWithText("Die App hat keinen Internetzugriff", substring = true).assertIsDisplayed()
+        // Ohne gespeicherte PDFs kein Knopf „Meine PDFs"
+        compose.onNode(hasText("Meine PDFs", substring = true) and hasClickAction()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `Start mit gespeicherten PDFs zeigt Meine PDFs und Datenschutz und Info`() {
+        var library = 0
+        var info = 0
+        compose.setContent {
+            PasstInsPortalTheme {
+                StartScreen(importing = false, onAddPhotos = {}, libraryCount = 2, onOpenLibrary = { library++ }, onOpenInfo = { info++ })
+            }
+        }
+        compose.onNode(hasText("Meine PDFs (2)") and hasClickAction()).assertHeightIsAtLeast(48.dp).performScrollTo().performClick()
+        compose.onNode(hasText("Datenschutz & Info") and hasClickAction()).performScrollTo().performClick()
+        assertEquals(1, library)
+        assertEquals(1, info)
+    }
+
+    private fun pagesForDrag(onMoveLog: MutableList<Pair<Int, Int>>): () -> List<String> {
+        var pages by mutableStateOf(listOf(page(1), page(2), page(3)))
+        compose.setContent {
+            PasstInsPortalTheme {
+                PagesScreen(
+                    pages = pages, importing = false, loadThumbnail = { null }, snackbarHostState = SnackbarHostState(),
+                    onAddPhotos = {},
+                    onMove = { i, d -> onMoveLog += i to d; pages = pages.toMutableList().apply { add(i + d, removeAt(i)) } },
+                    onRotate = {}, onRemove = {}, onStartOver = {}, onNext = {},
+                )
+            }
+        }
+        return { pages.map { it.id } }
+    }
+
+    /**
+     * Zieht einen Finger senkrecht – jede Bewegung als eigenes Ereignis mit Bildaufbau dazwischen,
+     * so wie ein Gerät Touch-Ereignisse liefert (ein einzelner performTouchInput-Block würde alle
+     * Bewegungen ohne Frame dazwischen zustellen).
+     */
+    private fun dragOnRoot(start: Offset, dy: Float, steps: Int, longPressFirst: Boolean = false, holdAtEndMs: Long = 0) {
+        val root = compose.onRoot()
+        root.performTouchInput { down(start) }
+        if (longPressFirst) compose.mainClock.advanceTimeBy(1_000) // Finger liegt still: langes Drücken
+        repeat(steps) { root.performTouchInput { moveBy(Offset(0f, dy / steps)) } }
+        if (holdAtEndMs > 0) compose.mainClock.advanceTimeBy(holdAtEndMs)
+        root.performTouchInput { up() }
+        compose.waitForIdle()
+    }
+
+    private fun boundsOf(description: String) = compose.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
+
+    /** Abstand in Pixeln zwischen den Mitten zweier Seitenkarten (Ziel für den Finger). */
+    private fun centerDistance(from: String, to: String): Float {
+        val a = compose.onNodeWithContentDescription(from).fetchSemanticsNode().boundsInRoot
+        val b = compose.onNodeWithContentDescription(to).fetchSemanticsNode().boundsInRoot
+        return b.center.y - a.center.y
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun `Umsortieren - Seite am Griff nach unten ziehen`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        val ids = pagesForDrag(moves)
+        compose.onNodeWithText("Zum Sortieren eine Seite am Griff ziehen", substring = true).assertIsDisplayed()
+        val distance = centerDistance("Seite 1 von 3, Hochformat", "Seite 2 von 3, Hochformat")
+        assertTrue("Karten liegen untereinander: $distance", distance > 100f)
+        val handle = compose.onNodeWithTag("ziehgriff_1").fetchSemanticsNode().boundsInRoot
+        dragOnRoot(handle.center, distance, steps = 30)
+        assertEquals(listOf("p2", "p1", "p3"), ids())
+        assertEquals("genau ein Tausch, kein Doppel-Tausch", listOf(0 to 1), moves)
+        // Nach dem Loslassen stimmen Nummern und TalkBack-Beschreibungen wieder
+        compose.onNodeWithContentDescription("Seite 2 von 3, Hochformat").assertExists()
+        compose.onNodeWithTag("ziehgriff_3").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun `Umsortieren - letzte Seite lang druecken und ganz nach oben ziehen`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        val ids = pagesForDrag(moves)
+        val distance = centerDistance("Seite 3 von 3, Hochformat", "Seite 1 von 3, Hochformat")
+        assertTrue(distance < -200f)
+        // Auf das Vorschaubild drücken (nicht auf einen Knopf), lange halten, dann ziehen
+        val card = boundsOf("Seite 3 von 3, Hochformat")
+        val press = Offset(card.left + with(compose.density) { 60.dp.toPx() }, card.center.y)
+        dragOnRoot(press, distance, steps = 60, longPressFirst = true)
+        assertEquals(listOf("p3", "p1", "p2"), ids())
+        assertTrue("schrittweise getauscht: $moves", moves.all { (_, d) -> d == -1 })
+    }
+
+    @Test
+    fun `Umsortieren - am unteren Rand halten scrollt die Liste mit`() {
+        var pages by mutableStateOf((1..7).map { page(it) })
+        compose.setContent {
+            PasstInsPortalTheme {
+                PagesScreen(
+                    pages = pages, importing = false, loadThumbnail = { null }, snackbarHostState = SnackbarHostState(),
+                    onAddPhotos = {},
+                    onMove = { i, d -> pages = pages.toMutableList().apply { add(i + d, removeAt(i)) } },
+                    onRotate = {}, onRemove = {}, onStartOver = {}, onNext = {},
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Seite 7 von 7, Hochformat").assertDoesNotExist() // nicht sichtbar
+        val root = compose.onNode(hasText("Weiter") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        val handle = compose.onNodeWithTag("ziehgriff_1").fetchSemanticsNode().boundsInRoot
+        val toEdge = root.top - handle.center.y - 10f // knapp über die Leiste mit „Weiter"
+        // Finger bleibt 3 s am Rand stehen
+        dragOnRoot(handle.center, toEdge, steps = 20, holdAtEndMs = 3_000)
+        val at = pages.indexOfFirst { it.id == "p1" }
+        assertTrue("Seite 1 ist mit dem Auto-Scroll weit nach unten gewandert (jetzt Position ${at + 1})", at >= 4)
+        assertEquals((1..7).map { "p$it" }.toSet(), pages.map { it.id }.toSet())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun `Umsortieren - kurzes Wischen auf der Karte verschiebt nichts`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        val ids = pagesForDrag(moves)
+        val distance = centerDistance("Seite 1 von 3, Hochformat", "Seite 2 von 3, Hochformat")
+        val card = boundsOf("Seite 1 von 3, Hochformat")
+        dragOnRoot(Offset(card.left + with(compose.density) { 60.dp.toPx() }, card.center.y), distance, steps = 20)
+        assertEquals("ohne langes Drücken bleibt die Reihenfolge", listOf("p1", "p2", "p3"), ids())
+        assertTrue(moves.isEmpty())
     }
 
     @Test
