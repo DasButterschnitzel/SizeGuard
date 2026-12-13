@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1920">
+<!-- Story / Reel-Cover 9:16 · Botschaft M3 „limit“. Echter Screen roh_limit.png (5 MB gewählt).
+     Sicherheitszonen: kein Text in den oberen 250 px und den unteren 340 px (Plattform-Oberfläche). -->
+<link rel="stylesheet" href="_shared/social.css">
+<script src="_shared/social.js"></script>
+<style>
+  html, body { width: 1080px; height: 1920px; }
+  .q  { position: absolute; left: var(--m); top: 282px; font-size: 104px; color: var(--pale); letter-spacing: -0.02em; }
+  .hl.h { position: absolute; left: var(--m); top: 396px; font-size: 124px; }
+  .sub { position: absolute; left: var(--m); top: 566px; width: 900px; font-size: 40px; }
+  .device { --dw: 600px; left: 240px; top: 771px; }
+  .foot { --fh: 500px; }      /* Sockel ab y = 1420; Text nur bis y ≈ 1565 */
+  .foot-row { --fr: 150px; }
+</style>
+</head>
+<body>
+  <div class="hl q" data-t="q"></div>
+  <div class="hl h" data-t="hl"></div>
+  <div class="sub" data-t="sub"></div>
+
+  <div class="device"><img data-screen="roh_limit.png" alt=""></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    q: '„Datei zu groß“?',
+    hl: 'Nenn dein Limit.',
+    sub: '2, 5 oder 10&nbsp;MB – oder dein eigener Wert. Die fertige PDF bleibt darunter.',
+  },
+  en: {
+    q: '“File too large”?',
+    hl: 'Set your limit.',
+    sub: '2, 5 or 10&nbsp;MB – or your own value. The finished PDF stays under it.',
+  },
+});
+</script>
+</body>
+</html>

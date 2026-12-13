@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
+    <!-- "Page %d" is a page number, not a quantity, so no plurals. -->
+    <string name="app_name">Passt ins Portal</string>
+    <string name="share_target_label">PDF maken (Passt ins Portal)</string>
+
+    <!-- Start -->
+    <string name="start_title">Van foto\'s naar een PDF die in het portaal past.</string>
+    <string name="start_point_1">Foto\'s kiezen, volgorde en stand controleren</string>
+    <string name="start_point_2">Maximale bestandsgrootte kiezen, bijvoorbeeld 5 MB</string>
+    <string name="start_point_3">PDF controleren, delen of opslaan</string>
+    <string name="start_privacy">Alles blijft op dit apparaat. De app heeft geen internettoegang.</string>
+    <string name="add_photos">Foto\'s toevoegen</string>
+    <string name="add_more_photos">Meer foto\'s toevoegen</string>
+    <string name="importing">Foto\'s worden geladen…</string>
+
+    <!-- Numbers and units. A no-break space (\u00A0) goes between number and unit. -->
+    <string name="unit_mb">%1$s\u00A0MB</string>
+    <string name="unit_kb">%1$s\u00A0KB</string>
+    <plurals name="unit_bytes">
+        <item quantity="one">%1$s\u00A0byte</item>
+        <item quantity="other">%1$s\u00A0bytes</item>
+    </plurals>
+    <!-- Result line: size · under limit · page count -->
+    <string name="result_line">%1$s · onder %2$s · %3$s</string>
+    <!-- Page references in suggestions ("bijvoorbeeld pagina's 1–6 en pagina's 7–10"); used mid-sentence, hence lowercase. -->
+    <string name="page_single">pagina %1$d</string>
+    <string name="page_range">pagina\'s %1$d–%2$d</string>
+    <!-- Default file name (without .pdf); special characters are cleaned up when saving. -->
+    <string name="default_file_name">Documenten</string>
+
+    <!-- Page list -->
+    <plurals name="pages_count">
+        <item quantity="one">%d\u00A0pagina</item>
+        <item quantity="other">%d\u00A0pagina\'s</item>
+    </plurals>
+    <string name="page_label">Pagina %1$d</string>
+    <string name="page_description">Pagina %1$d van %2$d, %3$s</string>
+    <string name="page_portrait">Staand</string>
+    <string name="page_landscape">Liggend</string>
+    <string name="move_up_page">Pagina %1$d omhoog verplaatsen</string>
+    <string name="move_down_page">Pagina %1$d omlaag verplaatsen</string>
+    <string name="rotate_page">Pagina %1$d draaien</string>
+    <string name="remove_page">Pagina %1$d verwijderen</string>
+    <string name="page_removed">Pagina %1$d verwijderd</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="next">Volgende</string>
+    <string name="start_over">Opnieuw beginnen</string>
+    <string name="start_over_title">Alle pagina\'s weggooien?</string>
+    <string name="start_over_text">Je foto\'s blijven in de galerij en de PDF\'s die je al hebt gemaakt, blijven in “Mijn PDF\'s”. Alleen de paginalijst wordt leeggemaakt.</string>
+    <string name="discard">Weggooien</string>
+    <string name="cancel">Annuleren</string>
+    <string name="back">Terug</string>
+    <string name="ok">OK</string>
+    <string name="more_options">Meer opties</string>
+    <string name="drag_hint">Volgorde wijzigen: sleep een pagina aan de greep of houd de pagina ingedrukt en sleep. Je kunt ook de pijlen gebruiken.</string>
+    <string name="format_untested">Formaat %1$s – controleer dit in het voorbeeld</string>
+    <string name="format_untested_unknown">Onbekend formaat – controleer dit in het voorbeeld</string>
+
+    <!-- Import problems -->
+    <plurals name="import_problems_title">
+        <item quantity="one">%d bestand niet toegevoegd</item>
+        <item quantity="other">%d bestanden niet toegevoegd</item>
+    </plurals>
+    <string name="import_reason_damaged">Het bestand is beschadigd of onvolledig.</string>
+    <string name="import_reason_unreadable">Het bestand kan niet als afbeelding worden gelezen.</string>
+    <string name="import_reason_unsupported">Het formaat %1$s wordt niet ondersteund. Sla het bestand op als JPEG of PNG.</string>
+    <string name="import_reason_unknown_format">Het bestandsformaat wordt niet herkend. Sla het bestand op als JPEG of PNG.</string>
+    <string name="import_reason_too_big">Het bestand is groter dan 60 MB.</string>
+    <string name="import_reason_io">Het bestand kon niet worden geopend.</string>
+    <string name="import_problems_hint">Alle andere foto\'s zijn toegevoegd.</string>
+    <string name="unknown_file">Naamloos bestand</string>
+
+    <!-- Settings -->
+    <string name="settings_title">PDF maken</string>
+    <string name="limit_question">Hoe groot mag het bestand maximaal zijn?</string>
+    <string name="limit_hint">De limiet staat meestal direct bij het uploadveld van het portaal.</string>
+    <string name="limit_custom">Eigen limiet</string>
+    <string name="limit_custom_label">Limiet in MB</string>
+    <!-- Unit after the input field -->
+    <string name="unit_mb_label">MB</string>
+    <string name="limit_custom_error">Voer een getal tussen 0,1 en 100 in, bijvoorbeeld 3,5.</string>
+    <string name="file_name">Bestandsnaam</string>
+    <string name="file_name_will_be">Wordt opgeslagen als: %1$s</string>
+    <string name="create_pdf">PDF maken</string>
+    <string name="settings_summary">%1$s · maximaal %2$s</string>
+
+    <!-- Export -->
+    <string name="exporting_title">PDF wordt gemaakt</string>
+    <string name="progress_preparing">Pagina %1$d van %2$d wordt voorbereid…</string>
+    <string name="progress_optimizing">Grootte wordt aangepast: pagina %1$d van %2$d…</string>
+    <string name="progress_writing">PDF wordt geschreven…</string>
+    <string name="progress_verifying">Definitief bestand wordt gecontroleerd…</string>
+    <string name="exporting_hint">De foto\'s worden alleen op dit apparaat verwerkt.</string>
+
+    <!-- Result -->
+    <string name="result_title">PDF is klaar</string>
+    <string name="result_exact">Precies %1$s · %2$s</string>
+    <string name="result_quality_notice">Om het bestand onder de limiet te houden, zijn de afbeeldingen sterker gecomprimeerd. Controleer kleine tekst in het voorbeeld.</string>
+    <string name="result_disclaimer">Grootte en aantal pagina\'s zijn gecontroleerd in het definitieve bestand. Of een portaal het bestand accepteert, bepaalt het portaal zelf.</string>
+    <string name="share">Delen</string>
+    <string name="save">Opslaan</string>
+    <string name="preview_open">Voorbeeld openen</string>
+    <string name="edit_pages">Pagina\'s bewerken</string>
+    <string name="saved">Opgeslagen: %1$s</string>
+    <string name="save_failed">Opslaan is niet gelukt. Probeer het opnieuw.</string>
+    <string name="share_chooser">PDF delen</string>
+    <string name="share_failed">Geen app gevonden om mee te delen.</string>
+    <string name="result_in_library">De PDF staat nu ook in “Mijn PDF\'s” – alleen op dit apparaat.</string>
+
+    <!-- My PDFs -->
+    <string name="library_title">Mijn PDF\'s</string>
+    <string name="library_open_count">Mijn PDF\'s (%1$d)</string>
+    <plurals name="library_summary">
+        <item quantity="one">%1$d PDF · %2$s</item>
+        <item quantity="other">%1$d PDF\'s · %2$s</item>
+    </plurals>
+    <string name="library_privacy">Alleen op dit apparaat opgeslagen, niet in de back-up. Ze blijven bewaard tot je ze verwijdert of de app de-installeert.</string>
+    <string name="library_empty_title">Nog geen PDF\'s</string>
+    <string name="library_empty_text">Elke PDF die je maakt, komt hier terecht. Zo kun je hem later nog een keer delen of opslaan.</string>
+    <string name="library_item_meta">%1$s · %2$s</string>
+    <string name="library_item_checked">%1$s · gecontroleerd: onder %2$s</string>
+    <string name="library_view">%1$s bekijken</string>
+    <string name="library_share">%1$s delen</string>
+    <string name="library_save">%1$s opslaan</string>
+    <string name="library_more">Meer acties voor %1$s</string>
+    <string name="rename">Naam wijzigen</string>
+    <string name="rename_title">Naam van PDF wijzigen</string>
+    <string name="rename_failed">Naam wijzigen is niet gelukt.</string>
+    <string name="delete">Verwijderen</string>
+    <string name="delete_title">“%1$s” verwijderen?</string>
+    <string name="delete_text">De PDF wordt uit deze app verwijderd. Kopieën die je al hebt gedeeld of opgeslagen, blijven bewaard.</string>
+    <string name="delete_all">Alles verwijderen</string>
+    <string name="delete_all_title">Alle PDF\'s verwijderen?</string>
+    <string name="delete_all_text">Alle PDF\'s in “Mijn PDF\'s” worden uit deze app verwijderd. Kopieën die je al hebt gedeeld of opgeslagen, blijven bewaard.</string>
+    <string name="deleted">Verwijderd: %1$s</string>
+
+    <!-- Too large -->
+    <string name="too_large_title">Bestand is te groot</string>
+    <string name="too_large_text">Zelfs bij de laagste kwaliteit die nog goed leesbaar is, wordt de PDF minstens %1$s groot. Toegestaan is maximaal %2$s.</string>
+    <string name="too_large_options">Wat je kunt doen:</string>
+    <string name="too_large_option_limit">Als het portaal meer toestaat: met %1$s als limiet maken</string>
+    <string name="too_large_option_split">Minder pagina\'s per bestand, bijvoorbeeld %1$s. Verwijder daarvoor pagina\'s en maak meerdere PDF\'s na elkaar.</string>
+    <!-- %1$s is page_single ("pagina 3"), so it must not start the sentence. -->
+    <string name="too_large_single">Alleen al %1$s is te groot voor deze limiet. Een foto met minder ruimte rond het document of een hogere limiet kan helpen.</string>
+    <string name="too_large_no_lower">De app maakt de afbeeldingen bewust niet nog kleiner, zodat de tekst leesbaar blijft.</string>
+    <string name="change_limit">Limiet wijzigen</string>
+
+    <!-- Errors -->
+    <string name="error_title">Dat is niet gelukt</string>
+    <string name="error_page_unreadable">Pagina %1$d kan niet worden gelezen. Verwijder de pagina en voeg de foto opnieuw toe.</string>
+    <string name="error_oom">Er is niet genoeg werkgeheugen voor pagina %1$d. Sluit andere apps en probeer het opnieuw.</string>
+    <string name="error_storage">Er is te weinig opslagruimte vrij op het apparaat. Maak ongeveer 50 MB vrij en probeer het opnieuw.</string>
+    <string name="error_verification">Het definitieve bestand heeft onze controle niet doorstaan. Probeer het opnieuw.</string>
+    <string name="error_io">Er is een fout opgetreden bij het schrijven van het bestand. Probeer het opnieuw.</string>
+    <string name="retry">Opnieuw proberen</string>
+
+    <!-- Preview -->
+    <string name="preview_page">Pagina %1$d van %2$d</string>
+    <string name="zoom_in">Inzoomen</string>
+    <string name="zoom_out">Uitzoomen</string>
+    <string name="previous_page">Vorige pagina</string>
+    <string name="next_page">Volgende pagina</string>
+    <string name="preview_hint">Voor kleine lettertjes: zoom in met twee vingers of tik twee keer.</string>
+    <string name="thumbnail_cd">Voorbeeld van pagina %1$d</string>
+    <string name="zoom_level">Zoom %1$d%%</string>
+
+    <!-- Privacy & info (privacy text inside the app, works offline) -->
+    <string name="info_title">Privacy &amp; info</string>
+    <string name="privacy_heading">Privacyverklaring</string>
+    <string name="privacy_short_heading">In het kort</string>
+    <string name="privacy_short">De app verwerkt je foto\'s uitsluitend op dit apparaat. De app heeft geen toestemming voor internettoegang, stuurt niets naar ons of naar derden, gebruikt geen analyse- of advertentiediensten en heeft geen account nodig.</string>
+    <string name="privacy_data_heading">Welke gegevens</string>
+    <string name="privacy_data">Alleen de foto\'s die je zelf kiest of via “Delen” naar de app stuurt. De app kopieert ze naar zijn privéopslag, zodat je concept bewaard blijft, en maakt er op het apparaat een PDF van. Locatie- en cameragegevens uit de foto\'s neemt de app niet over in de PDF. De app heeft geen toegang tot de rest van je galerij.</string>
+    <string name="privacy_storage_heading">Waar en hoelang de gegevens worden bewaard</string>
+    <string name="privacy_storage">Concept: tot je “Opnieuw beginnen” kiest. Gemaakte PDF\'s: in “Mijn PDF\'s”, tot je ze daar verwijdert. Alles staat in de privéopslag van de app, is uitgesloten van Android-back-ups en van het overzetten naar een nieuw apparaat, en wordt verwijderd als je de app de-installeert. Je originele foto\'s worden door de app niet gewijzigd of verwijderd.</string>
+    <string name="privacy_sharing_heading">Gegevens doorgeven</string>
+    <string name="privacy_sharing">Alleen als je zelf “Delen” of “Opslaan” kiest – en alleen naar de bestemming die je daarbij selecteert. Voor de verwerking daar is de betreffende aanbieder verantwoordelijk.</string>
+    <string name="privacy_purchase_heading">Aankoop</string>
+    <string name="privacy_purchase">De aankoop verloopt via Google Play. Daarvoor geldt het privacybeleid van Google. [Vóór publicatie controleren en invullen: welke bestelgegevens Google aan ons doorgeeft.]</string>
+    <string name="privacy_rights_heading">Je rechten en contact</string>
+    <string name="privacy_rights">De app zelf stuurt geen gegevens naar ons. Vragen over privacy: zie “Verwerkingsverantwoordelijke”. Je kunt daarnaast een klacht indienen bij een toezichthoudende autoriteit voor gegevensbescherming. [Vóór publicatie juridisch laten controleren en aanvullen.]</string>
+    <string name="privacy_controller_heading">Verwerkingsverantwoordelijke</string>
+    <string name="privacy_controller">[Vóór publicatie invullen: naam, adres, e-mail]</string>
+    <string name="privacy_date">Laatst bijgewerkt: december 2026</string>
+    <string name="about_heading">Over de app</string>
+    <string name="about_version">Versie %1$s</string>
+    <string name="about_no_guarantee">De app controleert de bestandsgrootte en het aantal pagina\'s van de definitieve PDF. Of een portaal het bestand accepteert, bepaalt het portaal zelf.</string>
+    <string name="licenses_heading">Opensourcelicenties</string>
+    <string name="licenses_intro">Deze app gebruikt de volgende opensourcebibliotheken onder de Apache License 2.0:</string>
+    <string name="licenses_show">Licentietekst tonen</string>
+    <string name="licenses_hide">Licentietekst verbergen</string>
+</resources>

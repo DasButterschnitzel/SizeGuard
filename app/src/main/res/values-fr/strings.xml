@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
+    <!-- „Seite %d" ist eine Seitennummer, keine Mengenangabe – daher keine Plurals. -->
+    <string name="app_name">Passt ins Portal</string>
+    <string name="share_target_label">Créer un PDF (Passt ins Portal)</string>
+
+    <!-- Start -->
+    <string name="start_title">Vos photos deviennent un PDF qui respecte la limite du portail.</string>
+    <string name="start_point_1">Choisir les photos, vérifier l\'ordre et l\'orientation</string>
+    <string name="start_point_2">Choisir la limite de taille, par exemple 5\u00A0Mo</string>
+    <string name="start_point_3">Vérifier le PDF, le partager ou l\'enregistrer</string>
+    <string name="start_privacy">Tout reste sur cet appareil. L\'application n\'a pas accès à Internet.</string>
+    <string name="add_photos">Ajouter des photos</string>
+    <string name="add_more_photos">Ajouter d\'autres photos</string>
+    <string name="importing">Chargement des photos…</string>
+
+    <!-- Zahlen und Einheiten. Zwischen Zahl und Einheit steht ein geschütztes Leerzeichen (\u00A0). -->
+    <string name="unit_mb">%1$s\u00A0Mo</string>
+    <string name="unit_kb">%1$s\u00A0ko</string>
+    <plurals name="unit_bytes">
+        <item quantity="one">%1$s\u00A0octet</item>
+        <item quantity="other">%1$s\u00A0octets</item>
+    </plurals>
+    <!-- Ergebniszeile: Größe · unter Limit · Seitenzahl -->
+    <string name="result_line">%1$s · moins de %2$s · %3$s</string>
+    <!-- Seitenangaben in Vorschlägen („zum Beispiel Seiten 1–6 und Seiten 7–10") -->
+    <string name="page_single">page %1$d</string>
+    <string name="page_range">pages %1$d–%2$d</string>
+    <!-- Vorgabe für den Dateinamen (ohne .pdf); Sonderzeichen werden beim Speichern bereinigt. -->
+    <string name="default_file_name">Documents</string>
+
+    <!-- Seitenliste -->
+    <plurals name="pages_count">
+        <item quantity="one">%d\u00A0page</item>
+        <item quantity="other">%d\u00A0pages</item>
+    </plurals>
+    <string name="page_label">Page %1$d</string>
+    <string name="page_description">Page %1$d sur %2$d, %3$s</string>
+    <string name="page_portrait">Portrait</string>
+    <string name="page_landscape">Paysage</string>
+    <string name="move_up_page">Déplacer la page %1$d vers le haut</string>
+    <string name="move_down_page">Déplacer la page %1$d vers le bas</string>
+    <string name="rotate_page">Faire pivoter la page %1$d</string>
+    <string name="remove_page">Retirer la page %1$d</string>
+    <string name="page_removed">Page %1$d retirée</string>
+    <string name="undo">Annuler</string>
+    <string name="next">Suivant</string>
+    <string name="start_over">Recommencer</string>
+    <string name="start_over_title">Effacer toutes les pages\u00A0?</string>
+    <string name="start_over_text">Vos photos restent dans la galerie, et vos PDF créés dans «\u00A0Mes PDF\u00A0». Seule la liste des pages est vidée.</string>
+    <string name="discard">Effacer</string>
+    <string name="cancel">Annuler</string>
+    <string name="back">Retour</string>
+    <string name="ok">OK</string>
+    <string name="more_options">Plus d\'options</string>
+    <string name="drag_hint">Pour changer l\'ordre, faites glisser une page par sa poignée ou appuyez longuement dessus avant de la faire glisser. Vous pouvez aussi utiliser les flèches.</string>
+    <string name="format_untested">Format %1$s – à vérifier dans l\'aperçu</string>
+    <string name="format_untested_unknown">Format inconnu – à vérifier dans l\'aperçu</string>
+
+    <!-- Import-Probleme -->
+    <plurals name="import_problems_title">
+        <item quantity="one">%d fichier non ajouté</item>
+        <item quantity="other">%d fichiers non ajoutés</item>
+    </plurals>
+    <string name="import_reason_damaged">Le fichier est endommagé ou incomplet.</string>
+    <string name="import_reason_unreadable">Le fichier ne peut pas être lu comme une image.</string>
+    <string name="import_reason_unsupported">Le format %1$s n\'est pas pris en charge. Enregistrez l\'image au format JPEG ou PNG.</string>
+    <string name="import_reason_unknown_format">Le format du fichier n\'est pas reconnu. Enregistrez l\'image au format JPEG ou PNG.</string>
+    <string name="import_reason_too_big">Le fichier dépasse 60\u00A0Mo.</string>
+    <string name="import_reason_io">Le fichier n\'a pas pu être ouvert.</string>
+    <string name="import_problems_hint">Toutes les autres photos ont été ajoutées.</string>
+    <string name="unknown_file">Fichier sans nom</string>
+
+    <!-- Einstellungen -->
+    <string name="settings_title">Créer le PDF</string>
+    <string name="limit_question">Quelle est la taille maximale autorisée\u00A0?</string>
+    <string name="limit_hint">La limite est généralement indiquée juste à côté du champ d\'envoi du portail.</string>
+    <string name="limit_custom">Autre limite</string>
+    <string name="limit_custom_label">Limite en Mo</string>
+    <!-- Einheit hinter dem Eingabefeld -->
+    <string name="unit_mb_label">Mo</string>
+    <string name="limit_custom_error">Saisissez un nombre entre 0,1 et 100, par exemple 3,5.</string>
+    <string name="file_name">Nom du fichier</string>
+    <string name="file_name_will_be">Sera enregistré sous\u00A0: %1$s</string>
+    <string name="create_pdf">Créer le PDF</string>
+    <string name="settings_summary">%1$s · %2$s maximum</string>
+
+    <!-- Export -->
+    <string name="exporting_title">Création du PDF</string>
+    <string name="progress_preparing">Préparation de la page %1$d sur %2$d…</string>
+    <string name="progress_optimizing">Ajustement de la taille\u00A0: page %1$d sur %2$d…</string>
+    <string name="progress_writing">Écriture du PDF…</string>
+    <string name="progress_verifying">Vérification du fichier final…</string>
+    <string name="exporting_hint">Les photos sont traitées uniquement sur cet appareil.</string>
+
+    <!-- Ergebnis -->
+    <string name="result_title">Le PDF est prêt</string>
+    <string name="result_exact">Exactement %1$s · %2$s</string>
+    <string name="result_quality_notice">Pour que le fichier respecte la limite, les images ont été davantage compressées. Vérifiez les petits caractères dans l\'aperçu.</string>
+    <string name="result_disclaimer">La taille et le nombre de pages ont été vérifiés dans le fichier final. C\'est le portail qui décide s\'il accepte le fichier.</string>
+    <string name="share">Partager</string>
+    <string name="save">Enregistrer</string>
+    <string name="preview_open">Ouvrir l\'aperçu</string>
+    <string name="edit_pages">Modifier les pages</string>
+    <string name="saved">Enregistré\u00A0: %1$s</string>
+    <string name="save_failed">Impossible d\'enregistrer le PDF. Veuillez réessayer.</string>
+    <string name="share_chooser">Partager le PDF</string>
+    <string name="share_failed">Aucune application de partage trouvée.</string>
+    <string name="result_in_library">Le PDF est maintenant aussi dans «\u00A0Mes PDF\u00A0» – uniquement sur cet appareil.</string>
+
+    <!-- Meine PDFs -->
+    <string name="library_title">Mes PDF</string>
+    <string name="library_open_count">Mes PDF (%1$d)</string>
+    <plurals name="library_summary">
+        <item quantity="one">%1$d PDF · %2$s</item>
+        <item quantity="other">%1$d PDF · %2$s</item>
+    </plurals>
+    <string name="library_privacy">Enregistrés uniquement sur cet appareil, non inclus dans la sauvegarde. Ils restent jusqu\'à ce que vous les supprimiez ou que vous désinstalliez l\'application.</string>
+    <string name="library_empty_title">Pas encore de PDF</string>
+    <string name="library_empty_text">Chaque PDF que vous créez apparaît ici. Vous pourrez ainsi le partager ou l\'enregistrer à nouveau plus tard.</string>
+    <string name="library_item_meta">%1$s · %2$s</string>
+    <string name="library_item_checked">%1$s · vérifié\u00A0: moins de %2$s</string>
+    <string name="library_view">Afficher %1$s</string>
+    <string name="library_share">Partager %1$s</string>
+    <string name="library_save">Enregistrer %1$s</string>
+    <string name="library_more">Autres actions pour %1$s</string>
+    <string name="rename">Renommer</string>
+    <string name="rename_title">Renommer le PDF</string>
+    <string name="rename_failed">Impossible de renommer le PDF.</string>
+    <string name="delete">Supprimer</string>
+    <string name="delete_title">Supprimer «\u00A0%1$s\u00A0»\u00A0?</string>
+    <string name="delete_text">Le PDF sera supprimé de cette application. Les copies que vous avez déjà partagées ou enregistrées seront conservées.</string>
+    <string name="delete_all">Tout supprimer</string>
+    <string name="delete_all_title">Supprimer tous les PDF\u00A0?</string>
+    <string name="delete_all_text">Tous les PDF de «\u00A0Mes PDF\u00A0» seront supprimés de cette application. Les copies que vous avez déjà partagées ou enregistrées seront conservées.</string>
+    <string name="deleted">Supprimé\u00A0: %1$s</string>
+
+    <!-- Zu groß -->
+    <string name="too_large_title">Fichier trop volumineux</string>
+    <string name="too_large_text">Même avec la qualité la plus basse qui reste bien lisible, le PDF fera au moins %1$s. Le maximum autorisé est de %2$s.</string>
+    <string name="too_large_options">Solutions possibles\u00A0:</string>
+    <string name="too_large_option_limit">Si le portail accepte davantage\u00A0: créer avec %1$s</string>
+    <string name="too_large_option_split">Moins de pages par fichier, par exemple %1$s. Pour cela, retirez des pages et créez plusieurs PDF l\'un après l\'autre.</string>
+    <string name="too_large_single">La %1$s est à elle seule trop volumineuse pour cette limite. Une photo avec moins de marge autour du document, ou une limite plus élevée, peut aider.</string>
+    <string name="too_large_no_lower">Volontairement, l\'application ne réduit pas davantage les images, afin que le texte reste lisible.</string>
+    <string name="change_limit">Modifier la limite</string>
+
+    <!-- Fehler -->
+    <string name="error_title">Un problème est survenu</string>
+    <string name="error_page_unreadable">Impossible de lire la page %1$d. Retirez-la, puis ajoutez de nouveau la photo.</string>
+    <string name="error_oom">Mémoire insuffisante pour traiter la page %1$d. Fermez d\'autres applications, puis réessayez.</string>
+    <string name="error_storage">Espace de stockage insuffisant sur l\'appareil. Libérez environ 50\u00A0Mo, puis réessayez.</string>
+    <string name="error_verification">Le fichier final n\'a pas réussi notre vérification. Veuillez réessayer.</string>
+    <string name="error_io">Une erreur s\'est produite lors de l\'écriture du fichier. Veuillez réessayer.</string>
+    <string name="retry">Réessayer</string>
+
+    <!-- Vorschau -->
+    <string name="preview_page">Page %1$d sur %2$d</string>
+    <string name="zoom_in">Zoom avant</string>
+    <string name="zoom_out">Zoom arrière</string>
+    <string name="previous_page">Page précédente</string>
+    <string name="next_page">Page suivante</string>
+    <string name="preview_hint">Pour les petits caractères, écartez deux doigts ou appuyez deux fois.</string>
+    <string name="thumbnail_cd">Aperçu de la page %1$d</string>
+    <string name="zoom_level">Zoom %1$d\u00A0%%</string>
+
+    <!-- Datenschutz & Info (Datenschutztext direkt in der App, funktioniert offline) -->
+    <string name="info_title">Vie privée et infos</string>
+    <string name="privacy_heading">Politique de confidentialité</string>
+    <string name="privacy_short_heading">En bref</string>
+    <string name="privacy_short">L\'application traite vos photos exclusivement sur cet appareil. Elle n\'a pas l\'autorisation d\'accéder à Internet, ne transmet rien ni à nous ni à des tiers, n\'utilise aucun service d\'analyse ou de publicité et ne nécessite pas de compte.</string>
+    <string name="privacy_data_heading">Quelles données</string>
+    <string name="privacy_data">Uniquement les photos que vous choisissez vous-même ou que vous envoyez à l\'application avec «\u00A0Partager\u00A0». L\'application les copie dans son espace de stockage privé afin de conserver votre brouillon, et en crée un PDF sur l\'appareil. Elle n\'inclut dans le PDF ni la localisation ni les données de l\'appareil photo contenues dans les photos. L\'application n\'a pas accès au reste de votre galerie.</string>
+    <string name="privacy_storage_heading">Lieu et durée de conservation</string>
+    <string name="privacy_storage">Brouillon\u00A0: jusqu\'à ce que vous choisissiez «\u00A0Recommencer\u00A0». PDF créés\u00A0: dans «\u00A0Mes PDF\u00A0», jusqu\'à ce que vous les y supprimiez. Tout est conservé dans l\'espace de stockage privé de l\'application, exclu des sauvegardes Android et du transfert vers un nouvel appareil, et supprimé lors de la désinstallation. L\'application ne modifie ni ne supprime vos photos d\'origine.</string>
+    <string name="privacy_sharing_heading">Transmission</string>
+    <string name="privacy_sharing">Uniquement si vous choisissez vous-même «\u00A0Partager\u00A0» ou «\u00A0Enregistrer\u00A0» – et uniquement vers la destination que vous sélectionnez à ce moment-là. Le fournisseur concerné est responsable du traitement qui y est effectué.</string>
+    <string name="privacy_purchase_heading">Achat</string>
+    <string name="privacy_purchase">L\'achat s\'effectue via Google Play. Les règles de confidentialité de Google s\'y appliquent. [À vérifier et compléter avant la publication\u00A0: quelles données de commande Google nous transmet.]</string>
+    <string name="privacy_rights_heading">Vos droits et nous contacter</string>
+    <string name="privacy_rights">L\'application elle-même ne nous transmet aucune donnée. Pour toute question sur la protection des données, voir «\u00A0Responsable du traitement\u00A0». Vous pouvez également introduire une réclamation auprès d\'une autorité de contrôle de la protection des données. [Avant la publication\u00A0: faire vérifier juridiquement et compléter.]</string>
+    <string name="privacy_controller_heading">Responsable du traitement</string>
+    <string name="privacy_controller">[À compléter avant la publication\u00A0: nom, adresse, e-mail]</string>
+    <string name="privacy_date">Mise à jour\u00A0: décembre 2026</string>
+    <string name="about_heading">À propos</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_no_guarantee">L\'application vérifie la taille du fichier et le nombre de pages du PDF final. C\'est le portail qui décide s\'il accepte le fichier.</string>
+    <string name="licenses_heading">Licences open source</string>
+    <string name="licenses_intro">Cette application utilise les bibliothèques open source suivantes, sous licence Apache 2.0\u00A0:</string>
+    <string name="licenses_show">Afficher la licence</string>
+    <string name="licenses_hide">Masquer la licence</string>
+</resources>

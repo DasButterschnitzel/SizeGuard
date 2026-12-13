@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1200x628">
+<!-- Link ad B (web / LinkedIn / Facebook, 1200 × 628) · M7 privat + M8 preis:
+     "Alles passiert auf deinem Handy." Real start screen in a phone, showing the app's own line
+     "Alles bleibt auf diesem Gerät. Die App hat keinen Internetzugriff." Price line as the sign-off. -->
+<title>Landscape ad B</title>
+<link rel="stylesheet" href="_shared/landscape.css">
+<style>
+  .col { left: 64px; width: 580px; }
+
+  .lockup { top: 56px; }
+  .lockup .icon { width: 52px; height: 52px; }
+  .lockup .name { font-size: 24px; max-width: 400px; }
+  .lockup .tail { font-size: 19px; }
+
+  .head { top: 150px; font-size: 64px; height: 140px; }
+  .subline { top: 318px; width: 520px; font-size: 25px; }
+
+  .rule { top: 418px; width: 96px; }
+  .price { top: 440px; font-size: 36px; font-weight: 600; width: 560px; }
+  .fine { top: 538px; width: 540px; font-size: 13px; }
+
+  /* Real start screen, straight, running off the bottom edge. */
+  .phone { --w: 344; left: 772px; top: 48px; transform: rotate(-3deg); transform-origin: 50% 0; }
+
+  /* The app's own privacy line, enlarged: crop of the same real start screen (screen px y 1488–1662). */
+  .crop { --s: 0.5; --cx: 44; --cy: 1488; --cw: 992; --ch: 174; --r: 14;
+          left: 632px; top: 488px; transform: rotate(1.5deg); }
+</style>
+</head>
+<body>
+
+  <div class="phone"><div class="screen"><img src="../../../screens/de/roh_start.png" alt=""></div></div>
+  <div class="crop"><img src="../../../screens/de/roh_start.png" alt=""></div>
+
+  <div class="abs col lockup">
+    <span class="icon"><img src="../../../brand/logo.svg" alt=""></span>
+    <span class="name" data-brand="name" data-fit="16"></span>
+    <span class="tail"><span class="de">· Für Android</span><span class="en">· For Android</span></span>
+  </div>
+
+  <div class="abs col head display nowrap" data-fit="40">
+    <span class="de">Alles passiert<br>auf deinem Handy.</span>
+    <span class="en">Everything happens<br>on your phone.</span>
+  </div>
+
+  <div class="abs col subline sub nowrap" data-fit="19">
+    <span class="de">Keine Internet-Berechtigung.<br>Kein Konto. Keine Werbung.</span>
+    <span class="en">No internet permission.<br>No account. No ads.</span>
+  </div>
+
+  <div class="abs col rule"></div>
+  <div class="abs col price display nowrap" data-fit="22">
+    <span class="de">Einmal <span data-brand="price"></span>. Kein Abo.</span>
+    <span class="en"><span data-brand="price"></span>, once. No subscription.</span>
+  </div>
+
+  <div class="abs col fine">
+    <span class="de">Beispielansicht mit Musterdokumenten. Die App prüft Größe und Seitenzahl der fertigen PDF. Ob ein Portal die Datei annimmt, entscheidet das Portal.</span>
+    <span class="en">Example screen with sample documents. The app checks the size and page count of the finished PDF. Whether a portal accepts the file is up to the portal.</span>
+  </div>
+
+<script src="_shared/landscape.js"></script>
+</body>
+</html>

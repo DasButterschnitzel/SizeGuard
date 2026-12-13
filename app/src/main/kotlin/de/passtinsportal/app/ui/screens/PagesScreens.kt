@@ -1,5 +1,6 @@
 package de.passtinsportal.app.ui.screens
 
+import de.passtinsportal.core.ImageFormat
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -386,7 +387,11 @@ fun PageRow(
                 )
                 if (!page.format.officiallySupported) {
                     Text(
-                        stringResource(R.string.format_untested, page.format.label),
+                        if (page.format == ImageFormat.UNKNOWN) {
+                            stringResource(R.string.format_untested_unknown)
+                        } else {
+                            stringResource(R.string.format_untested, page.format.label)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )

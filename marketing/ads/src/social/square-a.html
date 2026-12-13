@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1080">
+<!-- Feed-Post 1:1 · Botschaft M1 „beweis“: 7 Fotos. 1 PDF. {size} MB. – die gemessene Zahl ist der Held. -->
+<link rel="stylesheet" href="_shared/social.css">
+<script src="_shared/social.js"></script>
+<style>
+  html, body { width: 1080px; height: 1080px; }
+  .l1 { position: absolute; left: var(--m); top: 86px; font-size: 96px; color: var(--pale); letter-spacing: -0.012em; word-spacing: 0.06em; }
+  .hero { position: absolute; left: var(--m); top: 196px; display: flex; align-items: center; gap: 34px; }
+  .hero .hl { font-size: 196px; letter-spacing: -0.035em; }
+  .hero .check { width: 142px; height: 142px; margin-top: 10px; }
+  .sub { position: absolute; left: var(--m); top: 470px; width: 440px; font-size: 38px; line-height: 1.32; }
+  .device { --dw: 404px; right: 92px; top: 468px; }
+  .foot { --fh: 148px; }
+  .foot-row { --fr: 148px; }
+</style>
+</head>
+<body>
+  <div class="hl l1" data-t="l1"></div>
+  <div class="hero"><div class="hl" data-t="hero"></div><span class="check"></span></div>
+  <div class="sub" data-t="sub"></div>
+
+  <div class="device"><img data-screen="roh_ergebnis.png" alt=""></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    l1: '{photos} Fotos. 1 PDF.',
+    hero: '<span class="nb">{size}&nbsp;MB.</span>',
+    sub: 'Unter {limit}&nbsp;MB – gemessen in der fertigen Datei.',
+  },
+  en: {
+    l1: '{photos} photos. 1 PDF.',
+    hero: '<span class="nb">{size}&nbsp;MB.</span>',
+    sub: 'Under {limit}&nbsp;MB – measured in the finished file.',
+  },
+});
+</script>
+</body>
+</html>

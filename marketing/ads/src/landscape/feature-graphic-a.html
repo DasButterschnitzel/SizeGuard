@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1024x500">
+<!-- Google Play feature graphic A · M1 beweis: "7 Fotos. 1 PDF. 4,7 MB." + real result screen.
+     Safe area: key content inside x 48–976 / y 40–460; bottom-left kept free of anything important
+     (Play can overlay a play button / app info there), so only the lower part of the phone sits there. -->
+<title>Feature graphic A</title>
+<link rel="stylesheet" href="_shared/landscape.css">
+<style>
+  .phone { --w: 292; left: 96px; top: 40px; transform: rotate(-4deg); transform-origin: 50% 0; }
+
+  .col { left: 456px; width: 520px; }
+  .lockup { top: 48px; }
+  .lockup .icon { width: 52px; height: 52px; }
+  .lockup .name { font-size: 25px; width: 454px; }
+
+  .kicker { top: 136px; font-size: 40px; font-weight: 600; width: 520px; }
+  .hero { top: 186px; display: flex; align-items: center; gap: 22px; width: 520px; }
+  .hero .num { font-size: 120px; letter-spacing: -0.025em; }
+  .hero .check { width: 92px; height: 92px; margin-top: 6px; }
+  .subline { top: 324px; font-size: 24px; width: 520px; }
+
+  .fine { top: 414px; width: 470px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+
+  <div class="phone"><div class="screen"><img src="../../../screens/de/roh_ergebnis.png" alt=""></div></div>
+
+  <div class="abs col lockup">
+    <span class="icon"><img src="../../../brand/logo.svg" alt=""></span>
+    <div class="name" data-brand="name" data-fit="16"></div>
+  </div>
+
+  <div class="abs col kicker display nowrap" data-fit="26">
+    <span class="de">7 Fotos. 1 PDF.</span><span class="en">7 photos. 1 PDF.</span>
+  </div>
+
+  <div class="abs col hero">
+    <div class="num display nowrap" data-fact="size"></div>
+    <svg class="check" viewBox="762 613 172 172"><circle cx="848" cy="699" r="86" fill="#23933F"/><path d="M806,698 L832,724 L888,668" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="square"/></svg>
+  </div>
+
+  <div class="abs col subline sub nowrap" data-fit="18">
+    <span class="de"><span data-fact="Limit"></span> – gemessen in der fertigen Datei.</span>
+    <span class="en"><span data-fact="Limit"></span> – measured in the finished file.</span>
+  </div>
+
+  <div class="abs col fine">
+    <span class="de">Beispielansicht mit Musterdokumenten. Die App prüft Größe und Seitenzahl der fertigen PDF. Ob ein Portal die Datei annimmt, entscheidet das Portal.</span>
+    <span class="en">Example screen with sample documents. The app checks the size and page count of the finished PDF. Whether a portal accepts the file is up to the portal.</span>
+  </div>
+
+<script src="_shared/landscape.js"></script>
+</body>
+</html>

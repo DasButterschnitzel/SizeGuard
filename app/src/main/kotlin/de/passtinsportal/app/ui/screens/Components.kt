@@ -132,7 +132,13 @@ fun pagesText(count: Int): String = pluralStringResource(R.plurals.pages_count, 
 fun importReasonText(p: ImportProblem): String = when (p.reason) {
     ImportProblem.Reason.DAMAGED -> androidx.compose.ui.res.stringResource(R.string.import_reason_damaged)
     ImportProblem.Reason.UNREADABLE -> androidx.compose.ui.res.stringResource(R.string.import_reason_unreadable)
-    ImportProblem.Reason.UNSUPPORTED -> androidx.compose.ui.res.stringResource(R.string.import_reason_unsupported, p.formatLabel ?: "?")
+    ImportProblem.Reason.UNSUPPORTED -> p.format.let { f ->
+        if (f == null || f == de.passtinsportal.core.ImageFormat.UNKNOWN) {
+            androidx.compose.ui.res.stringResource(R.string.import_reason_unknown_format)
+        } else {
+            androidx.compose.ui.res.stringResource(R.string.import_reason_unsupported, f.label)
+        }
+    }
     ImportProblem.Reason.TOO_BIG -> androidx.compose.ui.res.stringResource(R.string.import_reason_too_big)
     ImportProblem.Reason.IO -> androidx.compose.ui.res.stringResource(R.string.import_reason_io)
 }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1350">
+<!-- Karussell 3/4 · Schritt „Limit“ · Botschaft M3. Echter Screen roh_limit.png (5 MB gewählt). -->
+<link rel="stylesheet" href="_shared/social.css">
+<link rel="stylesheet" href="_shared/carousel.css">
+<script src="_shared/social.js"></script>
+<style>
+  .device { top: 498px; }   /* Schnitt zwischen „Dateiname“-Überschrift und Eingabefeld */
+</style>
+</head>
+<body>
+  <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+  <div class="text">
+    <div class="kicker" data-t="k"></div>
+    <div class="hl" data-t="hl"></div>
+    <div class="sub" data-t="sub"></div>
+  </div>
+
+  <div class="device"><img data-screen="roh_limit.png" alt=""></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    k: '3 / 4 · Limit',
+    hl: 'Nenn dein Limit.',
+    sub: '2, 5 oder 10&nbsp;MB – oder dein eigener Wert. Die fertige PDF bleibt darunter.',
+  },
+  en: {
+    k: '3 / 4 · Limit',
+    hl: 'Set your limit.',
+    sub: '2, 5 or 10&nbsp;MB – or your own value. The finished PDF stays under it.',
+  },
+});
+</script>
+</body>
+</html>

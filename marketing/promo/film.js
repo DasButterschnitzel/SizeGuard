@@ -1,0 +1,555 @@
+// Passt ins Portal – Promo. Reine Funktion der Zeit: window.seek(t) malt Bild t (lib/motion.js).
+// Zeit in Beats (u) auf dem gemessenen Raster (beats.json, 120 BPM: 1 Beat = 0,5 s). Plan: docs/shotlist.md.
+// Nur echte App-Bildschirme (assets/screens) und echte Messwerte aus dem Exporttest (15,6 MB -> 4,7 MB).
+import * as M from './lib/motion.js';
+
+const { W, H, FORMAT, E, prog, lerp, clamp, springU, springKeys, SPRING, wobble, bump, font, layout, text, fill, rrect, shake, mix } = M;
+
+// ---------------------------------------------------------------- Marke und Text (eine Stelle zum Anpassen)
+const BRAND = { name: 'Passt ins Portal', price: '2,99 €' };
+const C = { blue: '#1C5BBC', blueDeep: '#123F86', white: '#FFFFFF', pale: '#DCE4F6', green: '#23933F', bezel: '#101318', paper: '#F8F9FB' };
+const DISPLAY = 'Display', UI = 'UI';
+const T = {
+  pill: '5 MB',
+  photos: [['Deine', '7', 'Fotos:']],
+  inS: [['Fotos', 'rein.']],
+  sort: [['Sortieren.']], turn: [['Drehen.']],
+  limit: [['Grenze', 'wählen.']],
+  create: [['PDF', 'erstellen.']],
+  fits: [['Passt.']],
+  local: [['Bleibt', 'auf', 'deinem'], ['Handy.']],
+  chips: ['Offline', 'Ohne Konto', 'Ohne Abo', 'Ohne Werbung'],
+  tagline: 'Fotos rein. PDF passt.',
+  priceLine: `Für Android · einmalig ${BRAND.price}`,
+};
+// Hook: [Wort, Zeile, Beat]; PILL = die 5-MB-Pille
+const PILL = '§';
+const HOOK = FORMAT.pick({
+  '9x16': [['Das', 0, -0.3], ['Portal', 0, -0.18], ['nimmt', 1, 0.5], ['höchstens', 2, 1.0], [PILL, 3, 1.5]],
+  '16x9': [['Das', 0, -0.3], ['Portal', 0, -0.18], ['nimmt', 0, 0.5], ['höchstens', 1, 1.0], [PILL, 1, 1.5]],
+});
+const fmtMB = (v) => `${(Math.floor(v * 10 + 1e-6) / 10).toFixed(1).replace('.', ',')} MB`;   // abgerundet wie in der App
+const MB_IN = 15.6, MB_OUT = 4.7, MB_MAX = 16, MB_LIMIT = 5;
+const MARK = 56;   // Schriftgröße der 5-MB-Marke am Balken
+
+// ---------------------------------------------------------------- Klänge: [beat, label, sfx, opts]
+const HITS = [
+  [0, 'Hook', 'impact'],
+  [0.5, 'nimmt', 'pop', { pitch: 'A5' }],
+  [1, 'höchstens', 'pop', { pitch: 'D6' }],
+  [1.5, '5-MB-Pille', 'pop', { pitch: 'F#6' }],
+  [3.75, 'Karten kommen', 'whoosh', { len: 0.5 }],
+  [4.1, 'Karten landen', 'thud'],
+  [6.5, 'Balken zählt hoch', 'riser', { len: 1.0 }],
+  [6.5, 'über der Grenze', 'thud', { pitch: 70, to: 40 }],
+  [7.6, 'Karten ins Handy', 'whoosh', { len: 0.45, from: 2400, to: 700 }],
+  [8, 'Drop: Handy', 'impact'],
+  [12, 'Bildschirm Sortieren', 'click'],
+  [12.4, 'Seite angehoben', 'pop', { pitch: 'A5' }],
+  [14, 'Drehen', 'tick'],
+  [15.6, 'Seite legt sich zurück', 'thud', { pitch: 90, to: 60 }],
+  [16, 'Schieben: Limit', 'whoosh', { len: 0.4, from: 700, to: 2400, pan: 0.3 }],
+  [17.6, 'Optionen heben sich', 'pop', { pitch: 'A5' }],
+  [18, 'Ring 5 MB', 'blip', { pitch: 'D6' }],
+  [22, 'Schieben: Erstellen', 'whoosh', { len: 0.4, from: 700, to: 2400, pan: 0.3 }],
+  [24, 'Ergebnis', 'bell', { pitch: 'D6' }],
+  [24, 'Ergebnis Gewicht', 'sub', { len: 0.6 }],
+  [26.2, 'Balken schrumpft', 'whoosh', { len: 0.6, from: 2400, to: 500 }],
+  [27.5, 'unter der Grenze', 'bell', { pitch: 'A6' }],
+  [30, 'Schieben: Meine PDFs', 'whoosh', { len: 0.4, from: 700, to: 2400, pan: 0.3 }],
+  [31, 'Chip 1', 'blip', { pitch: 'D6' }],
+  [31.75, 'Chip 2', 'blip', { pitch: 'F#6' }],
+  [32.5, 'Chip 3', 'blip', { pitch: 'A6' }],
+  [33.25, 'Chip 4', 'blip', { pitch: 'D7' }],
+  [35.5, 'alles raus', 'whoosh', { len: 0.5 }],
+  [36, 'Endkarte', 'impact'],
+  [37.5, 'Haken', 'bell', { pitch: 'D6' }],
+  [38, 'Name', 'pop', { pitch: 'A5' }],
+];
+
+// ---------------------------------------------------------------- Layout je Format
+const P = FORMAT.portrait;
+const L = FORMAT.pick({
+  '9x16': {
+    hx: 72, hTop: 250, hSize: 112, hLine: 120, panOut: 1080,
+    hook: { top: 470, size: 150, line: 166, pill: 196 },
+    phoneCx: 540, phoneH: 1500, phoneKeys: [[0, 560], [23.7, 1040], [29.9, 840]],
+    cards: { cx: 540, cy: 790, h: 400, dx: 112 },
+    meter: { x: 72, y: 1200, w: 936, num: 112 },
+    meter2: { x: 102, y: 862, w: 876, num: 96 },
+    lift: { x: 72, w: 936 }, liftY: { ziehen: 700, limit: 590, erstellen: 720, result: 470 },
+    chips: { x: 72, y: 526, h: 112, gap: 20, size: 50, cols: 2, colGap: 22 },
+    end: { lx: 540, ly: 740, lw: 760, tx: 540, ty: 1170, align: 'center', maxW: 936 },
+  },
+  '16x9': {
+    hx: 110, hTop: 150, hSize: 118, hLine: 128, panOut: 1150,
+    hook: { top: 340, size: 150, line: 176, pill: 196 },
+    phoneCx: 1440, phoneH: 1160, phoneKeys: [[0, 80]],
+    cards: { cx: 1350, cy: 560, h: 400, dx: 92 },
+    meter: { x: 110, y: 560, w: 800, num: 112 },
+    meter2: { x: 140, y: 712, w: 760, num: 96 },
+    lift: { x: 110, w: 820 }, liftY: { ziehen: 380, limit: 330, erstellen: 400, result: 340 },
+    chips: { x: 110, y: 470, h: 104, gap: 22, size: 46, cols: 2, colGap: 22 },
+    end: { lx: 500, ly: 540, lw: 660, tx: 930, ty: 520, align: 'left', maxW: 860 },
+  },
+});
+
+// Bildschirm-Koordinaten (Pixel in den 1080×2340-Bildschirmen)
+const SCR = { w: 1080, h: 2340 };
+const THUMBS = [[82, 482, 292, 412], [82, 1112, 292, 206], [82, 1538, 292, 410]];
+const CROPS = {
+  ziehen: { img: 'ziehen', r: [40, 1006, 1000, 508] },         // angehobene „Seite 2"
+  limit: { img: 'limit', r: [36, 372, 610, 470] },              // Optionen 2 / 5 / 10 MB
+  erstellen: { img: 'erstellen', r: [50, 800, 980, 300] },      // „PDF wird erstellt" + Fortschritt
+  result: { img: 'ergebnis', r: [44, 208, 880, 214] },          // Haken + „4,7 MB · unter 5 MB · 7 Seiten"
+};
+const RINGS = { limit: [60, 552, 260, 96], turn: [736, 1364, 76, 76] };
+
+// Bildschirmfolge im Handy: [beat, bild, übergang]
+const SCREENS = [[7, 'seiten', 'cut'], [12, 'ziehen', 'cut'], [16, 'limit', 'push'], [22, 'erstellen', 'push'], [24, 'ergebnis', 'push'], [30, 'meine', 'push']];
+
+// ---------------------------------------------------------------- Bausteine
+function shadow(ctx, blur, dy, a = 0.28) { ctx.shadowColor = `rgba(8,20,48,${a})`; ctx.shadowBlur = blur; ctx.shadowOffsetY = dy; }
+function noShadow(ctx) { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+
+// Ein Wort springt von unten in seine Maske (Richtung + Gewicht statt Einblenden).
+function word(ctx, w, x, base, size, color, k) {
+  if (k <= 0) return;
+  const f = font(size, 800, DISPLAY);
+  const Lw = layout(ctx, w, f, -0.02 * size);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x - 30, base - size * 1.05, Lw.width + 60, size * 1.38); ctx.clip();
+  ctx.translate(x, base + (1 - k) * size * 1.15);
+  ctx.rotate((1 - Math.min(1, k)) * 0.12);
+  text(ctx, w, 0, 0, f, color, 'left', -0.02 * size);
+  ctx.restore();
+}
+function wordWidth(ctx, w, size) { return layout(ctx, w, font(size, 800, DISPLAY), -0.02 * size).width; }
+function space(ctx, size) { ctx.font = font(size, 800, DISPLAY); return ctx.measureText(' ').width; }
+
+// Pille: weiß, blaue Schrift. (cx, cy) Mitte, size = Schriftgröße.
+function pill(ctx, str, cx, cy, size, k = 1) {
+  if (k <= 0) return;
+  const pf = font(size, 800, DISPLAY);
+  const pw = pillWidth(ctx, str, size), ph = size * 1.12;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(k, k);
+  rrect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fillStyle = C.white; ctx.fill();
+  text(ctx, str, 0, size * 0.36, pf, C.blue, 'center', -0.02 * size);
+  ctx.restore();
+}
+function pillWidth(ctx, str, size) { return layout(ctx, str, font(size, 800, DISPLAY), -0.02 * size).width + size * 0.56; }
+
+// Überschrift mit Schwenk-Wechsel: raus nach links (Bewegung, kein Ausblenden).
+function headline(ctx, u, uIn, uOut, lines, opts = {}) {
+  if (u < uIn - 0.2 || u > uOut + 0.7) return;
+  const size = opts.size || L.hSize, lh = opts.line || L.hLine, top = opts.top || L.hTop;
+  const out = E.inCubic(prog(u, uOut, uOut + 0.6));
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, top - 80, P ? W : 1060, lines.length * lh + 140); ctx.clip();
+  ctx.translate(-out * L.panOut, 0);
+  const sp = space(ctx, size);
+  lines.forEach((ln, i) => {
+    const base = top + size * 0.82 + i * lh;
+    let x = L.hx;
+    ln.forEach((w, j) => {
+      word(ctx, w, x, base, size, C.white, springU(u, uIn + i * (opts.lineStep ?? 0.25) + j * (opts.step ?? 0.1), SPRING.bouncy));
+      x += wordWidth(ctx, w, size) + sp;
+    });
+  });
+  ctx.restore();
+}
+
+// Hook-Layout: Wortpositionen und Mitte der Pille.
+function hookLayout(ctx) {
+  const { top, size, line, pill: ps } = L.hook;
+  const words = [], xs = {};
+  let pillAt = null;
+  const sp = space(ctx, size);
+  for (const [w, ln, u0] of HOOK) {
+    const x = xs[ln] ?? L.hx;
+    const base = top + size * 0.82 + ln * line;
+    if (w === PILL) {
+      const pw = pillWidth(ctx, T.pill, ps);
+      const b2 = P ? base + (ps - size) * 0.6 : base;
+      pillAt = { cx: x + pw / 2, cy: b2 - size * 0.34, w: pw, u0, base: b2 };
+      xs[ln] = x + pw;
+    } else {
+      words.push({ w, x, base, u0 });
+      xs[ln] = x + wordWidth(ctx, w, size) + sp;
+    }
+  }
+  return { words, pillAt };
+}
+
+function hookScene(ctx, u) {
+  const H0 = hookLayout(ctx);
+  if (u > 4.6) return H0.pillAt;
+  const { size, pill: ps } = L.hook;
+  const out = E.inCubic(prog(u, 3.5, 4.1));
+  ctx.save();
+  ctx.translate(-out * L.panOut, 0);
+  for (const w of H0.words) word(ctx, w.w, w.x, w.base, size, C.white, springU(u, w.u0, SPRING.bouncy));
+  const kd = springU(u, 1.75, SPRING.bouncy);
+  if (kd > 0) word(ctx, '.', H0.pillAt.cx + H0.pillAt.w / 2 + 6, H0.pillAt.base, size, C.white, kd);
+  ctx.restore();
+  if (u < 3.6) {
+    const k = springU(u, H0.pillAt.u0, SPRING.bouncy);
+    const sq = 1 + 0.08 * wobble(u - H0.pillAt.u0 - 0.3, 2.6, 6);
+    pill(ctx, T.pill, H0.pillAt.cx, H0.pillAt.cy, ps * sq, k);
+  }
+  return H0.pillAt;
+}
+
+// Handy mit echtem Bildschirm. Liefert die Abbildung Bildschirm-Pixel -> Bildpunkte.
+function phone(ctx, cx, top, h, zoom, paint) {
+  const bz = h * 0.013, w = (h - 2 * bz) * (SCR.w / SCR.h) + 2 * bz;
+  const x = cx - w / 2;
+  ctx.save();
+  ctx.translate(cx, top + h / 2); ctx.scale(zoom, zoom); ctx.translate(-cx, -(top + h / 2));
+  shadow(ctx, 70, 34, 0.38);
+  rrect(ctx, x, top, w, h, h * 0.055); ctx.fillStyle = C.bezel; ctx.fill();
+  noShadow(ctx);
+  const sx = x + bz, sy = top + bz, sw = w - 2 * bz, sh = h - 2 * bz;
+  rrect(ctx, sx, sy, sw, sh, h * 0.047); ctx.clip();
+  ctx.fillStyle = C.paper; ctx.fillRect(sx, sy, sw, sh);
+  paint(ctx, sx, sy, sw, sh);
+  ctx.restore();
+  const s = sw / SCR.w;
+  const map = (px, py) => [cx + (sx + px * s - cx) * zoom, top + h / 2 + (sy + py * s - top - h / 2) * zoom];
+  return { map, s: s * zoom };
+}
+
+function screenIndex(u) { let i = 0; for (let k = 0; k < SCREENS.length; k++) if (u >= SCREENS[k][0]) i = k; return i; }
+function drawScreens(ctx, u, IMG, sx, sy, sw, sh) {
+  const i = screenIndex(u);
+  const [u0, name, kind] = SCREENS[i];
+  const k = kind === 'push' && i > 0 ? springU(u, u0, SPRING.snappy) : 1;
+  if (k < 0.999) {
+    ctx.drawImage(IMG[SCREENS[i - 1][1]], sx - k * sw * 0.3, sy, sw, sh);
+    ctx.fillStyle = `rgba(0,0,0,${0.18 * k})`; ctx.fillRect(sx, sy, sw, sh);
+    ctx.save(); shadow(ctx, 30, 0, 0.25);
+    ctx.drawImage(IMG[name], sx + (1 - k) * sw, sy, sw, sh);
+    ctx.restore();
+  } else ctx.drawImage(IMG[name], sx, sy, sw, sh);
+}
+
+// Größenbalken: Zahl groß, Spur, Marke bei 5 MB (die Pille sitzt unter der Marke).
+function meterGeom(m) {
+  const ty = m.y + 42, th = 30;
+  return { ty, th, mx: m.x + (MB_LIMIT / MB_MAX) * m.w, py: ty + th + 18 + MARK * 0.66 };
+}
+function check(ctx, x, y, r) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, M.TAU); ctx.fillStyle = C.green; ctx.fill();
+  ctx.strokeStyle = C.white; ctx.lineWidth = r * 0.3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x - r * 0.45, y + r * 0.02); ctx.lineTo(x - r * 0.1, y + r * 0.36); ctx.lineTo(x + r * 0.48, y - r * 0.3); ctx.stroke();
+}
+function meter(ctx, m, v, { a = 1, green = 0, drawPill = true, pulse = 0 } = {}) {
+  if (a <= 0) return;
+  const { ty, th, mx, py } = meterGeom(m);
+  const nf = font(m.num, 800, DISPLAY);
+  ctx.save();
+  ctx.globalAlpha *= a;
+  text(ctx, fmtMB(v), m.x, m.y, nf, C.white, 'left', -0.02 * m.num);
+  if (green > 0) {
+    const nx = m.x + layout(ctx, fmtMB(v), nf, -0.02 * m.num).width + m.num * 0.42;
+    check(ctx, nx, m.y - m.num * 0.36, m.num * 0.3 * green);
+  }
+  rrect(ctx, m.x, ty, m.w, th, th / 2); ctx.fillStyle = 'rgba(255,255,255,0.24)'; ctx.fill();
+  const fw = clamp(v / MB_MAX) * m.w;
+  if (fw > 0) { rrect(ctx, m.x, ty, Math.max(fw, th), th, th / 2); ctx.fillStyle = mix(C.white, '#3DBE5C', clamp(green)); ctx.fill(); }
+  ctx.fillStyle = C.white;
+  ctx.fillRect(mx - 3, ty - 20, 6, th + 40);
+  if (drawPill) pill(ctx, T.pill, mx, py, MARK * (1 + 0.22 * pulse));
+  ctx.restore();
+}
+
+// Fotokarte: echtes Dokumentfoto mit weißem Rand.
+function photoCard(ctx, img, cx, cy, h, rot) {
+  const w = h * (img.width / img.height);
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(rot);
+  shadow(ctx, 30, 14, 0.3);
+  rrect(ctx, -w / 2 - 10, -h / 2 - 10, w + 20, h + 20, 14); ctx.fillStyle = C.white; ctx.fill();
+  noShadow(ctx);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+// Ausschnitt eines echten Bildschirms hebt sich aus dem Handy (k: 0 = im Handy, 1 = vorn).
+function lift(ctx, IMG, key, ph, y1, k, { rot = 0, dy = 0, ring = null, ringK = 0 } = {}) {
+  if (k <= 0.001 || !ph) return;
+  const { img, r: [cx0, cy0, cw, ch] } = CROPS[key];
+  const [x0, y0] = ph.map(cx0, cy0), w0 = cw * ph.s;
+  const w1 = L.lift.w, x1 = L.lift.x;
+  const kc = Math.min(1.08, k);
+  const w = w0 * (w1 / w0) ** kc;                     // Größe im Log-Raum
+  const x = lerp(x0, x1, kc), y = lerp(y0, y1, kc) + dy * clamp(k);
+  const s = w / cw, h = ch * s;
+  const kk = clamp(k), pad = 22 * kk;
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot * kk);
+  shadow(ctx, 60 * kk, 28 * kk, 0.38);
+  rrect(ctx, -w / 2 - pad, -h / 2 - pad * 0.7, w + 2 * pad, h + 1.4 * pad, 18 + 14 * kk); ctx.fillStyle = C.paper; ctx.fill();
+  noShadow(ctx);
+  ctx.drawImage(IMG[img], cx0, cy0, cw, ch, -w / 2, -h / 2, w, h);
+  if (ring && ringK > 0) {
+    const [rx, ry, rw, rh] = ring;
+    const px = (rx - cx0) * s - w / 2, py = (ry - cy0) * s - h / 2;
+    const g = 10 + 14 * (1 - Math.min(1, ringK));
+    ctx.lineWidth = 7; ctx.strokeStyle = C.blue; ctx.globalAlpha *= clamp(ringK * 2);
+    rrect(ctx, px - g, py - g, rw * s + 2 * g, rh * s + 2 * g, Math.min(26, (rh * s) / 2 + g)); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function chipWidth(ctx, str, h, size) { ctx.font = font(size, 600, UI); return ctx.measureText(str).width + h * 1.15; }
+function chip(ctx, str, x, y, h, size, k) {
+  if (k <= 0) return;
+  const f = font(size, 600, UI);
+  const w = chipWidth(ctx, str, h, size);
+  const s = Math.min(k, 1.1);
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2); ctx.scale(s, s); ctx.translate(-w / 2, -h / 2);
+  shadow(ctx, 24, 10, 0.25);
+  rrect(ctx, 0, 0, w, h, h / 2); ctx.fillStyle = C.white; ctx.fill();
+  noShadow(ctx);
+  check(ctx, h * 0.44, h / 2, h * 0.21);
+  text(ctx, str, h * 0.78, h / 2 + size * 0.36, f, C.blue);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- Logo aus dem Vektor (Teile einzeln animierbar)
+const LOGO = { parts: [] };
+const CARD_POSE = [[[102, 440], -18.6], [[228, 370], -5.3], [[400, 337], 12.5]];
+function cardCenter([[x, y], deg]) {
+  const a = (deg * Math.PI) / 180;
+  return [x + 116.5 * Math.cos(a) - 148.5 * Math.sin(a), y + 116.5 * Math.sin(a) + 148.5 * Math.cos(a)];
+}
+async function loadLogo() {
+  const svg = await fetch('assets/logo.svg').then((r) => r.text());
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  LOGO.parts = [...doc.querySelectorAll('path')].map((p) => ({
+    path: new Path2D(p.getAttribute('d')), fill: p.getAttribute('fill'), stroke: p.getAttribute('stroke'), sw: +p.getAttribute('stroke-width') || 0,
+  }));
+}
+function drawParts(ctx, idx) {
+  for (const i of idx) {
+    const p = LOGO.parts[i];
+    if (!p) continue;
+    if (p.stroke && p.fill === 'none') { ctx.strokeStyle = p.stroke; ctx.lineWidth = p.sw; ctx.lineCap = 'square'; ctx.stroke(p.path); }
+    else { ctx.fillStyle = p.fill; ctx.fill(p.path); }
+  }
+}
+// Logo-Aufbau: Blatt fällt ein, Karten fächern auf, Haken ploppt. (cx, cy) = Mitte des Motivs, wpx = Motivbreite.
+function logoBuild(ctx, u, u0, cx, cy, wpx) {
+  const s = wpx / 832;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-518, -525);
+  const kd = springU(u, u0, SPRING.bouncy);
+  if (kd > 0) {
+    ctx.save();
+    ctx.translate(0, (1 - kd) * -900);
+    const sq = 0.06 * wobble(u - u0 - 0.26, 2.4, 6);
+    ctx.translate(694, 746); ctx.scale(1 + sq, 1 - sq); ctx.translate(-694, -746);
+    drawParts(ctx, [0, 1]);
+    ctx.restore();
+  }
+  const groups = [[2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15]];
+  groups.forEach((g, i) => {
+    const k = springU(u, u0 + 0.5 + i * 0.22, SPRING.bouncy);
+    if (k <= 0) return;
+    const [ccx, ccy] = cardCenter(CARD_POSE[i]);
+    const sc = lerp(0.6, 1, Math.min(1, k));
+    ctx.save();
+    ctx.translate(ccx, ccy);
+    ctx.translate((1 - k) * 260, (1 - k) * 40);       // fächern aus dem Blatt nach links auf
+    ctx.rotate((1 - k) * 0.5);
+    ctx.scale(sc, sc);
+    ctx.translate(-ccx, -ccy);
+    drawParts(ctx, g);
+    ctx.restore();
+  });
+  const kc = springU(u, 37.5, SPRING.bouncy);
+  if (kc > 0) {
+    ctx.save(); ctx.translate(848, 699); ctx.scale(kc, kc); ctx.rotate((1 - Math.min(1, kc)) * -0.6); ctx.translate(-848, -699);
+    drawParts(ctx, [16, 17]);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- Szenen
+function cardsScene(ctx, u, IMG, ph) {
+  if (u < 3.4 || u > 8.6) return;
+  const imgs = [IMG.doc1, IMG.doc2, IMG.doc3, IMG.doc1, IMG.doc3, IMG.doc2, IMG.doc1];
+  const { cx, cy, h, dx } = L.cards;
+  for (const i of [6, 0, 5, 1, 4, 2, 3]) {           // mittlere zuletzt = oben
+    const k = springU(u, 3.5 + i * 0.07, SPRING.gentle);
+    if (k <= 0) continue;
+    const t = i - 3;
+    const sh = i === 1 || i === 5 ? 0.62 : 1;         // Querformat-Fotos sind niedriger
+    let x = lerp(W + 500, cx + t * dx, k), y = cy + Math.abs(t) * 18 + (1 - k) * -90, r = t * 0.12 + (1 - k) * 0.6, hh = h * sh;
+    const kf = springU(u, 7.6 + Math.min(i, 3) * 0.05, SPRING.snappy);
+    if (kf > 0 && ph) {
+      if (kf > 0.97) continue;
+      const tg = THUMBS[Math.min(i, 2)];
+      const tgy = i < 3 ? tg[1] : SCR.h + 300 * (i - 2);
+      const [tx, ty] = ph.map(tg[0] + tg[2] / 2, tgy + tg[3] / 2);
+      x = lerp(x, tx, kf); y = lerp(y, ty, kf); r = lerp(r, 0, kf); hh = lerp(hh, tg[3] * ph.s, kf);
+    }
+    photoCard(ctx, imgs[i], x, y, hh, r);
+  }
+}
+
+function draw(ctx, u, t, IMG) {
+  fill(ctx, C.blue);
+  const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(6,24,64,0.22)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  shake(ctx, u, 6.5, 14);
+  shake(ctx, u, 8, 10, 5);
+
+  // --- Szene 1: Hook. Die Pille wandert danach zur 5-MB-Marke des Balkens.
+  const pillAt = hookScene(ctx, u);
+  if (u >= 3.6 && u < 8.2) {
+    const g1 = meterGeom(L.meter);
+    const k = springU(u, 3.6, SPRING.gentle);
+    const a = 1 - prog(u, 7.5, 8.0);
+    const size = L.hook.pill * (MARK / L.hook.pill) ** Math.min(1, k);
+    const pulse = bump(u, 6.6, 0.45);
+    ctx.save(); ctx.globalAlpha = a;
+    pill(ctx, T.pill, lerp(pillAt.cx, g1.mx, k), lerp(pillAt.cy, g1.py, k), size * (1 + 0.22 * pulse));
+    ctx.restore();
+  }
+
+  // --- Überschriften
+  headline(ctx, u, 3.9, 7.6, T.photos);
+  headline(ctx, u, 8.2, 11.85, T.inS);
+  headline(ctx, u, 12.0, 15.85, T.sort);
+  headline(ctx, u, 13.9, 15.85, T.turn, { top: L.hTop + L.hLine });
+  headline(ctx, u, 16.2, 21.85, T.limit);
+  headline(ctx, u, 22.05, 23.85, T.create);
+  headline(ctx, u, 24.0, 29.85, T.fits, { size: L.hSize * 1.3, line: L.hLine * 1.3 });
+  headline(ctx, u, 30.2, 35.4, T.local);
+
+  // --- Szene 2: Größenbalken zählt über die Grenze
+  if (u >= 4.2 && u < 8.2) {
+    const v = MB_IN * E.outCubic(prog(u, 4.6, 6.5));
+    const a = clamp(prog(u, 4.2, 4.6)) * (1 - prog(u, 7.5, 8.0));
+    meter(ctx, L.meter, v, { a, drawPill: false });
+  }
+
+  // --- Handy
+  let ph = null;
+  if (u >= 7.2 && u < 36.1) {
+    const kin = springU(u, 7.35, SPRING.gentle);
+    const top = springKeys(u, L.phoneKeys, SPRING.gentle);
+    const exit = E.inBack(prog(u, 35.4, 35.95), 1.4);
+    const zoom = Math.exp(Math.log(1.05) * (prog(u, 8, 12) - prog(u, 12, 12.6)));
+    const y = lerp(H + 80, top, kin) + exit * (H + 300);
+    ph = phone(ctx, L.phoneCx, y, L.phoneH, zoom, (c, sx, sy, sw, sh) => drawScreens(c, u, IMG, sx, sy, sw, sh));
+  }
+
+  // --- Fotokarten (Szene 2) – über dem Handy, damit sie hineinfliegen
+  cardsScene(ctx, u, IMG, ph);
+
+  // --- Szene 4: Seite 2 hebt sich zum Ziehen, Ring auf „Drehen"
+  if (u >= 12.2 && u < 16.1) {
+    const k = springU(u, 12.4, SPRING.bouncy) - springU(u, 15.45, SPRING.snappy);
+    const drag = Math.sin(prog(u, 12.6, 15.4) * Math.PI) * (P ? 46 : 30);
+    lift(ctx, IMG, 'ziehen', ph, L.liftY.ziehen, k, { rot: -0.035, dy: drag, ring: RINGS.turn, ringK: springU(u, 14, SPRING.bouncy) * clamp(k) });
+  }
+  // --- Szene 5: Limit-Optionen heben sich, Ring auf 5 MB
+  if (u >= 17.4 && u < 22.4) {
+    const k = springU(u, 17.6, SPRING.bouncy) - springU(u, 21.7, SPRING.snappy);
+    lift(ctx, IMG, 'limit', ph, L.liftY.limit, k, { ring: RINGS.limit, ringK: springU(u, 18, SPRING.bouncy) * clamp(k) });
+  }
+  // --- Szene 6: Fortschritt
+  if (u >= 22.2 && u < 24.2) {
+    const k = springU(u, 22.25, SPRING.bouncy) - springU(u, 23.72, SPRING.snappy);
+    lift(ctx, IMG, 'erstellen', ph, L.liftY.erstellen, k);
+  }
+  // --- Szene 7: Ergebniszeile und Balken, der unter die Grenze schrumpft
+  if (u >= 24.1 && u < 30.5) {
+    const k = springU(u, 24.25, SPRING.bouncy);
+    const out = E.inCubic(prog(u, 29.85, 30.45));
+    ctx.save(); ctx.translate(-out * L.panOut * 1.1, 0);
+    lift(ctx, IMG, 'result', ph && { ...ph, map: (a, b) => { const [x, y] = ph.map(a, b); return [x + out * L.panOut * 1.1, y]; } }, L.liftY.result, k);
+    if (u >= 25.8) {
+      const v = lerp(MB_IN, MB_OUT, E.inOutCubic(prog(u, 26.2, 27.5)));
+      const green = springU(u, 27.5, SPRING.bouncy);
+      const a = clamp(prog(u, 25.8, 26.2));
+      const m = L.meter2;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.translate(0, (1 - E.outCubic(prog(u, 25.8, 26.3))) * 40);
+      shadow(ctx, 40, 18, 0.3);
+      rrect(ctx, m.x - 30, m.y - m.num - 24, m.w + 60, m.num + 120 + MARK * 1.3, 34); ctx.fillStyle = C.blueDeep; ctx.fill();
+      noShadow(ctx);
+      meter(ctx, m, v, { green, pulse: bump(u, 27.6, 0.45) });
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- Szene 8: Chips
+  if (u >= 30.8 && u < 36) {
+    const { x, y, h, gap, size, cols, colGap } = L.chips;
+    const exit = E.inBack(prog(u, 35.3, 35.85), 1.3);
+    let cx = x, row = 0, col = 0;
+    T.chips.forEach((c, i) => {
+      chip(ctx, c, cx - exit * 1200, y + row * (h + gap), h, size, springU(u, 31 + i * 0.75, SPRING.bouncy));
+      col++; cx += chipWidth(ctx, c, h, size) + colGap;
+      if (col >= cols) { col = 0; row++; cx = x; }
+    });
+  }
+  ctx.restore();
+
+  // --- Endkarte
+  if (u >= 35.7) endCard(ctx, u);
+}
+
+function endCard(ctx, u) {
+  const e = L.end;
+  logoBuild(ctx, u, 35.75, e.lx, e.ly, e.lw);
+  const size = Math.min(P ? 112 : 124, M.fitSize(ctx, BRAND.name, 800, DISPLAY, e.maxW, 140, -0.02));
+  const k1 = springU(u, 38, SPRING.bouncy);
+  if (k1 > 0) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, e.ty - size * 1.1, W, size * 1.4); ctx.clip();
+    text(ctx, BRAND.name, e.tx, e.ty + (1 - Math.min(1, k1)) * size * 1.2, font(size, 800, DISPLAY), C.white, e.align, -0.02 * size);
+    ctx.restore();
+  }
+  const ts = P ? 54 : 56;
+  const k2 = springU(u, 38.35, SPRING.gentle);
+  if (k2 > 0) {
+    ctx.save(); ctx.globalAlpha = clamp(k2 * 1.5);
+    text(ctx, T.tagline, e.tx, e.ty + ts * 1.55 + (1 - k2) * 30, font(ts, 600, UI), C.white, e.align);
+    ctx.restore();
+  }
+  const k3 = springU(u, 38.7, SPRING.bouncy);
+  if (k3 > 0) {
+    const ps = P ? 40 : 42;
+    ctx.font = font(ps, 600, UI);
+    const pw = ctx.measureText(T.priceLine).width + ps * 1.3, phh = ps * 1.9;
+    const px = e.align === 'center' ? e.tx - pw / 2 : e.tx, py = e.ty + ts * 1.55 + 50;
+    const s = Math.min(k3, 1.1);
+    ctx.save();
+    ctx.translate(px + pw / 2, py + phh / 2); ctx.scale(s, s);
+    rrect(ctx, -pw / 2, -phh / 2, pw, phh, phh / 2); ctx.fillStyle = C.white; ctx.fill();
+    text(ctx, T.priceLine, 0, ps * 0.36, font(ps, 600, UI), C.blue, 'center');
+    ctx.restore();
+  }
+}
+
+M.film({
+  fonts: [font(100, 800, DISPLAY), font(100, 700, DISPLAY), font(40, 600, UI), font(40, 500, UI)],
+  images: {
+    seiten: 'assets/screens/roh_seiten.png', ziehen: 'assets/screens/roh_ziehen.png', limit: 'assets/screens/roh_limit.png',
+    erstellen: 'assets/screens/roh_erstellen.png', ergebnis: 'assets/screens/roh_ergebnis.png', meine: 'assets/screens/roh_meine_pdfs.png',
+    doc1: 'assets/doc1.png', doc2: 'assets/doc2.png', doc3: 'assets/doc3.png',
+  },
+  hits: HITS,
+  init: loadLogo,
+  draw,
+});

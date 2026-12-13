@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1280x720">
+<!-- YouTube thumbnail for the promo video (1280 × 720) · M1 beweis / video lines 1 + 4 + tagline:
+     problem as plain type ("„Datei zu groß“?"), then the measured number with the green check,
+     real result screen in a phone. Bottom-right stays free of key content (YouTube's duration badge). -->
+<title>YouTube thumbnail</title>
+<link rel="stylesheet" href="_shared/landscape.css">
+<style>
+  .col { left: 72px; width: 760px; }
+
+  .lockup { top: 60px; }
+  .lockup .icon { width: 64px; height: 64px; }
+  .lockup .name { font-size: 30px; max-width: 520px; }
+
+  .hook { top: 158px; font-size: 54px; font-weight: 600; color: var(--pale); width: 700px; }
+  .hero { top: 238px; display: flex; align-items: center; gap: 26px; width: 790px; }
+  .hero .num { font-size: 200px; letter-spacing: -0.03em; line-height: 1; }
+  .hero .check { width: 142px; height: 142px; margin-top: 12px; }
+  .limit { top: 458px; font-size: 80px; width: 700px; }
+  .tag { top: 568px; font-size: 38px; font-weight: 500; width: 700px; }
+
+  .fine { left: 72px; top: 650px; width: 700px; font-size: 13.5px; }
+
+  .phone { --w: 392; left: 862px; top: 56px; transform: rotate(-6deg); transform-origin: 50% 0; }
+</style>
+</head>
+<body>
+
+  <div class="phone"><div class="screen"><img src="../../../screens/de/roh_ergebnis.png" alt=""></div></div>
+
+  <div class="abs col lockup">
+    <span class="icon"><img src="../../../brand/logo.svg" alt=""></span>
+    <span class="name" data-brand="name" data-fit="18"></span>
+  </div>
+
+  <div class="abs col hook display nowrap" data-fit="36">
+    <span class="de">„Datei zu groß“?</span><span class="en">“File too large”?</span>
+  </div>
+
+  <div class="abs col hero">
+    <div class="num display nowrap" data-fact="size"></div>
+    <svg class="check" viewBox="762 613 172 172"><circle cx="848" cy="699" r="86" fill="#23933F"/><path d="M806,698 L832,724 L888,668" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="square"/></svg>
+  </div>
+
+  <div class="abs col limit display nowrap" data-fit="48" data-fact="limit"></div>
+
+  <div class="abs col tag pale nowrap" data-fit="22">
+    <span class="de">Gemessen, bevor du hochlädst.</span><span class="en">Measured before you upload.</span>
+  </div>
+
+  <div class="abs fine">
+    <span class="de">Beispielansicht mit Musterdokumenten. Die App prüft Größe und Seitenzahl der fertigen PDF. Ob ein Portal die Datei annimmt, entscheidet das Portal.</span>
+    <span class="en">Example screen with sample documents. The app checks the size and page count of the finished PDF. Whether a portal accepts the file is up to the portal.</span>
+  </div>
+
+<script src="_shared/landscape.js"></script>
+</body>
+</html>

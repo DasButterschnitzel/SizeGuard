@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1080">
+<!-- Feed-Post 1:1 · Botschaft M7 „privat“. Beleg im Bild: echter Ausschnitt aus roh_erstellen.png
+     („Die Fotos werden nur auf diesem Gerät verarbeitet.“). -->
+<link rel="stylesheet" href="_shared/social.css">
+<script src="_shared/social.js"></script>
+<style>
+  html, body { width: 1080px; height: 1080px; }
+  .hl.h { position: absolute; left: var(--m); top: 86px; font-size: 96px; line-height: 1.02; }
+  .sub { position: absolute; left: var(--m); top: 312px; width: 900px; font-size: 38px; }
+  .crop { --sx: 40; --sy: 790; --cw: 1000; --ch: 560; --s: 0.74; left: 170px; top: 476px; transform: rotate(-2.2deg); }
+  .foot { --fh: 148px; }
+  .foot-row { --fr: 148px; }
+</style>
+</head>
+<body>
+  <div class="hl h" data-t="hl"></div>
+  <div class="sub" data-t="sub"></div>
+
+  <div class="crop"><img data-screen="roh_erstellen.png" alt=""></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    hl: 'Alles passiert<br>auf deinem Handy.',
+    sub: 'Keine Internet-Berechtigung. Kein Konto. Keine&nbsp;Werbung.',
+  },
+  en: {
+    hl: 'Everything happens<br>on your phone.',
+    sub: 'No internet permission. No account. No&nbsp;ads.',
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+/* Landscape set (Play feature graphic, link ads, YouTube thumbnail): shared look.
+   Brand values from brand/brand.json. Fonts: Inter Display (headlines) and Inter (text) only. */
+
+:root {
+  --blue: #1C5BBC;
+  --blue-dark: #123F86;
+  --white: #FFFFFF;
+  --pale: #DCE4F6;
+  --mid: #91B0DE;
+  --green: #23933F;
+  --ink: #15181D;
+  --screen-bg: #F8F9FB;   /* background of the real app screens */
+  --bezel: #10141B;
+  --shadow: rgba(6, 24, 64, 0.42);
+  --display: "Inter Display", sans-serif;
+  --ui: "Inter", sans-serif;
+}
+
+/* Language switch: the template carries both texts, window.LANG decides which one shows. */
+html[lang="de"] .en, html[lang="en"] .de { display: none !important; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; }
+body {
+  position: relative;
+  overflow: hidden;
+  background: var(--blue);
+  color: var(--white);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.abs { position: absolute; }
+
+/* Type */
+.display { font-family: var(--display); font-weight: 700; line-height: 1.04; letter-spacing: -0.012em; }
+.semi { font-weight: 600; }
+.nowrap { white-space: nowrap; }
+.pale { color: var(--pale); }
+.sub { font-family: var(--ui); font-weight: 400; color: var(--pale); line-height: 1.38; }
+.fine { font-family: var(--ui); font-weight: 400; color: var(--pale); line-height: 1.4; letter-spacing: 0.005em; }
+
+/* App icon tile: brand/logo.svg unchanged, only scaled and given the launcher's rounded mask. */
+.icon {
+  display: block;
+  border-radius: 23%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 6px 18px rgba(6, 24, 64, 0.38);
+}
+.icon img { display: block; width: 100%; height: 100%; }
+
+/* Name lockup: icon + working-title name from brand.json */
+.lockup { display: flex; align-items: center; }
+.lockup .icon { margin-right: 14px; flex: none; }
+.lockup .name { font-family: var(--display); font-weight: 600; white-space: nowrap; letter-spacing: -0.005em; }
+.lockup .tail { font-family: var(--ui); font-weight: 500; color: var(--pale); white-space: nowrap; margin-left: 0.45em; }
+
+/* Green check: same circle and stroke as the check in brand/logo.svg. Only next to a measured result. */
+.check { display: inline-block; flex: none; }
+
+/* Phone: simple rounded rectangle, dark bezel, real screen inside. Set --w (outer width in px). */
+.phone {
+  position: absolute;
+  width: calc(var(--w) * 1px);
+  padding: calc(var(--w) * 0.026px);
+  background: var(--bezel);
+  border-radius: calc(var(--w) * 0.125px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.10) inset, 0 28px 60px var(--shadow), 0 6px 16px rgba(6, 24, 64, 0.30);
+}
+.phone .screen {
+  overflow: hidden;
+  background: var(--screen-bg);
+  border-radius: calc(var(--w) * 0.1px);
+}
+.phone .screen img { display: block; width: 100%; }
+
+/* Crop card: a window onto a real screen. All values in screen pixels (1080 wide), --s = scale.
+   --cx/--cy = top-left of the crop, --cw/--ch = crop size. */
+.crop {
+  position: absolute;
+  overflow: hidden;
+  background: var(--screen-bg);
+  width: calc(var(--cw) * var(--s) * 1px);
+  height: calc(var(--ch) * var(--s) * 1px);
+  border-radius: calc(var(--r, 18) * 1px);
+  box-shadow: 0 24px 54px var(--shadow), 0 5px 14px rgba(6, 24, 64, 0.28);
+}
+.crop img {
+  position: absolute;
+  display: block;
+  width: calc(1080px * var(--s));
+  left: calc(var(--cx) * var(--s) * -1px);
+  top: calc(var(--cy) * var(--s) * -1px);
+}
+
+.rule { height: 2px; background: rgba(255, 255, 255, 0.22); }

@@ -45,6 +45,8 @@ import de.passtinsportal.app.ui.screens.InfoScreen
 import de.passtinsportal.app.ui.screens.LibraryScreen
 import de.passtinsportal.app.ui.screens.PagesScreen
 import de.passtinsportal.app.ui.screens.ResultScreen
+import de.passtinsportal.app.ui.screens.ExportingScreen
+import de.passtinsportal.app.ui.screens.StartScreen
 import de.passtinsportal.app.ui.screens.SettingsScreen
 import de.passtinsportal.app.ui.theme.Accent
 import de.passtinsportal.app.ui.theme.PasstInsPortalTheme
@@ -251,6 +253,75 @@ class StoreScreenshotsTest {
             }
         }
         capture("schrift200_ergebnis.png")
+    }
+    // ---------- Rohbildschirme für Werbematerial (1080 × 2340 px, ohne Rahmen) ----------
+    // Echte App-Oberfläche mit synthetischen Musterdokumenten; Ausgabe: screenshots/roh_*.png.
+
+    private fun captureRaw(name: String, content: @Composable () -> Unit) {
+        compose.setContent { PasstInsPortalTheme { content() } }
+        capture("roh_$name.png")
+    }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w360dp-h780dp-xxhdpi")
+    fun `Werbung - Rohbildschirm Start`() = captureRaw("start") { StartScreen(importing = false, onAddPhotos = {}, libraryCount = 3) }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w360dp-h780dp-xxhdpi")
+    fun `Werbung - Rohbildschirm Seiten`() {
+        val (pages, thumbs) = sevenPages()
+        captureRaw("seiten") {
+            PagesScreen(pages, false, loadThumbnail = { thumbs[it.id] }, snackbarHostState = SnackbarHostState(),
+                onAddPhotos = {}, onMove = { _, _ -> }, onRotate = {}, onRemove = {}, onStartOver = {}, onNext = {})
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w360dp-h780dp-xxhdpi")
+    fun `Werbung - Rohbildschirm Limit`() =
+        captureRaw("limit") { SettingsScreen(7, SizeLimit.DEFAULT, false, "", false, "Unterlagen Wohnung", {}, {}, {}, {}, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w360dp-h780dp-xxhdpi")
+    fun `Werbung - Rohbildschirm Erstellen`() = captureRaw("erstellen") {
+        ExportingScreen(de.passtinsportal.core.ExportProgress(de.passtinsportal.core.ExportProgress.Phase.OPTIMIZING, 5, 7, 0.68f), 7, onCancel = {})
+    }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w360dp-h780dp-xxhdpi")
+    fun `Werbung - Rohbildschirm Meine PDFs`() {
+        val (entries, pics) = sampleLibrary()
+        captureRaw("meine_pdfs") {
+            LibraryScreen(entries, SnackbarHostState(), loadThumbnail = { pics[it.id] }, onBack = {}, onView = {}, onShare = {},
+                onSave = {}, onRename = {}, onDelete = {}, onDeleteAll = {})
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w360dp-h780dp-xxhdpi")
+    fun `Werbung - Rohbildschirm Ergebnis mit echter Vorschau`() {
+        val real = exportSeven()
+        val preview = PdfBoxBackend.openRenderer(real.file).use { it.render(0, 1000) }
+        // Echte Messwerte des Exports (keine Beispielzahl), nur der Dateiname ist für die Werbung gewählt.
+        val sample = real.copy(file = File(real.file.parentFile, "Unterlagen Wohnung.pdf"))
+        captureRaw("ergebnis") {
+            ResultScreen(sample, SnackbarHostState(), loadFirstPage = { preview }, onShare = {}, onSave = {}, onPreview = {}, onEditPages = {})
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w360dp-h780dp-xxhdpi")
+    fun `Werbung - Rohbildschirm Ziehen`() {
+        val (pages, thumbs) = sevenPages()
+        captureRaw("ziehen_0") {
+            PagesScreen(pages, false, loadThumbnail = { thumbs[it.id] }, snackbarHostState = SnackbarHostState(),
+                onAddPhotos = {}, onMove = { _, _ -> }, onRotate = {}, onRemove = {}, onStartOver = {}, onNext = {})
+        }
+        compose.onNodeWithTag("ziehgriff_2").performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, 9f)) }
+        }
+        capture("roh_ziehen.png")
     }
 }
 

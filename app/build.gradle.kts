@@ -66,8 +66,9 @@ android {
     }
 
     androidResources {
-        // Die App ist (vorerst) nur deutsch – fremdsprachige Bibliothekstexte nicht mitliefern.
-        localeFilters += listOf("de")
+        // Nur die Sprachen mitliefern, in die die App übersetzt ist (Englisch = Standard in values/).
+        // Bibliothekstexte anderer Sprachen bleiben draußen, sonst wäre die App halb übersetzt.
+        localeFilters += listOf("en", "de", "es", "fr", "it", "nl", "pl", "pt-rBR", "tr")
     }
 
     testOptions {

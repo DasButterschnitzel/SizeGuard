@@ -1,0 +1,148 @@
+/* Gemeinsames Layout-System für die Social-Motive (Feed, Story, Karussell).
+   Farben aus brand/brand.json, Schriften nur Inter Display (Headlines) und Inter (Text).
+   Die Schriftdateien werden direkt geladen, damit Chromium nie auf eine Ersatzschrift ausweicht. */
+
+@font-face { font-family: "Inter Display"; font-weight: 600; src: url("file:///usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf"); }
+@font-face { font-family: "Inter Display"; font-weight: 700; src: url("file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"); }
+@font-face { font-family: "Inter"; font-weight: 400; src: url("file:///usr/share/fonts/opentype/inter/Inter-Regular.otf"); }
+@font-face { font-family: "Inter"; font-weight: 500; src: url("file:///usr/share/fonts/opentype/inter/Inter-Medium.otf"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf"); }
+
+:root {
+  --blue: #1C5BBC;
+  --blue-dark: #123F86;
+  --pale: #DCE4F6;
+  --mid: #91B0DE;
+  --green: #23933F;
+  --ink: #15181D;
+  --screen-bg: #F8F9FB;
+  --m: 80px;            /* Außenrand */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; }
+body {
+  position: relative;
+  background: var(--blue);
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* ---------- Typografie ---------- */
+.hl {
+  font-family: "Inter Display", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.0;
+}
+.hl .soft { color: var(--pale); }
+.sub {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 1.36;
+  color: rgba(255, 255, 255, 0.92);
+  text-wrap: balance;
+}
+.kicker {
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pale);
+}
+.nb { white-space: nowrap; }
+/* Dezimaltrenner in großen Zahlen freistellen, damit „4.7“ bei enger Laufweite nie wie „47“ aussieht. */
+.dec { letter-spacing: 0; margin: 0 0.035em 0 0.02em; }
+
+/* ---------- Grüner Haken (Geometrie aus dem Logo) – nur am gemessenen Ergebnis ---------- */
+.check { display: inline-block; flex: none; }
+.check svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- Gerät: schlichtes Rechteck mit dunklem Rand ---------- */
+.device {
+  position: absolute;
+  width: var(--dw);
+  padding: calc(var(--dw) * 0.028);
+  background: var(--ink);
+  border-radius: calc(var(--dw) * 0.125);
+  box-shadow: 0 36px 80px rgba(5, 22, 56, 0.42), 0 8px 18px rgba(5, 22, 56, 0.25);
+}
+.device img {
+  display: block;
+  width: 100%;
+  border-radius: calc(var(--dw) * 0.1);
+}
+
+/* ---------- Ausschnitt eines echten Screens als Karte ----------
+   --sx/--sy/--cw/--ch: Ausschnitt in Screen-Pixeln (1080 × 2340), --s: Maßstab. */
+.crop {
+  position: absolute;
+  overflow: hidden;
+  width: calc(var(--cw) * var(--s) * 1px);
+  height: calc(var(--ch) * var(--s) * 1px);
+  border-radius: 28px;
+  background: var(--screen-bg);
+  box-shadow: 0 36px 80px rgba(5, 22, 56, 0.40), 0 8px 18px rgba(5, 22, 56, 0.22);
+}
+.crop img {
+  position: absolute;
+  display: block;
+  width: calc(1080px * var(--s));
+  left: calc(var(--sx) * var(--s) * -1px);
+  top: calc(var(--sy) * var(--s) * -1px);
+}
+
+/* ---------- Fußleiste: Logo-Abbinder + Pflicht-Kleingedrucktes ---------- */
+.foot {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: var(--fh, 150px);
+  background: var(--blue-dark);
+  z-index: 5;
+}
+.foot-row {
+  position: absolute;
+  left: var(--m); right: var(--m);
+  top: 0;
+  height: var(--fr, 150px);
+  display: flex;
+  align-items: center;
+  gap: 44px;
+}
+.lockup { display: flex; align-items: center; gap: 20px; flex: none; }
+.lockup img { width: 76px; height: 76px; border-radius: 18px; display: block; }
+.lockup .n {
+  font-family: "Inter Display", sans-serif;
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.lockup .a {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.3;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.fine {
+  flex: 1;
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+  font-size: 18.5px;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.74);
+  text-wrap: pretty;
+}
+.tagline {
+  font-family: "Inter Display", sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  color: #fff;
+}

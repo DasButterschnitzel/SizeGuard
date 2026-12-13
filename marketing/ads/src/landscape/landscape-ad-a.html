@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1200x628">
+<!-- Link ad A (web / LinkedIn / Facebook, 1200 × 628) · M3 limit:
+     "„Datei zu groß“? Nenn dein Limit." Real limit screen in a phone (5 MB selected),
+     overlapped by a crop of the real result screen: the limit you set, then the measured number. -->
+<title>Landscape ad A</title>
+<link rel="stylesheet" href="_shared/landscape.css">
+<style>
+  .col { left: 64px; width: 560px; }
+
+  .lockup { top: 56px; }
+  .lockup .icon { width: 52px; height: 52px; }
+  .lockup .name { font-size: 24px; max-width: 300px; }
+  .lockup .tail { font-size: 19px; }
+
+  .head { top: 168px; font-size: 70px; height: 152px; }
+  .subline { top: 350px; width: 580px; font-size: 26px; }
+  .fine { top: 540px; width: 520px; font-size: 13px; }
+
+  /* Real limit screen; the phone runs off the bottom edge. */
+  .phone { --w: 330; left: 792px; top: 44px; transform: rotate(3deg); transform-origin: 50% 0; }
+
+  /* Real result screen: check + result line + byte line (screen px x 36–1044, y 205–545). */
+  .crop { --s: 0.43; --cx: 36; --cy: 205; --cw: 1008; --ch: 340; --r: 14;
+          left: 660px; top: 418px; transform: rotate(-3deg); }
+</style>
+</head>
+<body>
+
+  <div class="phone"><div class="screen"><img src="../../../screens/de/roh_limit.png" alt=""></div></div>
+  <div class="crop"><img src="../../../screens/de/roh_ergebnis.png" alt=""></div>
+
+  <div class="abs col lockup">
+    <span class="icon"><img src="../../../brand/logo.svg" alt=""></span>
+    <span class="name" data-brand="name" data-fit="16"></span>
+    <span class="tail">
+      <span class="de">· Für Android · Einmal <span data-brand="price"></span></span>
+      <span class="en">· For Android · <span data-brand="price"></span>, once</span>
+    </span>
+  </div>
+
+  <div class="abs col head display nowrap" data-fit="40">
+    <span class="de">„Datei zu groß“?<br>Nenn dein Limit.</span>
+    <span class="en">“File too large”?<br>Set your limit.</span>
+  </div>
+
+  <div class="abs col subline sub nowrap" data-fit="19">
+    <span class="de">2, 5 oder 10 MB – oder dein eigener Wert.<br>Die fertige PDF bleibt darunter.</span>
+    <span class="en">2, 5 or 10 MB – or your own value.<br>The finished PDF stays under it.</span>
+  </div>
+
+  <div class="abs col fine">
+    <span class="de">Beispielansicht mit Musterdokumenten. Die App prüft Größe und Seitenzahl der fertigen PDF. Ob ein Portal die Datei annimmt, entscheidet das Portal.</span>
+    <span class="en">Example screen with sample documents. The app checks the size and page count of the finished PDF. Whether a portal accepts the file is up to the portal.</span>
+  </div>
+
+<script src="_shared/landscape.js"></script>
+</body>
+</html>

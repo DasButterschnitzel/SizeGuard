@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Einfarbige Fassung des Logos für Themen-Symbole (Android 13+) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M37,28 H62 L71,37 V78 H37 Z M42,45 v3 h22 v-3 z M42,52 v3 h22 v-3 z M42,59 v3 h15 v-3 z" android:fillType="evenOdd" />
+    <group>
+        <clip-path android:pathData="M14.1,13.58 L93.01,13.58 L93.01,92.49 L14.1,92.49 Z M46.35,39.54 A1.71,1.71 0 0 0 44.32,40.84 L39.97,60.46 A1.71,1.71 0 0 0 41.26,62.49 L56.25,65.82 A1.71,1.71 0 0 0 58.28,64.52 L62.63,44.9 A1.71,1.71 0 0 0 61.34,42.87 L46.35,39.54 Z M71.35,66.9 A7.12,7.12 0 1 0 85.59,66.9 A7.12,7.12 0 1 0 71.35,66.9 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M54.74,34.79 L72.69,34.79 L80.55,42.65 L80.55,69.2 A1.19,1.19 0 0 1 79.36,70.39 L54.74,70.39 A1.19,1.19 0 0 1 53.56,69.2 L53.56,35.98 A1.19,1.19 0 0 1 54.74,34.79 Z" />
+    </group>
+    <group>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M46.19,40.27 L61.18,43.59 A0.96,0.96 0 0 1 61.91,44.74 L57.56,64.36 A0.96,0.96 0 0 1 56.41,65.09 L41.42,61.77 A0.96,0.96 0 0 1 40.69,60.62 L45.04,41 A0.96,0.96 0 0 1 46.19,40.27 Z M43.13,56.45 L57.11,59.55 L60.32,45.07 L46.34,41.97 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M43.94,52.83 L50.43,48.2 L53.24,53.37 L56.32,51.78 L57.91,55.93 L57.11,59.55 L43.13,56.45 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M54.11,47.55 A1.63,1.63 0 1 1 57.37,47.55 A1.63,1.63 0 1 1 54.11,47.55 Z" />
+    </group>
+    <group>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M72.09,66.9 A6.38,6.38 0 1 1 84.85,66.9 A6.38,6.38 0 1 1 72.09,66.9 Z M74.41,66.83 L77.29,69.7 L82.38,64.6 L81.44,63.66 L77.29,67.81 L75.36,65.89 Z" />
+    </group>
 </vector>

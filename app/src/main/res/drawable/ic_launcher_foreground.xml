@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Logo (Fotos → Blatt mit Haken), aus docs/marketing/brand/logo.svg erzeugt; liegt in der 66-dp-Schutzzone -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Blatt mit Eselsohr -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M37,28 H62 L71,37 V78 H37 Z" />
-    <path android:fillColor="#FFBFD3F2" android:pathData="M62,28 V37 H71 Z" />
-    <!-- Textzeilen -->
-    <path android:fillColor="#FF8FAEE0" android:pathData="M42,45 h22 v3 h-22 z M42,52 h22 v3 h-22 z M42,59 h15 v3 h-15 z" />
-    <!-- Haken: passt -->
-    <path android:fillColor="#FF1E8E3E" android:pathData="M70,62 a11,11 0 1,1 -0.01,0 z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M64.2,73.2 l2.1,-2.1 l3.3,3.3 l7.2,-7.2 l2.1,2.1 l-9.3,9.3 z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54.74,34.79 L72.69,34.79 L80.55,42.65 L80.55,69.2 A1.19,1.19 0 0 1 79.36,70.39 L54.74,70.39 A1.19,1.19 0 0 1 53.56,69.2 L53.56,35.98 A1.19,1.19 0 0 1 54.74,34.79 Z" />
+    <path android:fillColor="#FFC4D4EE" android:pathData="M72.69,34.79 L72.69,40.73 A1.93,1.93 0 0 0 74.62,42.65 L80.55,42.65 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M24.06,47.39 L38.61,42.49 A0.96,0.96 0 0 1 39.83,43.1 L46.24,62.15 A0.96,0.96 0 0 1 45.64,63.37 L31.09,68.26 A0.96,0.96 0 0 1 29.87,67.66 L23.46,48.61 A0.96,0.96 0 0 1 24.06,47.39 Z" />
+    <path android:fillColor="#FFDCE4F6" android:pathData="M25.08,48.77 L38.64,44.2 L43.37,58.26 L29.81,62.83 Z" />
+    <path android:fillColor="#FF91B0DE" android:pathData="M34.37,48.69 A1.63,1.63 0 1 1 37.64,48.69 A1.63,1.63 0 1 1 34.37,48.69 Z" />
+    <path android:fillColor="#FF91B0DE" android:pathData="M28.62,59.31 L31.79,51.99 L36.87,54.97 L38.69,52.01 L42.19,54.75 L43.37,58.26 L29.81,62.83 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M33.45,42.42 L48.74,41 A0.96,0.96 0 0 1 49.79,41.87 L51.64,61.88 A0.96,0.96 0 0 1 50.77,62.93 L35.49,64.35 A0.96,0.96 0 0 1 34.44,63.48 L32.58,43.47 A0.96,0.96 0 0 1 33.45,42.42 Z" />
+    <path android:fillColor="#FFDCE4F6" android:pathData="M34.12,43.99 L48.37,42.67 L49.74,57.44 L35.49,58.76 Z" />
+    <path android:fillColor="#FF91B0DE" android:pathData="M43.14,46.43 A1.63,1.63 0 1 1 46.41,46.43 A1.63,1.63 0 1 1 43.14,46.43 Z" />
+    <path android:fillColor="#FF91B0DE" android:pathData="M35.15,55.07 L39.92,48.67 L44.17,52.74 L46.62,50.28 L49.4,53.75 L49.74,57.44 L35.49,58.76 Z" />
+    <path android:strokeColor="#FFC9D6EF" android:strokeWidth="0.52" android:strokeLineCap="square" android:pathData="M33.45,42.42 L48.74,41 A0.96,0.96 0 0 1 49.79,41.87 L51.64,61.88 A0.96,0.96 0 0 1 50.77,62.93 L35.49,64.35 A0.96,0.96 0 0 1 34.44,63.48 L32.58,43.47 A0.96,0.96 0 0 1 33.45,42.42 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M46.19,40.27 L61.18,43.59 A0.96,0.96 0 0 1 61.91,44.74 L57.56,64.36 A0.96,0.96 0 0 1 56.41,65.09 L41.42,61.77 A0.96,0.96 0 0 1 40.69,60.62 L45.04,41 A0.96,0.96 0 0 1 46.19,40.27 Z" />
+    <path android:fillColor="#FFDCE4F6" android:pathData="M46.34,41.97 L60.32,45.07 L57.11,59.55 L43.13,56.45 Z" />
+    <path android:fillColor="#FF91B0DE" android:pathData="M54.11,47.55 A1.63,1.63 0 1 1 57.37,47.55 A1.63,1.63 0 1 1 54.11,47.55 Z" />
+    <path android:fillColor="#FF91B0DE" android:pathData="M43.94,52.83 L50.43,48.2 L53.24,53.37 L56.32,51.78 L57.91,55.93 L57.11,59.55 L43.13,56.45 Z" />
+    <path android:strokeColor="#FFC9D6EF" android:strokeWidth="0.52" android:strokeLineCap="square" android:pathData="M46.19,40.27 L61.18,43.59 A0.96,0.96 0 0 1 61.91,44.74 L57.56,64.36 A0.96,0.96 0 0 1 56.41,65.09 L41.42,61.77 A0.96,0.96 0 0 1 40.69,60.62 L45.04,41 A0.96,0.96 0 0 1 46.19,40.27 Z" />
+    <path android:fillColor="#FF23933F" android:pathData="M72.09,66.9 A6.38,6.38 0 1 1 84.85,66.9 A6.38,6.38 0 1 1 72.09,66.9 Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.33" android:strokeLineCap="square" android:pathData="M75.36,66.83 L77.29,68.76 L81.44,64.6" />
 </vector>

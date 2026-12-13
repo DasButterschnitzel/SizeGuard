@@ -1,0 +1,9 @@
+# Zwischenergebnisse des Video-Renderers (Kontaktbögen, Streifen, Einzelbilder) – neu erzeugbar
+out/
+# Zwischenspuren; das fertige Video enthält die Mischung
+promo/audio/sfx.wav
+promo/audio/mix.wav
+promo/audio/stems/
+node_modules/
+ads/out/**/_test_probe.png
+*.log

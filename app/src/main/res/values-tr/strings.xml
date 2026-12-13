@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
+    <!-- “Sayfa %d” bir sayfa numarasıdır, miktar değildir; bu yüzden plurals kullanılmaz. -->
+    <string name="app_name">Passt ins Portal</string>
+    <string name="share_target_label">PDF oluştur (Passt ins Portal)</string>
+
+    <!-- Başlangıç -->
+    <string name="start_title">Fotoğraflardan, portala uygun boyutta bir PDF oluşturulur.</string>
+    <string name="start_point_1">Fotoğrafları seçin, sırayı ve yönü kontrol edin</string>
+    <string name="start_point_2">Dosya boyutu sınırını seçin, örneğin 5\u00A0MB</string>
+    <string name="start_point_3">PDF\'yi kontrol edin, paylaşın veya kaydedin</string>
+    <string name="start_privacy">Her şey bu cihazda kalır. Uygulamanın internet erişimi yoktur.</string>
+    <string name="add_photos">Fotoğraf ekle</string>
+    <string name="add_more_photos">Daha fazla fotoğraf ekle</string>
+    <string name="importing">Fotoğraflar ekleniyor…</string>
+
+    <!-- Sayılar ve birimler. Sayı ile birim arasında bölünmez boşluk (\u00A0) bulunur. -->
+    <string name="unit_mb">%1$s\u00A0MB</string>
+    <string name="unit_kb">%1$s\u00A0KB</string>
+    <plurals name="unit_bytes">
+        <item quantity="one">%1$s\u00A0bayt</item>
+        <item quantity="other">%1$s\u00A0bayt</item>
+    </plurals>
+    <!-- Sonuç satırı: boyut · sınırın altında · sayfa sayısı -->
+    <string name="result_line">%1$s · %2$s altında · %3$s</string>
+    <!-- Önerilerdeki sayfa bilgileri (“örneğin sayfa 1–6 ve sayfa 7–10”); cümle içinde kullanıldığı için küçük harfle. -->
+    <string name="page_single">sayfa %1$d</string>
+    <string name="page_range">sayfa %1$d–%2$d</string>
+    <!-- Varsayılan dosya adı (.pdf olmadan); özel karakterler kaydederken temizlenir. -->
+    <string name="default_file_name">Belgeler</string>
+
+    <!-- Sayfa listesi -->
+    <plurals name="pages_count">
+        <item quantity="one">%d\u00A0sayfa</item>
+        <item quantity="other">%d\u00A0sayfa</item>
+    </plurals>
+    <string name="page_label">Sayfa %1$d</string>
+    <string name="page_description">Sayfa %1$d (toplam %2$d), %3$s</string>
+    <string name="page_portrait">Dikey</string>
+    <string name="page_landscape">Yatay</string>
+    <string name="move_up_page">%1$d. sayfayı yukarı taşı</string>
+    <string name="move_down_page">%1$d. sayfayı aşağı taşı</string>
+    <string name="rotate_page">%1$d. sayfayı döndür</string>
+    <string name="remove_page">%1$d. sayfayı kaldır</string>
+    <string name="page_removed">Sayfa %1$d kaldırıldı</string>
+    <string name="undo">Geri al</string>
+    <string name="next">İleri</string>
+    <string name="start_over">Yeniden başla</string>
+    <string name="start_over_title">Tüm sayfalar kaldırılsın mı?</string>
+    <string name="start_over_text">Fotoğraflarınız galeride, hazır PDF\'leriniz “PDF\'lerim” bölümünde kalır. Yalnızca sayfa listesi temizlenir.</string>
+    <string name="discard">Kaldır</string>
+    <string name="cancel">İptal</string>
+    <string name="back">Geri</string>
+    <string name="ok">Tamam</string>
+    <string name="more_options">Diğer seçenekler</string>
+    <string name="drag_hint">Sırayı değiştirmek için bir sayfayı tutamacından sürükleyin veya basılı tutup sürükleyin – ya da okları kullanın.</string>
+    <string name="format_untested">%1$s biçimi – lütfen önizlemede kontrol edin</string>
+    <string name="format_untested_unknown">Bilinmeyen biçim – lütfen önizlemede kontrol edin</string>
+
+    <!-- İçe aktarma sorunları -->
+    <plurals name="import_problems_title">
+        <item quantity="one">%d dosya eklenmedi</item>
+        <item quantity="other">%d dosya eklenmedi</item>
+    </plurals>
+    <string name="import_reason_damaged">Dosya hasarlı veya eksik.</string>
+    <string name="import_reason_unreadable">Dosya bir görüntü olarak okunamıyor.</string>
+    <string name="import_reason_unsupported">%1$s biçimi desteklenmiyor. Lütfen JPEG veya PNG olarak kaydedin.</string>
+    <string name="import_reason_unknown_format">Dosya biçimi tanınmadı. Lütfen JPEG veya PNG olarak kaydedin.</string>
+    <string name="import_reason_too_big">Dosya 60\u00A0MB\'tan büyük.</string>
+    <string name="import_reason_io">Dosya açılamadı.</string>
+    <string name="import_problems_hint">Diğer tüm fotoğraflar eklendi.</string>
+    <string name="unknown_file">Adsız dosya</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_title">PDF oluştur</string>
+    <string name="limit_question">Dosya en fazla ne kadar büyük olabilir?</string>
+    <string name="limit_hint">Sınır genellikle portaldaki yükleme alanının hemen yanında belirtilir.</string>
+    <string name="limit_custom">Özel sınır</string>
+    <string name="limit_custom_label">Sınır (MB)</string>
+    <!-- Giriş alanının arkasındaki birim -->
+    <string name="unit_mb_label">MB</string>
+    <string name="limit_custom_error">Lütfen 0,1 ile 100 arasında bir sayı girin, örneğin 3,5.</string>
+    <string name="file_name">Dosya adı</string>
+    <string name="file_name_will_be">Şu adla kaydedilecek: %1$s</string>
+    <string name="create_pdf">PDF oluştur</string>
+    <string name="settings_summary">%1$s · en fazla %2$s</string>
+
+    <!-- Dışa aktarma -->
+    <string name="exporting_title">PDF oluşturuluyor</string>
+    <string name="progress_preparing">Sayfa %1$d / %2$d hazırlanıyor…</string>
+    <string name="progress_optimizing">Boyut ayarlanıyor: sayfa %1$d / %2$d…</string>
+    <string name="progress_writing">PDF yazılıyor…</string>
+    <string name="progress_verifying">Oluşturulan dosya kontrol ediliyor…</string>
+    <string name="exporting_hint">Fotoğraflar yalnızca bu cihazda işlenir.</string>
+
+    <!-- Sonuç -->
+    <string name="result_title">PDF hazır</string>
+    <string name="result_exact">Tam olarak %1$s · %2$s</string>
+    <string name="result_quality_notice">Dosyanın sınırın altında kalması için görüntüler daha fazla sıkıştırıldı. Lütfen küçük yazıları önizlemede kontrol edin.</string>
+    <string name="result_disclaimer">Boyut ve sayfa sayısı, oluşturulan dosyada kontrol edildi. Dosyanın kabul edilip edilmeyeceğine portal karar verir.</string>
+    <string name="share">Paylaş</string>
+    <string name="save">Kaydet</string>
+    <string name="preview_open">Önizlemeyi aç</string>
+    <string name="edit_pages">Sayfaları düzenle</string>
+    <string name="saved">Kaydedildi: %1$s</string>
+    <string name="save_failed">Kaydedilemedi. Lütfen tekrar deneyin.</string>
+    <string name="share_chooser">PDF\'yi paylaş</string>
+    <string name="share_failed">Paylaşmak için uygulama bulunamadı.</string>
+    <string name="result_in_library">PDF artık “PDF\'lerim” bölümünde de var – yalnızca bu cihazda.</string>
+
+    <!-- PDF'lerim -->
+    <string name="library_title">PDF\'lerim</string>
+    <string name="library_open_count">PDF\'lerim (%1$d)</string>
+    <plurals name="library_summary">
+        <item quantity="one">%1$d PDF · %2$s</item>
+        <item quantity="other">%1$d PDF · %2$s</item>
+    </plurals>
+    <string name="library_privacy">Yalnızca bu cihazda saklanır, yedeklenmez. Siz silene veya uygulamayı kaldırana kadar burada kalır.</string>
+    <string name="library_empty_title">Henüz PDF yok</string>
+    <string name="library_empty_text">Oluşturduğunuz her PDF buraya eklenir. Böylece daha sonra tekrar paylaşabilir veya kaydedebilirsiniz.</string>
+    <string name="library_item_meta">%1$s · %2$s</string>
+    <string name="library_item_checked">%1$s · kontrol edildi: %2$s altında</string>
+    <string name="library_view">%1$s dosyasını görüntüle</string>
+    <string name="library_share">%1$s dosyasını paylaş</string>
+    <string name="library_save">%1$s dosyasını kaydet</string>
+    <string name="library_more">%1$s için diğer işlemler</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="rename_title">PDF\'yi yeniden adlandır</string>
+    <string name="rename_failed">Yeniden adlandırılamadı.</string>
+    <string name="delete">Sil</string>
+    <string name="delete_title">“%1$s” silinsin mi?</string>
+    <string name="delete_text">PDF bu uygulamadan silinecek. Daha önce paylaştığınız veya kaydettiğiniz kopyalar korunur.</string>
+    <string name="delete_all">Tümünü sil</string>
+    <string name="delete_all_title">Tüm PDF\'ler silinsin mi?</string>
+    <string name="delete_all_text">“PDF\'lerim” bölümündeki tüm PDF\'ler bu uygulamadan silinecek. Daha önce paylaştığınız veya kaydettiğiniz kopyalar korunur.</string>
+    <string name="deleted">Silindi: %1$s</string>
+
+    <!-- Çok büyük -->
+    <string name="too_large_title">Dosya çok büyük</string>
+    <string name="too_large_text">Metnin hâlâ rahatça okunabildiği en düşük kalitede bile PDF en az %1$s olacak. İzin verilen boyut en fazla %2$s.</string>
+    <string name="too_large_options">Yapabilecekleriniz:</string>
+    <string name="too_large_option_limit">Portal daha fazlasına izin veriyorsa: %1$s ile oluştur</string>
+    <string name="too_large_option_split">Dosya başına daha az sayfa, örneğin %1$s. Bunun için sayfa kaldırın ve art arda birkaç PDF oluşturun.</string>
+    <!-- %1$s = page_single (“sayfa 3”); cümle başında durmamalı. -->
+    <string name="too_large_single">Tek başına %1$s bile bu sınır için çok büyük. Belgenin çevresinde daha az boşluk olan bir fotoğraf veya daha yüksek bir sınır işe yarayabilir.</string>
+    <string name="too_large_no_lower">Uygulama, yazının okunabilir kalması için görüntüleri bilerek daha fazla küçültmez.</string>
+    <string name="change_limit">Sınırı değiştir</string>
+
+    <!-- Hatalar -->
+    <string name="error_title">Bir sorun oluştu</string>
+    <string name="error_page_unreadable">Sayfa %1$d okunamıyor. Sayfayı kaldırın ve fotoğrafı yeniden ekleyin.</string>
+    <string name="error_oom">Sayfa %1$d için yeterli bellek yok. Diğer uygulamaları kapatıp tekrar deneyin.</string>
+    <string name="error_storage">Cihazda yeterli boş alan yok. Yaklaşık 50\u00A0MB yer açıp tekrar deneyin.</string>
+    <string name="error_verification">Oluşturulan dosya kontrolümüzden geçemedi. Lütfen tekrar deneyin.</string>
+    <string name="error_io">Dosya yazılırken bir hata oluştu. Lütfen tekrar deneyin.</string>
+    <string name="retry">Tekrar dene</string>
+
+    <!-- Önizleme -->
+    <string name="preview_page">Sayfa %1$d / %2$d</string>
+    <string name="zoom_in">Yakınlaştır</string>
+    <string name="zoom_out">Uzaklaştır</string>
+    <string name="previous_page">Önceki sayfa</string>
+    <string name="next_page">Sonraki sayfa</string>
+    <string name="preview_hint">Küçük yazılar için iki parmakla yakınlaştırın veya iki kez dokunun.</string>
+    <string name="thumbnail_cd">Sayfa %1$d önizlemesi</string>
+    <string name="zoom_level">Yakınlaştırma %%%1$d</string>
+
+    <!-- Gizlilik ve bilgiler (gizlilik metni doğrudan uygulamada, çevrimdışı çalışır) -->
+    <string name="info_title">Gizlilik ve bilgiler</string>
+    <string name="privacy_heading">Gizlilik politikası</string>
+    <string name="privacy_short_heading">Kısaca</string>
+    <string name="privacy_short">Uygulama fotoğraflarınızı yalnızca bu cihazda işler. İnternet izni yoktur, bize veya üçüncü taraflara hiçbir şey aktarmaz, analiz ya da reklam hizmetleri kullanmaz ve hesap gerektirmez.</string>
+    <string name="privacy_data_heading">Hangi veriler</string>
+    <string name="privacy_data">Yalnızca kendi seçtiğiniz veya “Paylaş” ile uygulamaya gönderdiğiniz fotoğraflar. Uygulama, taslağınızın korunması için bunları kendi özel depolama alanına kopyalar ve cihazda bunlardan bir PDF oluşturur. Fotoğraflardaki konum ve kamera verilerini PDF\'ye aktarmaz. Uygulamanın galerinizin geri kalanına erişimi yoktur.</string>
+    <string name="privacy_storage_heading">Veriler nerede ve ne kadar süre saklanır</string>
+    <string name="privacy_storage">Taslak: “Yeniden başla” seçeneğine dokunana kadar. Hazır PDF\'ler: “PDF\'lerim” bölümünde, siz oradan silene kadar. Her şey uygulamanın özel depolama alanında bulunur, Android yedeklemelerinin ve yeni bir cihaza aktarımın dışında tutulur ve uygulama kaldırıldığında silinir. Uygulama orijinal fotoğraflarınızı değiştirmez veya silmez.</string>
+    <string name="privacy_sharing_heading">Veri paylaşımı</string>
+    <string name="privacy_sharing">Yalnızca “Paylaş” veya “Kaydet” seçeneğini kendiniz kullandığınızda – ve yalnızca bu sırada belirlediğiniz hedefe. Verilerin orada işlenmesinden ilgili sağlayıcı sorumludur.</string>
+    <string name="privacy_purchase_heading">Satın alma</string>
+    <string name="privacy_purchase">Satın alma işlemi Google Play üzerinden yapılır. Bunun için Google\'ın gizlilik politikası geçerlidir. [Yayından önce kontrol edilip doldurulacak: Google\'ın bize hangi sipariş verilerini aktardığı.]</string>
+    <string name="privacy_rights_heading">Haklarınız ve iletişim</string>
+    <string name="privacy_rights">Uygulamanın kendisi bize hiçbir veri aktarmaz. Veri korumayla ilgili sorular için “Veri sorumlusu” bölümüne bakın. Ayrıca bir veri koruma denetim makamına şikâyette bulunabilirsiniz. [Yayından önce hukuki açıdan kontrol ettirilip tamamlanacak.]</string>
+    <string name="privacy_controller_heading">Veri sorumlusu</string>
+    <string name="privacy_controller">[Yayından önce doldurulacak: ad, adres, e-posta]</string>
+    <string name="privacy_date">Son güncelleme: Aralık 2026</string>
+    <string name="about_heading">Uygulama hakkında</string>
+    <string name="about_version">Sürüm %1$s</string>
+    <string name="about_no_guarantee">Uygulama, oluşturulan PDF\'nin dosya boyutunu ve sayfa sayısını kontrol eder. Dosyanın kabul edilip edilmeyeceğine portal karar verir.</string>
+    <string name="licenses_heading">Açık kaynak lisansları</string>
+    <string name="licenses_intro">Bu uygulama, Apache License 2.0 kapsamındaki şu açık kaynak kitaplıklarını kullanır:</string>
+    <string name="licenses_show">Lisans metnini göster</string>
+    <string name="licenses_hide">Lisans metnini gizle</string>
+</resources>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1920">
+<!-- Story / Reel-Cover 9:16 · Botschaft M2 „gemessen“ (Kern der Big Idea).
+     Gerät mit echtem roh_ergebnis.png, darüber derselbe Screen vergrößert als Ausschnitt-Karte
+     (Haken, Ergebniszeile, „Genau … Bytes“). Nichts neu gezeichnet, nur skaliert und gekippt.
+     Sicherheitszonen: kein Text in den oberen 250 px und den unteren 340 px. -->
+<link rel="stylesheet" href="_shared/social.css">
+<script src="_shared/social.js"></script>
+<style>
+  html, body { width: 1080px; height: 1920px; }
+  .hl.h { position: absolute; left: var(--m); top: 282px; font-size: 120px; line-height: 1.0; }
+  .sub { position: absolute; left: var(--m); top: 566px; width: 900px; font-size: 40px; }
+  .device { --dw: 560px; left: 260px; top: 784px; }
+  .crop { --sx: 30; --sy: 205; --cw: 1020; --ch: 330; --s: 0.86; left: 86px; top: 894px; transform: rotate(-3deg); z-index: 3; }
+  .foot { --fh: 500px; }
+  .foot-row { --fr: 150px; }
+</style>
+</head>
+<body>
+  <div class="hl h" data-t="hl"></div>
+  <div class="sub" data-t="sub"></div>
+
+  <div class="device"><img data-screen="roh_ergebnis.png" alt=""></div>
+  <div class="crop"><img data-screen="roh_ergebnis.png" alt=""></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    hl: 'Gemessen,<br>nicht geschätzt.',
+    sub: 'Die App misst die fertige PDF Byte für Byte – und bleibt mit Sicherheitsabstand unter deinem Limit.',
+  },
+  en: {
+    hl: 'Measured,<br>not guessed.',
+    sub: 'The app measures the finished PDF byte by byte – and stays under your limit with a safety margin.',
+  },
+});
+</script>
+</body>
+</html>

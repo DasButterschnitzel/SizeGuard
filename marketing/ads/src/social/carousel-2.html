@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1350">
+<!-- Karussell 2/4 · Schritt „Sortieren“ · Botschaft M6. Echter Screen roh_ziehen.png (Seite 2 mitten im Ziehen). -->
+<link rel="stylesheet" href="_shared/social.css">
+<link rel="stylesheet" href="_shared/carousel.css">
+<script src="_shared/social.js"></script>
+<style>
+  .device { top: 456px; }   /* Schnitt unter der gezogenen Seite 2, vor Seite 3 */
+</style>
+</head>
+<body>
+  <div class="progress"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  <div class="text">
+    <div class="kicker" data-t="k"></div>
+    <div class="hl" data-t="hl"></div>
+    <div class="sub" data-t="sub"></div>
+  </div>
+
+  <div class="device"><img data-screen="roh_ziehen.png" alt=""></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    k: '2 / 4 · Sortieren',
+    hl: 'Sortiert, wie du willst.',
+    sub: 'Seiten ziehen, drehen, entfernen – nichts wird abgeschnitten.',
+  },
+  en: {
+    k: '2 / 4 · Sort',
+    hl: 'In the order you want.',
+    sub: 'Drag, rotate or remove pages – nothing gets cropped.',
+  },
+});
+</script>
+</body>
+</html>

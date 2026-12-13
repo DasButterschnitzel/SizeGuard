@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1350">
+<!-- Karussell 4/4 · Schritt „Ergebnis“ · Botschaft M1. Echter Screen roh_ergebnis.png; die Zahl ist der Held,
+     der grüne Haken steht nur hier am gemessenen Ergebnis. -->
+<link rel="stylesheet" href="_shared/social.css">
+<link rel="stylesheet" href="_shared/carousel.css">
+<script src="_shared/social.js"></script>
+<style>
+  .text .l1 { font-size: 64px; color: var(--pale); letter-spacing: -0.012em; word-spacing: 0.06em; }
+  .hero { display: flex; align-items: center; gap: 26px; margin-top: 6px; }
+  .hero .hl { font-size: 140px; letter-spacing: -0.035em; line-height: 1.0; }
+  .hero .check { width: 104px; height: 104px; margin-top: 6px; }
+  .text .sub { margin-top: 18px; }
+  .device { top: 498px; }   /* Schnitt unter der Vorschau, vor „Vorschau öffnen“ */
+</style>
+</head>
+<body>
+  <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="text">
+    <div class="kicker" data-t="k"></div>
+    <div class="hl l1" data-t="l1"></div>
+    <div class="hero"><div class="hl" data-t="hero"></div><span class="check"></span></div>
+    <div class="sub" data-t="sub"></div>
+  </div>
+
+  <div class="device"><img data-screen="roh_ergebnis.png" alt=""></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    k: '4 / 4 · Ergebnis',
+    l1: '{photos} Fotos. 1 PDF.',
+    hero: '<span class="nb">{size}&nbsp;MB.</span>',
+    sub: 'Unter {limit}&nbsp;MB – gemessen in der fertigen Datei.',
+  },
+  en: {
+    k: '4 / 4 · Result',
+    l1: '{photos} photos. 1 PDF.',
+    hero: '<span class="nb">{size}&nbsp;MB.</span>',
+    sub: 'Under {limit}&nbsp;MB – measured in the finished file.',
+  },
+});
+</script>
+</body>
+</html>

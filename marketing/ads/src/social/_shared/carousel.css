@@ -1,0 +1,20 @@
+/* Karussell 1080 × 1350 (4:5): vier Schritte, gleiches Raster auf jeder Karte.
+   Fortschrittsleiste oben, Text-Block, echtes Gerät steigt aus der Fußleiste (y ≥ 1200). */
+html, body { width: 1080px; height: 1350px; }
+
+.progress {
+  position: absolute; left: var(--m); right: var(--m); top: 64px;
+  display: flex; gap: 12px;
+}
+.progress i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.26); }
+.progress i.on { background: #fff; }
+
+.text { position: absolute; left: var(--m); top: 112px; width: 920px; }
+.text .kicker { margin-bottom: 26px; }
+.text .hl { font-size: 92px; line-height: 1.02; }
+.text .sub { margin-top: 26px; font-size: 36px; }
+
+.device { --dw: 560px; left: 260px; }   /* top je Karte so, dass die Fußleiste nie durch eine Textzeile schneidet */
+
+.foot { --fh: 150px; }
+.foot-row { --fr: 150px; }

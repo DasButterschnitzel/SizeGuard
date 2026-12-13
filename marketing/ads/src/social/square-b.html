@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1080">
+<!-- Feed-Post 1:1 · Botschaft M5 „ehrlich“. Reines Typo-Motiv: Es gibt keinen echten „zu groß“-Screen,
+     darum wird keine Absage-Oberfläche gezeigt. Das Wort „unleserlich“ ist selbst unscharf gesetzt. -->
+<link rel="stylesheet" href="_shared/social.css">
+<script src="_shared/social.js"></script>
+<style>
+  html, body { width: 1080px; height: 1080px; }
+  .hl.big { position: absolute; left: var(--m); top: 96px; font-size: 164px; line-height: 0.98; letter-spacing: -0.03em; }
+  .blurred { display: inline-block; filter: blur(5px); color: #fff; opacity: 0.92; }
+  .sub { position: absolute; left: var(--m); top: 650px; width: 900px; font-size: 40px; line-height: 1.32; }
+  .foot { --fh: 148px; }
+  .foot-row { --fr: 148px; justify-content: space-between; }
+  .tagline { text-align: right; }
+</style>
+</head>
+<body>
+  <div class="hl big" data-t="hl"></div>
+  <div class="sub" data-t="sub"></div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="tagline" data-t="tag"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    hl: 'Lieber<br>ehrlich als<br><span class="blurred">unleserlich.</span>',
+    sub: 'Passt es nicht lesbar unter dein Limit, sagt die App dir das – mit einem Vorschlag statt Pixelbrei.',
+  },
+  en: {
+    hl: 'Honest<br>beats<br><span class="blurred">unreadable.</span>',
+    sub: 'If it can’t stay readable under your limit, the app says so – with a suggestion, not a blurry mess.',
+  },
+});
+</script>
+</body>
+</html>

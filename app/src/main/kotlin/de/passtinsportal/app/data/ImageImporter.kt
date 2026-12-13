@@ -13,7 +13,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-data class ImportProblem(val displayName: String?, val reason: Reason, val formatLabel: String? = null) {
+data class ImportProblem(val displayName: String?, val reason: Reason, val format: ImageFormat? = null) {
     enum class Reason { DAMAGED, UNREADABLE, UNSUPPORTED, TOO_BIG, IO }
 }
 
@@ -80,7 +80,7 @@ class ImageImporter(
         val integrity = tmp.inputStream().buffered().use { IntegrityCheck.check(format, it) }
         if (integrity == FileIntegrity.TRUNCATED || integrity == FileIntegrity.MALFORMED) {
             tmp.delete()
-            return ImportProblem(name, ImportProblem.Reason.DAMAGED, format.label)
+            return ImportProblem(name, ImportProblem.Reason.DAMAGED, format)
         }
         val info = BitmapLoader.info(tmp)
         if (info == null) {
@@ -90,7 +90,7 @@ class ImageImporter(
                 format == ImageFormat.UNKNOWN -> ImportProblem.Reason.UNREADABLE
                 else -> ImportProblem.Reason.UNSUPPORTED
             }
-            return ImportProblem(name, reason, format.label)
+            return ImportProblem(name, reason, format)
         }
         // Probe: Bildinhalt muss sich tatsächlich dekodieren lassen (Miniatur fällt dabei ab).
         val thumb = try {
@@ -100,7 +100,7 @@ class ImageImporter(
         }
         if (thumb == null) {
             tmp.delete()
-            return ImportProblem(name, ImportProblem.Reason.DAMAGED, format.label)
+            return ImportProblem(name, ImportProblem.Reason.DAMAGED, format)
         }
         val fileName = "$id.${format.name.lowercase()}"
         val target = files.draftFile(fileName)
