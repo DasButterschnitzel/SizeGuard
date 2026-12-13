@@ -19,12 +19,17 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 77 von 77 bestanden. Davon laufen 36 im Kern (JVM) und 41 in der App
-(Robolectric). Befehl: `./gradlew :core:test :app:testDebugUnitTest`.
+**Ergebnis aller automatischen Tests:** 98 von 98 bestanden. Davon laufen 38 im Kern (JVM) und 60 in der App
+(Robolectric). Befehl: `./gradlew :core:test :app:testDebugUnitTest`. Letzter Lauf: 13.12.2026, zusammen mit Lint,
+Debug-APK, Test-APK und Release-Bundle in einem Durchgang, Exit-Code 0.
 
-- Vorher waren es 63 Tests.
-- Die 14 neuen Tests decken ab: Umsortieren per Ziehen, „Meine PDFs“, Teilen an die App, „Datenschutz & Info“,
+- Davor waren es 77 Tests, noch davor 63.
+- Die 14 Tests aus Runde 2 decken ab: Umsortieren per Ziehen, „Meine PDFs“, Teilen an die App, „Datenschutz & Info“,
   Ort- und Kameradaten in der PDF und Store-Motive.
+- Die 21 Tests aus Runde 3 decken ab: Mehrsprachigkeit (5 in der App: Englisch als Standard, Deutsch unverändert,
+  Französisch mit eigenen Einheiten, Polnisch mit vier Mehrzahlformen, jede Sprache lädt eigene Texte; 2 im Kern:
+  sprachneutrale Größenangaben und Dateinamen mit fremden Schriftzeichen) sowie je 7 deutsche und englische
+  Rohbildschirme für die Werbung.
 
 ## 2. Testdaten: nur synthetisch
 

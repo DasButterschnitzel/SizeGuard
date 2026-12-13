@@ -126,7 +126,7 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   jarsigner -verify app/build/outputs/bundle/release/app-release.aab
   ```
   Ohne diese Variablen entsteht ein **unsigniertes** AAB. So ist es im Repo vorbereitet:
-  `app-release.aab`, 3.686.843 Bytes, unsigniert, **nicht hochgeladen**.
+  `app-release.aab` (in `dist/` als `Sizeguard-0.1.0-release-unsigned.aab`), 3.728.907 Bytes, unsigniert, **nicht hochgeladen**.
 - [ ] `versionCode` (derzeit 1) bei jedem Upload erhöhen und `versionName` (0.1.0) pflegen.
 - [ ] R8-Build vor dem Upload **auf Geräten testen**:
   - Die QA-Variante (`assembleQa`) entspricht dem Release, ist aber mit dem Debug-Schlüssel signiert.

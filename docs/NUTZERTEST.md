@@ -35,7 +35,7 @@ Teilnehmenden.**
      ```
 3. Die Test-APK installieren, frisch, ohne Entwurf:
    ```
-   adb install dist/PasstInsPortal-0.1.0-test.apk
+   adb install dist/Sizeguard-0.1.0-test.apk
    ```
    Vor jeder Sitzung: App-Daten löschen (Einstellungen → Apps → Sizeguard (Paket …app.test) → Speicher → Daten löschen).
 4. Die App **nicht** öffnen. Startbildschirm des Handys zeigen, das App-Icon ist sichtbar.

@@ -1,3 +1,3 @@
-3cd1c374c2068ea5b2a3fd8ad0cc08ea9dc59a88da4116049fee548150b163fd  PasstInsPortal-0.1.0-test.apk
-c53e2e05d0e872e4cc46994085c5bb0e5a2c4fc1e913eab05d14bf2cff0e4899  PasstInsPortal-0.1.0-debug.apk
-0754a670c0e682e56e43213b66f4faafe5df52f7052c986287adcb5cf9bba0dc  PasstInsPortal-0.1.0-release-unsigned.aab
+aedf19cd06ab3e30ebb47bd47f7aa42f479c80cabab9b3f5599e3306b2e272b9  Sizeguard-0.1.0-test.apk
+6b14ed6e396f5c8c3fba0c1906d76829b68114423b307a532cb58353ca062264  Sizeguard-0.1.0-debug.apk
+db3f5009e037c1564cccfe5c5902fc49e6cb924e687a31cbb588b63bdd910786  Sizeguard-0.1.0-release-unsigned.aab
