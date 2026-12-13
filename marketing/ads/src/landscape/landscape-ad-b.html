@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="size" content="1200x628">
+<!-- German only for now: the phone and the magnified line are German app screens, so an English viewer
+     could not read the proof. Add "en" here (and point the images at screens/en/) once screens/en exists. -->
 <!-- Link ad B (web / LinkedIn / Facebook, 1200 × 628) · M7 privat + M8 preis:
-     "Alles passiert auf deinem Handy." Real start screen in a phone, showing the app's own line
-     "Alles bleibt auf diesem Gerät. Die App hat keinen Internetzugriff." Price line as the sign-off. -->
+     "Alles passiert auf deinem Handy." Real start screen in a phone; the magnified proof is the app's own
+     line from the real creation screen, "Die Fotos werden nur auf diesem Gerät verarbeitet." (it describes
+     the processing, like the headline; a shared PDF does leave the phone). Price line as the sign-off. -->
 <title>Landscape ad B</title>
 <link rel="stylesheet" href="_shared/landscape.css">
 <style>
@@ -14,27 +17,31 @@
   .lockup { top: 56px; }
   .lockup .icon { width: 52px; height: 52px; }
   .lockup .name { font-size: 24px; max-width: 400px; }
-  .lockup .tail { font-size: 19px; }
+  .lockup .tail { font-size: 21px; }
 
   .head { top: 150px; font-size: 64px; height: 140px; }
   .subline { top: 318px; width: 520px; font-size: 25px; }
 
   .rule { top: 418px; width: 96px; }
   .price { top: 440px; font-size: 36px; font-weight: 600; width: 560px; }
-  .fine { top: 538px; width: 540px; font-size: 13px; }
+  .fine { bottom: 50px; width: 576px; font-size: 15px; }
 
   /* Real start screen, straight, running off the bottom edge. */
   .phone { --w: 344; left: 772px; top: 48px; transform: rotate(-3deg); transform-origin: 50% 0; }
 
-  /* The app's own privacy line, enlarged: crop of the same real start screen (screen px y 1488–1662). */
-  .crop { --s: 0.5; --cx: 44; --cy: 1488; --cw: 992; --ch: 174; --r: 14;
-          left: 632px; top: 488px; transform: rotate(1.5deg); }
+  /* The app's own processing line, enlarged: crop of the real creation screen roh_erstellen.png
+     (screen px x 46–840, y 1172–1308; ink x 72–814, y 1194–1286). It sits in the band between the
+     "Meine PDFs (3)" button and "Datenschutz & Info" of the phone and clips neither. */
+  .crop { --s: 0.5; --cx: 46; --cy: 1172; --cw: 794; --ch: 136; --r: 14;
+          left: 723px; top: 507px; transform: rotate(-1.5deg); }
+  /* EN: the line fits on one row there (screens/en/roh_erstellen.png, ink x 103–972, y 1225–1264). */
+  html[lang="en"] .crop { --s: 0.45; --cx: 77; --cy: 1199; --cw: 921; --ch: 92; top: 515px; }
 </style>
 </head>
 <body>
 
   <div class="phone"><div class="screen"><img src="../../../screens/de/roh_start.png" alt=""></div></div>
-  <div class="crop"><img src="../../../screens/de/roh_start.png" alt=""></div>
+  <div class="crop"><img src="../../../screens/de/roh_erstellen.png" alt=""></div>
 
   <div class="abs col lockup">
     <span class="icon"><img src="../../../brand/logo.svg" alt=""></span>

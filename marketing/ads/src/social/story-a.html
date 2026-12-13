@@ -13,12 +13,14 @@
   .q  { position: absolute; left: var(--m); top: 282px; font-size: 104px; color: var(--pale); letter-spacing: -0.02em; }
   .hl.h { position: absolute; left: var(--m); top: 396px; font-size: 124px; }
   .sub { position: absolute; left: var(--m); top: 566px; width: 900px; font-size: 40px; }
-  /* Gerät läuft hinter der Bauchbinde bis zur Unterkante weiter; der Screen ist an der Trennlinie unter
-     „…des Portals.“ maskiert, damit unter der Binde kein halbes „Dateiname“-Feld erscheint. */
-  .device { --dw: 600px; left: 240px; top: 771px; --cut: 1236; }
+  /* Gerät läuft hinter der Bauchbinde bis zur Unterkante weiter. Größe und Lage sind so gewählt, dass die Binde
+     (y 1430–1570) den ganzen Abschnitt „Dateiname“ (Überschrift und Feld) verdeckt: Über der Binde endet der
+     Screen mit „…des Portals.“ und der Trennlinie, darunter steht die echte Fußleiste des Screens
+     („7 Seiten · höchstens 5 MB“, „PDF erstellen“). Nichts erscheint halb. */
+  .device { --dw: 540px; left: 270px; top: 795px; }
   /* Auflösung: echte Ergebniszeile aus roh_ergebnis.png (wie die Karte in story-b, ca. 70 %), rechts über dem
      leeren Teil der Optionszeilen – verdeckt keine Beschriftung und nicht den Hinweis zum Upload-Feld. */
-  .crop { --sx: 30; --sy: 205; --cw: 890; --ch: 222; --s: 0.6; left: 462px; top: 1098px; transform: rotate(-2.5deg); z-index: 3; }
+  .crop { --sx: 30; --sy: 205; --cw: 890; --ch: 222; --s: 0.6; left: 466px; top: 1066px; transform: rotate(-2.5deg); z-index: 3; }
   .foot { top: 1430px; bottom: auto; height: 140px; }   /* Bauchbinde y 1430–1570 */
   .foot-row { --fr: 140px; }
 </style>
@@ -28,7 +30,7 @@
   <div class="hl h" data-t="hl"></div>
   <div class="sub" data-t="sub"></div>
 
-  <div class="device"><div class="scr"><img data-screen="roh_limit.png" alt=""><i class="cut"></i></div></div>
+  <div class="device"><img data-screen="roh_limit.png" alt=""></div>
   <div class="crop"><img data-screen="roh_ergebnis.png" alt=""></div>
 
   <div class="foot">

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- "Page %d" is a page number, not a quantity, so no plurals. -->
-    <string name="app_name">Passt ins Portal</string>
-    <string name="share_target_label">Create PDF (Passt ins Portal)</string>
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">Create PDF (Sizeguard)</string>
 
     <!-- Start -->
     <string name="start_title">Turn photos into a PDF that fits the portal.</string>
     <string name="start_point_1">Choose photos, check order and rotation</string>
-    <string name="start_point_2">Choose a size limit, for example 5 MB</string>
+    <string name="start_point_2">Choose a size limit, for example 5\u00A0MB</string>
     <string name="start_point_3">Check, share, or save the PDF</string>
     <string name="start_privacy">Everything stays on this device. The app has no internet access.</string>
     <string name="add_photos">Add photos</string>
@@ -66,7 +66,7 @@
     <string name="import_reason_unreadable">The file can\'t be read as an image.</string>
     <string name="import_reason_unsupported">The %1$s format isn\'t supported. Please save the image as JPEG or PNG.</string>
     <string name="import_reason_unknown_format">The file format wasn\'t recognized. Please save the image as JPEG or PNG.</string>
-    <string name="import_reason_too_big">The file is larger than 60 MB.</string>
+    <string name="import_reason_too_big">The file is larger than 60\u00A0MB.</string>
     <string name="import_reason_io">The file couldn\'t be opened.</string>
     <string name="import_problems_hint">All other photos were added.</string>
     <string name="unknown_file">Unnamed file</string>
@@ -150,7 +150,7 @@
     <string name="error_title">That didn\'t work</string>
     <string name="error_page_unreadable">Page %1$d can\'t be read. Remove it and add the photo again.</string>
     <string name="error_oom">There isn\'t enough memory for page %1$d. Close other apps and try again.</string>
-    <string name="error_storage">There isn\'t enough free storage on the device. Free up about 50 MB and try again.</string>
+    <string name="error_storage">There isn\'t enough free storage on the device. Free up about 50\u00A0MB and try again.</string>
     <string name="error_verification">The finished file didn\'t pass our check. Please try again.</string>
     <string name="error_io">An error occurred while writing the file. Please try again.</string>
     <string name="retry">Try again</string>

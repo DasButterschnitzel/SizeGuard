@@ -1,4 +1,4 @@
-# Testbericht „Passt ins Portal“ 0.1.0
+# Testbericht „Sizeguard“ (Arbeitstitel „Passt ins Portal“) 0.1.0
 
 Stand: 13.12.2026. Alle Zahlen stammen aus tatsächlich gelaufenen Tests. Was **nicht** gelaufen ist, steht
 ausdrücklich in Abschnitt 6.

@@ -85,11 +85,29 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   - Lizenztester in der Play Console eintragen, damit Tester in der geschlossenen Testphase ohne echte Belastung
     installieren können. **[prüfen]**
   - Ablauf für kostenpflichtige Apps in Testkanälen vorab ausprobieren.
-- [ ] **Keine Lizenzprüfung eingebaut.** Dafür bräuchte die App Netzwerkzugriff, und der Auftrag schließt
-  Internetzugriff aus. Folge: Die APK lässt sich technisch weitergeben. Bewusste Entscheidung, bei Bedarf neu bewerten.
+- [ ] **Keine Lizenzprüfung eingebaut.** Folge: Die APK lässt sich technisch weitergeben. Bewusste Entscheidung für
+  Version 1. Die Recherche fand Hinweise, dass die Lizenzprüfung (LVL) über die Play-Store-App mit `CHECK_LICENSE`
+  ohne eigene INTERNET-Berechtigung läuft. Das ist **unklar**: per Build-Test prüfen, ob sich das Manifest ändert,
+  dann neu entscheiden (siehe `STRATEGIE-INTERNATIONAL.md`, „Preis und Modell“).
 - [ ] Erstattungen:
   - Google erstattet in einem kurzen Zeitfenster nach dem Kauf automatisch. **[prüfen]**
   - Ein Widerrufsrecht für digitale Inhalte besteht unabhängig davon. **[recht]**
+
+## C2. Name, Marke und Paketname
+
+- [x] Anzeigename **Sizeguard** in allen 9 Sprachen (`app_name`, Teilen-Label). Umkehrbar. Begründung und
+  Prüfstand: [STRATEGIE-INTERNATIONAL.md](STRATEGIE-INTERNATIONAL.md#name), [recherche/NAMEN.md](recherche/NAMEN.md).
+- [ ] **Professionelle Markenrecherche** für „Sizeguard“, Klassen 9 und 42: EU, UK, US sowie BR, ID, TR, PL. Die
+  bisherige Prüfung ist **vorläufig** (nur DPMAregister DE/EM/IR, Stores, Domains; TMview, EUIPO, UKIPO, WIPO und
+  USPTO waren nicht abfragbar). Bekannt: Eine Shopify-App „SizeGuard“ nutzt den Namen seit Oktober 2026 für Software.
+  Danach entscheidet eine Anwältin oder ein Anwalt, ob angemeldet wird. **[recht]**
+- [ ] Ausweichname, falls die Recherche „Sizeguard“ blockiert: Slimpage. Dann `app_name`, Teilen-Label,
+  `marketing/brand/brand.json`, Video (`BRAND` in `marketing/promo/film.js`) und Store-Texte ändern.
+- [ ] **`applicationId` festlegen, bevor zum ersten Mal hochgeladen wird.** Derzeit `de.passtinsportal.app`; nach der
+  ersten Veröffentlichung nicht mehr änderbar und dauerhaft in der Play-URL sichtbar. Empfehlung der Strategie:
+  markenneutral unter einer eigenen Entwickler-Domain. **Entscheidung der Auftraggeberin bzw. des Auftraggebers.**
+- [ ] Domain für die öffentliche Datenschutzerklärung (Play Console verlangt eine URL), z. B. sizeguard.app
+  (am 13.12.2026 laut RDAP frei; nicht gekauft).
 
 ## D. Build und Signatur
 
@@ -123,8 +141,8 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   „Meine PDFs“. Google verlangt mindestens 2.
 - [x] Motiv 1 zeigt jetzt den echten Messwert 4,7 MB (4.731.531 Bytes) statt des Beispielwerts 4,6 MB, ebenso
   „Meine PDFs“, Werbebilder und Video. Einheitlich überall.
-- [ ] Hi-Res-Icon 512 × 512 PNG: noch nicht erstellt. Prompts für Nano Banana liegen in
-  [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
+- [x] Hi-Res-Icon 512 × 512, 32-Bit-PNG (RGBA): `marketing/brand/play-icon-512.png`, nach dem Logo der
+  Auftraggeberin bzw. des Auftraggebers. Alternative Prompts für Nano Banana: [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
 - [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda.
 - [ ] Kontakt-E-Mail für den Store-Eintrag.
 

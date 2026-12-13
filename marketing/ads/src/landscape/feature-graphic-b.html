@@ -3,36 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="size" content="1024x500">
-<!-- Google Play feature graphic B · M2 gemessen: "Gemessen, nicht geschätzt." + tagline,
-     big logo motif + a crop of the real result screen (check, result line, exact byte count).
-     Safe area: key content inside x 48–976 / y 40–460; bottom-left left empty for Play overlays. -->
+<!-- Google Play feature graphic B · M2 gemessen: "Gemessen, nicht geschätzt." + logo motif
+     + a crop of the real result screen (check, result line, exact byte count).
+     Hierarchy (COPY §2): the measured number is the hero, so the crop card is 1.2× its first size and the
+     logo motif 15 % smaller (only scaled). The card and the headline share one left edge (x 357).
+     Safe area: key content inside x 48–976 / y 40–460; bottom-left left empty for Play overlays.
+     Play-button caveat: the centre (512, 250) lies on the card. If the promo video goes on the listing,
+     use feature graphic A there (its centre is kept clear). -->
 <title>Feature graphic B</title>
 <link rel="stylesheet" href="_shared/landscape.css">
 <style>
-  /* Logo motif (brand/logo_transparent.svg, 1024 grid, motif spans about x 106–934, y 266–785).
-     Scale 0.40: motif ≈ 331 × 208 px, placed at x 52, y 58. */
-  .motif { width: 409.6px; height: 409.6px; left: calc(52px - 106px * 0.40); top: calc(58px - 266px * 0.40); }
+  /* Logo motif (brand/logo_transparent.svg, 1024 grid, motif spans x 106–934, y 266–785).
+     Scale 0.34 (was 0.40): motif ≈ 282 × 176 px, placed at x 48, y 40 (safe-area corner, same margin as the right side). */
+  .motif { width: 348.16px; height: 348.16px; left: calc(48px - 106px * 0.34); top: calc(40px - 266px * 0.34); }
   .motif img { display: block; width: 100%; height: 100%; }
 
-  .name { left: 52px; top: 288px; width: 350px; font-family: var(--display); font-weight: 600; font-size: 30px; }
-  .tag  { left: 52px; top: 330px; width: 350px; font-size: 21px; font-weight: 500; }
+  /* Name + sign-off, bottom-aligned: the last baseline sits on the card's bottom edge (y ≈ 392). */
+  .name { left: 48px; top: 330px; width: 280px; font-family: var(--display); font-weight: 600; font-size: 30px; }
+  .tag  { left: 48px; top: 372px; width: 280px; font-size: 21px; font-weight: 500; }
 
-  .col { left: 452px; width: 524px; }
-  .head { top: 48px; font-size: 54px; height: 116px; }
+  .col { left: 357px; width: 619px; }
+  .head { top: 40px; font-size: 54px; height: 116px; }
 
-  /* Real result screen, check + result line + exact byte line (screen px x 36–1044, y 205–545). */
-  .crop { --s: 0.5; --cx: 36; --cy: 205; --cw: 1008; --ch: 340; --r: 16;
-          left: 462px; top: 196px; transform: rotate(-2deg); }
+  /* Real result screen, check + result line + exact byte line (screen px x 24–1056, y 211–535).
+     Ink runs x 62–1013, y 243–503: about 35 screen px padding on every side. */
+  .crop { --s: 0.6; --cx: 24; --cy: 211; --cw: 1032; --ch: 324; --r: 16;
+          left: 357px; top: 190px; transform: rotate(-2deg); }
 
-  .fine { top: 400px; width: 500px; font-size: 11.5px; }
+  .fine { top: 414px; font-size: 14px; }
 </style>
 </head>
 <body>
 
   <div class="abs motif"><img src="../../../brand/logo_transparent.svg" alt=""></div>
   <div class="abs name nowrap" data-brand="name" data-fit="18"></div>
-  <div class="abs tag pale nowrap" data-fit="13">
-    <span class="de">Gemessen, bevor du hochlädst.</span><span class="en">Measured before you upload.</span>
+  <div class="abs tag pale nowrap" data-fit="15">
+    <span class="de">Für Android · Einmal <span data-brand="price"></span></span>
+    <span class="en">For Android · <span data-brand="price"></span>, once</span>
   </div>
 
   <div class="abs col head display nowrap" data-fit="34">

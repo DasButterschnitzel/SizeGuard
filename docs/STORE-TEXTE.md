@@ -1,4 +1,4 @@
-# Store-Texte (Google Play, Deutsch) – Entwurf
+# Store-Texte (Google Play) – Entwurf
 
 Leitlinien für alle Texte:
 
@@ -10,20 +10,43 @@ Leitlinien für alle Texte:
 Zeichenlimits bei Google Play: Titel 30, Kurzbeschreibung 80, Beschreibung 4000 Zeichen. Die Zählungen unten sind
 per Skript nachgezählt.
 
-## App-Name (30)
+## App-Name und Store-Titel (30)
 
-- **Passt ins Portal** (16 Zeichen) – empfohlen
-- Alternative: **Passt ins Portal: Fotos zu PDF** (30 Zeichen)
+**App-Name: Sizeguard.** Ergebnis der Namensrecherche, siehe [STRATEGIE-INTERNATIONAL.md](STRATEGIE-INTERNATIONAL.md#name).
+
+- Die Markenprüfung ist **vorläufig** (nur DPMAregister DE/EM/IR, Stores, Domains). TMview, EUIPO, UKIPO, WIPO und
+  USPTO waren nicht abfragbar. Vor der Veröffentlichung: professionelle Markenrecherche Kl. 9/42. Ausweichname: Slimpage.
+- Der Arbeitstitel „Passt ins Portal“ bleibt als deutscher Claim (Kurzbeschreibung, Werbung, Video).
+
+Deutscher Store-Titel:
+
+- **Sizeguard: Fotos zu PDF** (23 Zeichen) – empfohlen
+- Alternative: **Sizeguard: PDF unter Limit** (26 Zeichen)
 
 ## Kurzbeschreibung (80)
 
-- **Mehrere Fotos → eine lesbare PDF unter deiner Dateigrenze. Ohne Konto, offline.** (79 Zeichen) – empfohlen
-- Alternative: **Fotos zu einer lesbaren PDF – passend unter deine Dateigrenze, z. B. 5 MB.** (74 Zeichen)
+- **Passt ins Portal: Fotos zu einer PDF unter 2, 5 oder 10 MB. Offline, ohne Abo.** (78 Zeichen) – empfohlen
+- Alternative: **Mehrere Fotos → eine lesbare PDF unter deiner Dateigrenze. Ohne Konto, offline.** (79 Zeichen)
+
+## Andere Sprachen: Titel und Kurzbeschreibung (Entwürfe)
+
+Aus der Strategie übernommen, Längen per Skript nachgezählt. **Alle nicht-deutschen Texte sind Entwürfe für ein
+Muttersprachler-Lektorat** und noch von niemandem geprüft, der die Sprache als Muttersprache spricht. Beschreibungen in
+diesen Sprachen gibt es noch nicht.
+
+| Sprache | Titel (Zeichen) | Kurzbeschreibung (Zeichen) |
+|---|---|---|
+| en (Standard) | Sizeguard: Photos to Small PDF (30) | Photos to one sorted, legible PDF under your upload limit. Offline. No account. (79) |
+| es | Sizeguard: Fotos a PDF pequeño (30) | Fotos en un PDF legible bajo el límite de subida. Sin conexión, sin cuenta. (75) |
+| pt-BR | Sizeguard: Fotos para PDF leve (30) | Fotos em um PDF legível abaixo do limite de envio. Offline, sem conta. (70) |
+| fr | Sizeguard : photos en PDF (25) | Vos photos en un PDF lisible sous la limite d'envoi. Hors ligne, sans compte. (77) |
+| it | Sizeguard: foto in PDF leggero (30) | Foto in un PDF leggibile sotto il limite di caricamento. Offline, senza account. (80) |
+| nl, pl, tr | noch offen (Welle 2) | noch offen |
 
 ## Beschreibung
 
 ```
-Du sollst Unterlagen hochladen – aber das Portal nimmt nur eine PDF bis 5 MB? Passt ins Portal macht aus mehreren Handyfotos eine sortierte, lesbare PDF, die unter deine Dateigrenze passt.
+Du sollst Unterlagen hochladen – aber das Portal nimmt nur eine PDF bis 5 MB? Sizeguard macht aus mehreren Handyfotos eine sortierte, lesbare PDF, die unter deine Dateigrenze passt.
 
 SO GEHT'S
 1. Fotos auswählen – über die Fotoauswahl deines Handys oder per „Teilen“ aus Galerie und Dateien-App. Die App sieht nur die Bilder, die du ihr gibst.
@@ -54,7 +77,7 @@ GUT ZU WISSEN
 • Keine Texterkennung (OCR), keine Unterschrift, kein Passwortschutz.
 ```
 
-Länge: 2.268 Zeichen (Grenze 4.000).
+Länge: 2.261 Zeichen (Grenze 4.000).
 
 Nicht verwenden:
 

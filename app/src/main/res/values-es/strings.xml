@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- “Página %d” es un número de página, no una cantidad; por eso no hay plurales. -->
-    <string name="app_name">Passt ins Portal</string>
-    <string name="share_target_label">Crear PDF (Passt ins Portal)</string>
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">Crear PDF (Sizeguard)</string>
 
     <!-- Inicio -->
     <string name="start_title">Convierte tus fotos en un PDF que cabe en el portal.</string>
@@ -20,6 +20,7 @@
     <plurals name="unit_bytes">
         <item quantity="one">%1$s\u00A0byte</item>
         <item quantity="other">%1$s\u00A0bytes</item>
+        <item quantity="many">%1$s\u00A0bytes</item>
     </plurals>
     <!-- Línea de resultado: tamaño · por debajo del límite · número de páginas -->
     <string name="result_line">%1$s · menos de %2$s · %3$s</string>
@@ -33,6 +34,7 @@
     <plurals name="pages_count">
         <item quantity="one">%d\u00A0página</item>
         <item quantity="other">%d\u00A0páginas</item>
+        <item quantity="many">%d\u00A0páginas</item>
     </plurals>
     <string name="page_label">Página %1$d</string>
     <string name="page_description">Página %1$d de %2$d, %3$s</string>
@@ -61,6 +63,7 @@
     <plurals name="import_problems_title">
         <item quantity="one">No se agregó %d archivo</item>
         <item quantity="other">No se agregaron %d archivos</item>
+        <item quantity="many">No se agregaron %d archivos</item>
     </plurals>
     <string name="import_reason_damaged">El archivo está dañado o incompleto.</string>
     <string name="import_reason_unreadable">El archivo no se puede leer como imagen.</string>
@@ -114,6 +117,7 @@
     <plurals name="library_summary">
         <item quantity="one">%1$d PDF · %2$s</item>
         <item quantity="other">%1$d PDF · %2$s</item>
+        <item quantity="many">%1$d PDF · %2$s</item>
     </plurals>
     <string name="library_privacy">Se guardan solo en este dispositivo y no se incluyen en la copia de seguridad. Permanecen aquí hasta que los elimines o desinstales la aplicación.</string>
     <string name="library_empty_title">Aún no hay ningún PDF</string>

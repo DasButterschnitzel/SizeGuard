@@ -1,4 +1,4 @@
-// Passt ins Portal – Promo. Reine Funktion der Zeit: window.seek(t) malt Bild t (lib/motion.js).
+// Sizeguard (Arbeitstitel „Passt ins Portal“) – Promo, deutsche Fassung. Reine Funktion der Zeit: window.seek(t) malt Bild t (lib/motion.js).
 // Zeit in Beats (u) auf dem gemessenen Raster (beats.json, 120 BPM: 1 Beat = 0,5 s). Plan: docs/shotlist.md.
 // Nur echte App-Bildschirme (assets/screens) und echte Messwerte aus dem Exporttest (15,6 MB -> 4,7 MB).
 import * as M from './lib/motion.js';
@@ -6,7 +6,7 @@ import * as M from './lib/motion.js';
 const { W, H, FORMAT, E, prog, lerp, clamp, springU, springKeys, SPRING, wobble, bump, font, layout, text, fill, rrect, shake, mix } = M;
 
 // ---------------------------------------------------------------- Marke und Text (eine Stelle zum Anpassen)
-const BRAND = { name: 'Passt ins Portal', price: '2,99 €' };
+const BRAND = { name: 'Sizeguard', price: '2,99 €' };   // Name aus docs/STRATEGIE-INTERNATIONAL.md (Markenprüfung vorläufig)
 const C = { blue: '#1C5BBC', blueDeep: '#123F86', white: '#FFFFFF', pale: '#DCE4F6', green: '#23933F', bezel: '#101318', paper: '#F8F9FB' };
 const DISPLAY = 'Display', UI = 'UI';
 const T = {
@@ -19,7 +19,7 @@ const T = {
   fits: [['Passt.']],
   local: FORMAT.pick({ '9x16': [['Bleibt', 'auf'], ['deinem', 'Handy.']], '16x9': [['Bleibt', 'auf', 'deinem'], ['Handy.']] }),
   chips: ['Offline', 'Ohne Konto', 'Ohne Abo', 'Ohne Werbung'],
-  tagline: 'Fotos rein. PDF passt.',
+  tagline: 'Passt ins Portal.',   // deutscher Claim, schließt den Bogen zum Hook „Das Portal nimmt höchstens …“
   price: `einmalig ${BRAND.price}`, platform: 'Für Android',
 };
 // Hook: [Wort, Zeile, Beat]; PILL = die 5-MB-Pille
@@ -62,8 +62,7 @@ const HITS = [
   [33.25, 'Chip 4', 'blip', { pitch: 'D7' }],
   [35.5, 'alles raus', 'whoosh', { len: 0.5 }],
   [36, 'Endkarte', 'impact'],
-  [36.25, 'Preis', 'pop', { pitch: 'A5' }],
-  [36.5, 'Haken', 'bell', { pitch: 'D6' }],
+  [37, 'Haken', 'bell', { pitch: 'D6' }],   // allein in der leisen Musik nach dem Schlusston
 ];
 
 // ---------------------------------------------------------------- Layout je Format
@@ -82,9 +81,9 @@ const L = FORMAT.pick({
   },
   '16x9': {
     hx: 110, hTop: 150, hSize: 118, hLine: 128, panOut: 1150,
-    hook: { top: 340, size: 150, line: 176, pill: 196 },
+    hook: { top: 250, size: 150, line: 176, pill: 196 },
     phoneCx: 1440, phoneH: 1160, phoneKeys: [[0, 80]],
-    cards: { cx: 1350, cy: 560, h: 400, dx: 92 }, cardsHook: { cx: 1450, cy: 860, h: 280, dx: 92 },
+    cards: { cx: 1350, cy: 560, h: 400, dx: 92 }, cardsHook: { cx: 1450, cy: 830, h: 250, dx: 84 },
     meter: { x: 110, y: 560, w: 800, num: 112 },
     meter2: { x: 140, y: 712, w: 760, num: 96 },
     lift: { x: 110, w: 820 }, liftY: { ziehen: 380, limit: 330, result: 340 },
@@ -145,7 +144,7 @@ function pillWidth(ctx, str, size) { return layout(ctx, str, font(size, 800, DIS
 function headline(ctx, u, uIn, uOut, lines, opts = {}) {
   if (u < uIn - 0.2 || u > uOut + 0.7) return;
   const size = opts.size || L.hSize, lh = opts.line || L.hLine, top = opts.top || L.hTop;
-  const out = E.inCubic(prog(u, uOut, uOut + 0.6));
+  const out = E.inCubic(prog(u, uOut, uOut + (opts.outLen ?? 0.6)));
   ctx.save();
   ctx.beginPath(); ctx.rect(0, top - 80, P ? W : 1060, lines.length * lh + 140); ctx.clip();
   if (opts.exit === 'up') ctx.translate(0, -out * (lines.length * lh + 240));
@@ -381,7 +380,7 @@ function logoBuild(ctx, u, u0, cx, cy, wpx) {
     drawParts(ctx, g);
     ctx.restore();
   });
-  const kc = springU(u, 36.5, SPRING.bouncy);
+  const kc = springU(u, 37.0, SPRING.bouncy);
   if (kc > 0) {
     ctx.save(); ctx.translate(848, 699); ctx.scale(kc, kc); ctx.rotate((1 - Math.min(1, kc)) * -0.6); ctx.translate(-848, -699);
     drawParts(ctx, [16, 17]);
@@ -442,7 +441,7 @@ function draw(ctx, u, t, IMG) {
   headline(ctx, u, 11.8, 15.5, T.sort);
   headline(ctx, u, 13.9, 15.5, T.turn, { top: L.hTop + L.hLine });
   headline(ctx, u, 15.8, 21.5, T.limit, { exit: 'up' });
-  headline(ctx, u, 21.8, 23.5, T.create);
+  headline(ctx, u, 21.8, 23.5, T.create, { outLen: 0.3 });   // weg, bevor „Passt.“ auf 23,8 kommt
   headline(ctx, u, 23.8, 29.5, T.fits, { size: L.hSize * 1.3, line: L.hLine * 1.3 });
   headline(ctx, u, 29.8, 35.4, T.local, { exit: 'up' });
 
@@ -460,10 +459,11 @@ function draw(ctx, u, t, IMG) {
     const top = springKeys(u, L.phoneKeys, SPRING.gentle);
     const exit = E.inBack(prog(u, 35.4, 35.95), 1.4);
     const z3 = Math.log(1.05) * (prog(u, 8, 12) - prog(u, 12, 12.6));
-    const z6 = Math.log(1.32) * (springU(u, 21.85, SPRING.gentle) - springU(u, 23.3, SPRING.snappy));   // Kamera fährt an die Fortschrittskarte
+    const zk = springU(u, 21.75, SPRING.snappy) - springU(u, 23.35, SPRING.snappy);   // steht ab ca. 22,2 ruhig
+    const z6 = Math.log(P ? 1.2 : 1.32) * zk;                                         // Kamera fährt an die Fortschrittskarte
     const anchor = u > 21.5 && u < 24.2 ? ZOOM_CREATE : null;
     const y = lerp(H + 80, top, kin) + exit * (H + 300);
-    ph = phone(ctx, L.phoneCx, y, L.phoneH, Math.exp(z3 + z6), (c, sx, sy, sw, sh) => drawScreens(c, u, IMG, sx, sy, sw, sh), anchor);
+    ph = phone(ctx, L.phoneCx - (P ? 0 : 120 * zk), y, L.phoneH, Math.exp(z3 + z6), (c, sx, sy, sw, sh) => drawScreens(c, u, IMG, sx, sy, sw, sh), anchor);
   }
 
   // --- Fotokarten (Szene 2) – über dem Handy, damit sie hineinfliegen
@@ -508,7 +508,7 @@ function draw(ctx, u, t, IMG) {
     const exit = E.inBack(prog(u, 35.3, 35.85), 1.3);
     let cx = x, row = 0, col = 0;
     T.chips.forEach((c, i) => {
-      chip(ctx, c, cx - exit * 1200, y + row * (h + gap), h, size, springU(u, 31 + i * 0.75, SPRING.bouncy));
+      chip(ctx, c, cx - exit * 1200, y + row * (h + gap), h, size, springU(u, 31 + i * 0.75 - 0.12, SPRING.bouncy));
       col++; cx += chipWidth(ctx, c, h, size) + colGap;
       if (col >= cols) { col = 0; row++; cx = x; }
     });
@@ -534,14 +534,14 @@ function endCard(ctx, u) {
   }
   const ts = P ? 64 : 60;
   const yClaim = e.ty + ts * 1.45;
-  const k2 = springU(u, 36.15, SPRING.snappy);
+  const k2 = springU(u, 36.1, SPRING.snappy);
   if (k2 > 0) {
     ctx.save(); ctx.globalAlpha = clamp(k2 * 2);
     text(ctx, T.tagline, e.tx, yClaim + (1 - Math.min(1, k2)) * 30, font(ts, 600, UI), C.white, e.align);
     ctx.restore();
   }
   // Preis als Pille, darunter die Plattform
-  const k3 = springU(u, 36.25, SPRING.bouncy);
+  const k3 = springU(u, 36.2, SPRING.bouncy);      // kommt mit dem Impact, ohne eigenen Klang
   if (k3 > 0) {
     const ps = P ? 64 : 56;
     const pf = font(ps, 700, UI);
@@ -555,7 +555,7 @@ function endCard(ctx, u) {
     text(ctx, T.price, 0, ps * 0.36, pf, C.blue, 'center');
     ctx.restore();
     ctx.save(); ctx.globalAlpha = clamp(k3 * 2);
-    text(ctx, T.platform, e.tx, py + phh + 62, font(46, 600, UI), C.pale, e.align);
+    text(ctx, T.platform, e.tx, py + phh + 66, font(52, 600, UI), C.white, e.align);
     ctx.restore();
   }
   ctx.restore();

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- “Sayfa %d” bir sayfa numarasıdır, miktar değildir; bu yüzden plurals kullanılmaz. -->
-    <string name="app_name">Passt ins Portal</string>
-    <string name="share_target_label">PDF oluştur (Passt ins Portal)</string>
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">PDF oluştur (Sizeguard)</string>
 
     <!-- Başlangıç -->
     <string name="start_title">Fotoğraflardan, portala uygun boyutta bir PDF oluşturulur.</string>

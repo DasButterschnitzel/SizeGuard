@@ -31,7 +31,7 @@ Systemdienste außerhalb der App:
   - Ohne diese Nachrüstung öffnet sich die Dokumentauswahl des Systems.
   - Die App bekommt nur die ausgewählten Bilder.
 - **Teilen an die App:**
-  - Die App steht im Teilen-Menü anderer Apps als „Zu PDF (Passt ins Portal)“, aber nur für Bilder
+  - Die App steht im Teilen-Menü anderer Apps als „Zu PDF (Sizeguard)“ (auf Englisch „Create PDF (Sizeguard)“), aber nur für Bilder
     (`ACTION_SEND` und `ACTION_SEND_MULTIPLE` mit `image/*`).
   - Sie bekommt dabei nur die geteilten Bilder, mit einer vorübergehenden Leseberechtigung der teilenden App.
   - Die Bilder werden wie bei der Fotoauswahl sofort in den Entwurf kopiert. Defekte Dateien werden einzeln gemeldet.
@@ -113,7 +113,7 @@ Netzwerkzugriff. Kopien lassen sich also technisch weitergeben. Das ist bewusst 
 
 ## 4. Entwurf: Datenschutzerklärung (zum Prüfen, nicht veröffentlichen)
 
-> **Datenschutzerklärung „Passt ins Portal“**
+> **Datenschutzerklärung „Sizeguard“**
 >
 > Verantwortlich: [Name, Anschrift, E-Mail – ausfüllen]
 >

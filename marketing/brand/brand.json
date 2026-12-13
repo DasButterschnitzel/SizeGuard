@@ -1,7 +1,10 @@
 {
-  "name": "Passt ins Portal",
-  "name_status": "Arbeitstitel – der internationale Name kommt aus der laufenden Recherche. Nie fest einbauen, immer aus dieser Datei lesen.",
-  "price": { "de": "2,99 €", "en": "$2.99" },
+  "name": "Sizeguard",
+  "name_status": "Gewählter Name (Recherche 13.12.2026, docs/STRATEGIE-INTERNATIONAL.md). Markenprüfung vorläufig, Ausweichname Slimpage. Nie fest einbauen, immer aus dieser Datei lesen.",
+  "price": {
+    "de": "2,99 €",
+    "en": "$2.99"
+  },
   "colors": {
     "blue": "#1C5BBC",
     "blue_dark": "#123F86",
@@ -21,5 +24,8 @@
     "transparent": "brand/logo_transparent.svg (ohne Grund, Motiv im 1024er Raster)",
     "play_icon": "brand/play-icon-512.png"
   },
-  "screens": "screens/de/roh_*.png – echte App-Bildschirme 1080×2340 (Robolectric, synthetische Musterdokumente)"
+  "screens": "screens/de/ und screens/en/roh_*.png – echte App-Bildschirme 1080×2340 (Robolectric, synthetische Musterdokumente; StoreScreenshotsTest und WerbeRohbildschirmeEnTest)",
+  "claim": {
+    "de": "Passt ins Portal."
+  }
 }

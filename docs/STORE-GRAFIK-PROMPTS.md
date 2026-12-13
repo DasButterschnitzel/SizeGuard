@@ -130,7 +130,7 @@ Mitte legen.
 ### Variante A – mit Schrift (Schrift prüfen!)
 
 ```text
-Create a wide promotional banner, 21:9, for a German Android app called "Passt ins Portal".
+Create a wide promotional banner, 21:9, for a German Android app called "Sizeguard".
 
 Left half: the headline in large bold white sans-serif letters, German language, exactly:
 "Fotos rein. PDF passt."

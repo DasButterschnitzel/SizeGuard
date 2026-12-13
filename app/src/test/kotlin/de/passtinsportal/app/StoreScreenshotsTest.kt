@@ -1,6 +1,5 @@
 package de.passtinsportal.app
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,11 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import de.passtinsportal.app.data.DraftPage
-import de.passtinsportal.app.data.SavedPdf
-import de.passtinsportal.app.export.AndroidPageSource
-import de.passtinsportal.app.export.BitmapLoader
-import de.passtinsportal.app.export.PageInput
 import de.passtinsportal.app.testing.PdfBoxBackend
 import de.passtinsportal.app.testing.TestApp
 import de.passtinsportal.app.ui.screens.InfoScreen
@@ -51,13 +45,9 @@ import de.passtinsportal.app.ui.screens.SettingsScreen
 import de.passtinsportal.app.ui.theme.Accent
 import de.passtinsportal.app.ui.theme.PasstInsPortalTheme
 import de.passtinsportal.core.ExportResult
-import de.passtinsportal.core.ImageFormat
-import de.passtinsportal.core.PdfExporter
 import de.passtinsportal.core.SizeFormat
 import de.passtinsportal.core.SizeLimit
-import de.passtinsportal.testdata.PdfInspect
 import de.passtinsportal.testdata.TestDataSet
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -66,7 +56,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.io.RandomAccessFile
 
 /**
  * Store-Motive (1080 × 1920 px, 9:16) und Kontrollbilder für große Schrift.
@@ -87,33 +76,18 @@ class StoreScreenshotsTest {
         compose.onRoot().captureRoboImage(File(outDir, name).path)
     }
 
-    /** Die sieben Testfotos als Entwurfsseiten mit echten Miniaturen (Android-Dekodierung inkl. EXIF). */
-    private fun sevenPages(): Pair<List<DraftPage>, Map<String, Bitmap>> {
-        val pages = mutableListOf<DraftPage>()
-        val thumbs = mutableMapOf<String, Bitmap>()
-        TestDataSet.sieben.forEachIndexed { i, name ->
-            val file = TestDataSet.file(name)
-            val info = BitmapLoader.info(file)!!
-            pages += DraftPage("s$i", name, "IMG_2026120${i + 1}_0915${i}2.jpg", 0, ImageFormat.JPEG, info.uprightWidth, info.uprightHeight)
-            thumbs["s$i"] = BitmapLoader.loadUpright(file, 0, 480, 64L shl 20)!!
-        }
-        return pages to thumbs
-    }
+    private fun sevenPages() = Musterdaten.siebenSeiten()
 
     /** Echter Export der sieben Fotos (Android-Kodierung) – liefert Datei für die Vorschau und Messwerte fürs Protokoll. */
-    private fun exportSeven(): ExportResult.Success = runBlocking {
-        val inputs = TestDataSet.sieben.map { PageInput(TestDataSet.file(it).copyTo(File(tmp.root, it)), 0) }
-        val result = PdfExporter(PdfInspect.verifier).export(
-            AndroidPageSource(inputs), SizeLimit.megabytes(5), File(tmp.root, "arbeit"), File(tmp.root, "export/Unterlagen.pdf"),
-        )
-        val ok = result as ExportResult.Success
+    private fun exportSeven(): ExportResult.Success {
+        val ok = Musterdaten.siebenExportieren(tmp.root, "Unterlagen.pdf")
         val inputBytes = TestDataSet.sieben.sumOf { TestDataSet.file(it).length() }
         File(outDir.parentFile, "export/sieben-fotos.md").apply { parentFile!!.mkdirs() }.writeText(
             "| Fall | Eingang | Ergebnis |\n|---|---|---|\n" +
                 "| Android (Robolectric): 7 Dokumentfotos → 5 MB | ${SizeFormat.exactBytes(inputBytes)} | " +
                 "${SizeFormat.resultLine(ok.sizeBytes, ok.limit, ok.pageCount)} (${SizeFormat.exactBytes(ok.sizeBytes)}), Stufen ${ok.pageLevels} |\n"
         )
-        ok
+        return ok
     }
 
     @Test
@@ -170,24 +144,7 @@ class StoreScreenshotsTest {
         capture("store_2b_ziehen.png")
     }
 
-    /** Drei Beispiel-Einträge für „Meine PDFs" (erste Größe wie im echten Export, die anderen Platzhalter; Vorschaubilder echte Testfotos). */
-    private fun sampleLibrary(): Pair<List<SavedPdf>, Map<String, Bitmap>> {
-        val (_, thumbs) = sevenPages()
-        val base = 1_797_099_420_000L // 12.12.2026, 18:17 (UTC, Zeitzone unter Robolectric)
-        fun entry(id: String, name: String, bytes: Long, pages: Int, limitMb: Int, minutesAgo: Long): SavedPdf {
-            val file = File(tmp.root, "$id/$name").apply { parentFile!!.mkdirs() }
-            RandomAccessFile(file, "rw").use { it.setLength(bytes) }
-            return SavedPdf(id, file, pages, SizeLimit.megabytes(limitMb).limitBytes, base - minutesAgo * 60_000)
-        }
-        val entries = listOf(
-            entry("a", "Unterlagen Wohnung.pdf", 4_731_531, 7, 5, 12),
-            entry("b", "Gehaltsnachweise.pdf", 1_873_210, 3, 2, 60 * 26),
-            entry("c", "Kontoauszüge Mai.pdf", 812_904, 2, 5, 60 * 24 * 6),
-        )
-        // Vorschaubild passend zum Namen: Mietbescheinigung, Entgeltabrechnung, Kontoauszug (quer)
-        val pics = mapOf("a" to thumbs["s2"]!!, "b" to thumbs["s0"]!!, "c" to thumbs["s1"]!!)
-        return entries to pics
-    }
+    private fun sampleLibrary() = Musterdaten.ablage(tmp.root, Musterdaten.ablageDe)
 
     @Test
     fun `Motiv 4 - Meine PDFs`() {

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- „Strona %d” to numer strony, a nie liczba stron – dlatego bez plurals. -->
-    <string name="app_name">Passt ins Portal</string>
-    <string name="share_target_label">Utwórz PDF (Passt ins Portal)</string>
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">Utwórz PDF (Sizeguard)</string>
 
     <!-- Start -->
     <string name="start_title">Ze zdjęć powstaje PDF, który zmieści się w limicie portalu.</string>

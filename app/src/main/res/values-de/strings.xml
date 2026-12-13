@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- „Seite %d" ist eine Seitennummer, keine Mengenangabe – daher keine Plurals. -->
-    <string name="app_name">Passt ins Portal</string>
-    <string name="share_target_label">Zu PDF (Passt ins Portal)</string>
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">Zu PDF (Sizeguard)</string>
 
     <!-- Start -->
     <string name="start_title">Aus Fotos wird eine PDF, die ins Portal passt.</string>
     <string name="start_point_1">Fotos auswählen, Reihenfolge und Drehung prüfen</string>
-    <string name="start_point_2">Dateigrenze wählen, zum Beispiel 5 MB</string>
+    <string name="start_point_2">Dateigrenze wählen, zum Beispiel 5\u00A0MB</string>
     <string name="start_point_3">PDF prüfen, teilen oder speichern</string>
     <string name="start_privacy">Alles bleibt auf diesem Gerät. Die App hat keinen Internetzugriff.</string>
     <string name="add_photos">Fotos hinzufügen</string>
@@ -66,7 +66,7 @@
     <string name="import_reason_unreadable">Die Datei lässt sich nicht als Bild lesen.</string>
     <string name="import_reason_unsupported">Das Format %1$s wird nicht unterstützt. Bitte als JPEG oder PNG speichern.</string>
     <string name="import_reason_unknown_format">Das Dateiformat wurde nicht erkannt. Bitte als JPEG oder PNG speichern.</string>
-    <string name="import_reason_too_big">Die Datei ist größer als 60 MB.</string>
+    <string name="import_reason_too_big">Die Datei ist größer als 60\u00A0MB.</string>
     <string name="import_reason_io">Die Datei konnte nicht geöffnet werden.</string>
     <string name="import_problems_hint">Alle anderen Fotos wurden hinzugefügt.</string>
     <string name="unknown_file">Unbenannte Datei</string>
@@ -149,7 +149,7 @@
     <string name="error_title">Das hat nicht geklappt</string>
     <string name="error_page_unreadable">Seite %1$d lässt sich nicht lesen. Entferne sie und füge das Foto neu hinzu.</string>
     <string name="error_oom">Für Seite %1$d reicht der Arbeitsspeicher nicht. Schließe andere Apps und versuche es erneut.</string>
-    <string name="error_storage">Auf dem Gerät ist zu wenig Speicher frei. Gib etwa 50 MB frei und versuche es erneut.</string>
+    <string name="error_storage">Auf dem Gerät ist zu wenig Speicher frei. Gib etwa 50\u00A0MB frei und versuche es erneut.</string>
     <string name="error_verification">Die fertige Datei hat unsere Prüfung nicht bestanden. Bitte versuche es erneut.</string>
     <string name="error_io">Beim Schreiben der Datei ist ein Fehler aufgetreten. Bitte versuche es erneut.</string>
     <string name="retry">Erneut versuchen</string>

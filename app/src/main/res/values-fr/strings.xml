@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- „Seite %d" ist eine Seitennummer, keine Mengenangabe – daher keine Plurals. -->
-    <string name="app_name">Passt ins Portal</string>
-    <string name="share_target_label">Créer un PDF (Passt ins Portal)</string>
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">Créer un PDF (Sizeguard)</string>
 
     <!-- Start -->
     <string name="start_title">Vos photos deviennent un PDF qui respecte la limite du portail.</string>
@@ -20,6 +20,7 @@
     <plurals name="unit_bytes">
         <item quantity="one">%1$s\u00A0octet</item>
         <item quantity="other">%1$s\u00A0octets</item>
+        <item quantity="many">%1$s\u00A0d\'octets</item>
     </plurals>
     <!-- Ergebniszeile: Größe · unter Limit · Seitenzahl -->
     <string name="result_line">%1$s · moins de %2$s · %3$s</string>
@@ -33,6 +34,7 @@
     <plurals name="pages_count">
         <item quantity="one">%d\u00A0page</item>
         <item quantity="other">%d\u00A0pages</item>
+        <item quantity="many">%d\u00A0de pages</item>
     </plurals>
     <string name="page_label">Page %1$d</string>
     <string name="page_description">Page %1$d sur %2$d, %3$s</string>
@@ -61,6 +63,7 @@
     <plurals name="import_problems_title">
         <item quantity="one">%d fichier non ajouté</item>
         <item quantity="other">%d fichiers non ajoutés</item>
+        <item quantity="many">%d de fichiers non ajoutés</item>
     </plurals>
     <string name="import_reason_damaged">Le fichier est endommagé ou incomplet.</string>
     <string name="import_reason_unreadable">Le fichier ne peut pas être lu comme une image.</string>
@@ -114,6 +117,7 @@
     <plurals name="library_summary">
         <item quantity="one">%1$d PDF · %2$s</item>
         <item quantity="other">%1$d PDF · %2$s</item>
+        <item quantity="many">%1$d PDF · %2$s</item>
     </plurals>
     <string name="library_privacy">Enregistrés uniquement sur cet appareil, non inclus dans la sauvegarde. Ils restent jusqu\'à ce que vous les supprimiez ou que vous désinstalliez l\'application.</string>
     <string name="library_empty_title">Pas encore de PDF</string>

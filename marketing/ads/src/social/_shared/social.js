@@ -13,9 +13,8 @@
     en: { size: '4<span class="dec">.</span>7', bytes: '4,731,531', limit: '5', pages: '7', photos: '7' },
   };
 
-  // Sprachen, für die es echte Screens gibt. EN-Screens existieren noch nicht (COPY.md §6, Punkt 2):
-  // bis dahin zeigen auch EN-Motive die deutsche Oberfläche. Kommt screens/en/, hier 'en' ergänzen.
-  const SCREEN_LANGS = ['de'];
+  // Sprachen, für die es echte Screens gibt (screens/<lang>/). Andere Sprachen zeigen die deutsche Oberfläche.
+  const SCREEN_LANGS = ['de', 'en'];   // screens/en/ kommt aus WerbeRohbildschirmeEnTest
   const screenLang = SCREEN_LANGS.includes(lang) ? lang : 'de';
 
   const COMMON = {

@@ -4,7 +4,8 @@ Creative Direction und Text, Deutsch und Englisch. Stand 13.12.2026.
 
 Quellen, aus denen jeder Satz hier belegt ist:
 
-- `marketing/screens/de/roh_*.png`: 7 echte App-Bildschirme;
+- `marketing/screens/de/roh_*.png` und `marketing/screens/en/roh_*.png`: je 7 echte App-Bildschirme (deutsche bzw.
+  englische Oberfläche, gleiche Musterdaten);
 - `docs/STORE-TEXTE.md`: freigegebene Formulierungen und Verbotsliste;
 - `docs/GROESSENLOGIK.md`, `docs/TESTBERICHT.md`, `docs/DATENSCHUTZ-TECHNIK.md`;
 - `app/src/main/res/values/strings.xml`: echter App-Text, z. B. die Absage „Datei ist zu groß“.
@@ -13,7 +14,7 @@ Quellen, aus denen jeder Satz hier belegt ist:
 
 | Im Deck | In der HTML-Vorlage | Heute (aus `brand/brand.json`) |
 |---|---|---|
-| `{name}` | `<span data-brand="name"></span>` | Passt ins Portal (Arbeitstitel) |
+| `{name}` | `<span data-brand="name"></span>` | Sizeguard (Markenprüfung vorläufig; Arbeitstitel war „Passt ins Portal“) |
 | `{price}` | `<span data-brand="price"></span>` | 2,99 € / $2.99 |
 
 Ändert sich Name oder Preis, wird `brand.json` geändert und alles neu gerendert. Keine Werbezeile in diesem
@@ -26,13 +27,13 @@ Deck enthält den Namen oder den Preis wörtlich. Sie stehen nur in den Belegen 
 **DE:** Jeder kennt den Moment am Upload-Feld: „Datei zu groß.“ Dann wird geraten. Noch mal verkleinern,
 noch mal hochladen, und am Ende ist das Kleingedruckte Matsch. {name} beendet das Raten. Die App misst die
 fertige PDF Byte für Byte und zeigt dir die Zahl, bevor du überhaupt ins Portal gehst:
-**4,6 MB · unter 5 MB · 7 Seiten**, mit grünem Haken. Wenn deine Seiten nicht lesbar unter das Limit passen,
+**4,7 MB · unter 5 MB · 7 Seiten**, mit grünem Haken. Wenn deine Seiten nicht lesbar unter das Limit passen,
 sagt sie dir das ehrlich, statt dir Pixelbrei zu geben.
 
 **EN:** Everyone knows the moment at the upload field: “File too large.” Then the guessing starts. Shrink it
 again, upload it again, and in the end the small print is mush. {name} ends the guessing. The app measures the
 finished PDF byte by byte and shows you the number before you go anywhere near the portal:
-**4.6 MB · under 5 MB · 7 pages**, with a green check. If your pages can't fit under the limit and stay
+**4.7 MB · under 5 MB · 7 pages**, with a green check. If your pages can't fit under the limit and stay
 readable, it tells you so honestly instead of handing you a blurry mess.
 
 **Warum genau diese Idee:**
@@ -63,10 +64,10 @@ Das Schlüsselwort der Kampagne ist **gemessen / measured**. Es taucht in Taglin
 - **Zahlen sind die Helden.** Die gemessene Zahl ist das größte Element auf dem Motiv, gesetzt in
   Inter Display Bold. Sie steht immer zusammen mit „unter X MB“.
 - **Zahlenformat:**
-  - DE: 4,6 MB · 4.612.345 Bytes;
-  - EN: 4.6 MB · 4,612,345 bytes.
-- **Keine erfundenen Zahlen.** Jede Zahl in einer Headline muss auf einem echten Screen stehen (4,6 / 5 / 7 /
-  4.612.345 / 2, 5, 10 MB) oder im Testbericht.
+  - DE: 4,7 MB · 4.731.531 Bytes;
+  - EN: 4.7 MB · 4,731,531 bytes.
+- **Keine erfundenen Zahlen.** Jede Zahl in einer Headline muss auf einem echten Screen stehen (4,7 / 5 / 7 /
+  4.731.531 / 2, 5, 10 MB) oder im Testbericht.
 - **Grüner Haken** nur neben einem gemessenen Ergebnis. Nie neben „Portal“, „angenommen“, „akzeptiert“,
   „erledigt“.
 - **Problem-Szenen nur mit Typografie.** Keine nachgebaute Portal- oder Behörden-Oberfläche, keine Logos, keine
@@ -102,14 +103,15 @@ Das Google-Play-Badge nur nach den offiziellen Badge-Richtlinien verwenden, sons
 
 | | Headline | Subline |
 |---|---|---|
-| DE | **7 Fotos. 1 PDF. 4,6 MB.** | Unter 5 MB – gemessen in der fertigen Datei. |
-| EN | **7 photos. 1 PDF. 4.6 MB.** | Under 5 MB – measured in the finished file. |
+| DE | **7 Fotos. 1 PDF. 4,7 MB.** | Unter 5 MB – gemessen in der fertigen Datei. |
+| EN | **7 photos. 1 PDF. 4.7 MB.** | Under 5 MB – measured in the finished file. |
 
 - **Beleg:**
-  - `roh_ergebnis.png`: „4,6 MB · unter 5 MB · 7 Seiten“ mit grünem Haken;
+  - `roh_ergebnis.png`: „4,7 MB · unter 5 MB · 7 Seiten“ mit grünem Haken (EN: „4.7 MB · under 5 MB · 7 pages“);
   - STORE-TEXTE, Motiv 1 (gleiche Aussage, freigegeben).
 - **Einsatz:** Hero-Motiv, Feature-Grafik, erstes Store- und Social-Motiv.
-- **Achtung:** 4,6 MB ist ein Beispielwert (siehe Abschnitt 6, Punkt 1). Darum ist das Kleingedruckte Pflicht.
+- **Achtung:** 4,7 MB ist der echte Messwert für die 7 Testfotos (Musterdokumente). Eigene PDFs werden je nach
+  Fotos anders groß. Darum bleibt das Kleingedruckte „Beispielansicht mit Musterdokumenten“ Pflicht.
 
 ### M2 · gemessen (Kern der Big Idea)
 
@@ -119,7 +121,7 @@ Das Google-Play-Badge nur nach den offiziellen Badge-Richtlinien verwenden, sons
 | EN | **Measured, not guessed.** | The app measures the finished PDF byte by byte – and stays under your limit with a safety margin. |
 
 - **Beleg:**
-  - `roh_ergebnis.png`: Zeile „Genau 4.612.345 Bytes“;
+  - `roh_ergebnis.png`: Zeile „Genau 4.731.531 Bytes“ (EN: „Exactly 4,731,531 bytes“);
   - STORE-TEXTE, „WARUM DIE GRÖSSE STIMMT“;
   - GROESSENLOGIK §2–3: Puffer 2 %, 1 MB = 1.000.000 Bytes, Entscheidung nach `File.length()`.
 - **Einsatz:** Typo-Motiv. Die Byte-Zeile wird als Ausschnitt des echten Screens riesig gezeigt.
@@ -237,20 +239,20 @@ Pro Zeile höchstens 5 Wörter. Das Zeichen „·“ zählt nicht als Wort.
 | 1 | 0,0–2,4 s | Problem | nur Typografie auf `ink`, keine Portal-Oberfläche | Datei zu groß. Upload abgelehnt. | File too large. Upload rejected. |
 | 2 | 2,4–4,8 s | Setup | `roh_limit.png`, 5 MB ausgewählt, Fußzeile „7 Seiten · höchstens 5 MB“ | Sieben Fotos. Limit: 5 MB. | Seven photos. Limit: 5 MB. |
 | 3 | 4,8–7,2 s | Lösung | `roh_ziehen.png` → `roh_erstellen.png` („Größe wird angepasst“) | Eine PDF. Sortiert. Lesbar. | One PDF. Sorted. Readable. |
-| 4 | 7,2–10,0 s | Beweis | `roh_ergebnis.png`, Zoom auf Haken und Ergebniszeile | 4,6 MB · unter 5 MB | 4.6 MB · under 5 MB |
-| 5 | 10,0–12,6 s | Beweis | `roh_ergebnis.png`, Ausschnitt „Genau 4.612.345 Bytes“ | 7 Seiten. Gemessen, nicht geschätzt. | 7 pages. Measured, not guessed. |
+| 4 | 7,2–10,0 s | Beweis | `roh_ergebnis.png`, Zoom auf Haken und Ergebniszeile | 4,7 MB · unter 5 MB | 4.7 MB · under 5 MB |
+| 5 | 10,0–12,6 s | Beweis | `roh_ergebnis.png`, Ausschnitt „Genau 4.731.531 Bytes“ | 7 Seiten. Gemessen, nicht geschätzt. | 7 pages. Measured, not guessed. |
 | 6 | 12,6–15,0 s | Vertrauen | `roh_start.png`, Ausschnitt mit dem Datenschutz-Satz | Offline. Kein Konto. Keine Werbung. | Offline. No account. No ads. |
 | 7 | 15,0–17,2 s | Vertrauen | `roh_erstellen.png` („nur auf diesem Gerät“) oder Kopf von `roh_meine_pdfs.png` | Alles passiert auf deinem Handy. | Everything happens on your phone. |
 | 8 | 17,2–20,0 s | Abschluss | `logo.svg` groß, darunter `{name}` und die Tagline, Kleingedrucktes | Einmal {price}. Kein Abo. | {price}, once. No subscription. |
 
-- **Zeilen 4 und 5** bilden zusammen die echte Ergebniszeile „4,6 MB · unter 5 MB · 7 Seiten“. Sie ist aufgeteilt,
+- **Zeilen 4 und 5** bilden zusammen die echte Ergebniszeile „4,7 MB · unter 5 MB · 7 Seiten“. Sie ist aufgeteilt,
   damit keine Zeile mehr als 5 Wörter hat.
 - **Abschluss:** Der Name erscheint als Logo-Lockup (`data-brand="name"`), nicht als Bildschirmzeile.
 - **Ersatzzeile für eine 25-s-Fassung**, nach Zeile 5:
   - DE: „Zu knapp? Sie sagt's ehrlich.“
   - EN: „Too tight? It tells you.“
 - **Rhythmus:** Zeile 1 ist hart und kalt (ink). Ab Zeile 3 hellt das Bild in Brand-Blau auf. Zeile 4 ist der
-  Höhepunkt: Der grüne Haken poppt, die Zahl zählt hoch auf 4,6. Zeile 8 endet mit dem Haken aus dem Logo, so
+  Höhepunkt: Der grüne Haken poppt, die Zahl zählt hoch auf 4,7. Zeile 8 endet mit dem Haken aus dem Logo, so
   wird der Kreis geschlossen.
 - **Video-Kleingedrucktes** in den letzten 3 s: der Pflichttext aus Abschnitt 2.
 
@@ -278,35 +280,30 @@ Pro Zeile höchstens 5 Wörter. Das Zeichen „·“ zählt nicht als Wort.
 | „Kostenlos“, „gratis testen“, „Lifetime-Updates“ | Die App kostet einmal {price}. Es gibt keine Testversion, Updates sind nicht zugesagt. |
 | „Nie wieder Ärger mit dem Amt“, „deine Bewerbung kommt durch“ | Zusage über ein Ergebnis, das die App nicht beeinflusst. |
 | „Für jedes Android-Handy“, „auch fürs iPhone“ | Nicht belegt bzw. falsch, die App gibt es nur für Android. |
-| „Echt gemessen: 4,6 MB“ | 4,6 MB ist ein gesetzter Beispielwert. Gemessen wurden 4,7 MB (siehe Abschnitt 6). |
+| „Deine PDF: 4,7 MB“ als allgemeine Zusage | 4,7 MB gilt nur für die 7 Testfotos. Eigene PDFs werden je nach Fotos anders groß. |
 | „Millionen Nutzer“, Sternebewertungen, Testimonials | Es gibt noch keine. Erfundene Stimmen und KI-Personen sind verboten. |
 
 ---
 
 ## 6. Offene Punkte für Produkt und Team
 
-1. **Beispielwert gegen Messwert (wichtig für die Big Idea).**
-   - „4,6 MB / 4.612.345 Bytes“ auf `roh_ergebnis.png` ist ein gesetzter Wert (STORE-TEXTE, Offenlegung Motiv 1).
-   - Der echte Export derselben 7 Testfotos ergab **4,7 MB (4.731.531 Bytes)**. Das liegt ebenfalls unter 5 MB.
-   - Eine Kampagne mit „Gemessen, nicht geschätzt“ sollte einen gemessenen Wert zeigen.
-   - **Empfehlung:**
-     - in `StoreScreenshotsTest` `sizeBytes = 4_731_531` setzen;
-     - die Screens neu erzeugen;
-     - in diesem Deck und in allen Vorlagen ersetzen: 4,6 → 4,7, 4.6 → 4.7, 4.612.345 → 4.731.531,
-       4,612,345 → 4,731,531.
-   - Bis dahin ist das Kleingedruckte „Beispielansicht“ Pflicht.
-2. **Englische Motive.**
-   - Die App hat noch keine englischen Texte (es gibt nur `values/`) und `screens/en/` existiert nicht.
-   - EN-Anzeigen zeigen deshalb deutsche Oberfläche („unter 5 MB“, „Seiten“), während die Headline „4.6 MB“ sagt.
-   - Für den internationalen Start erst EN-Screens erzeugen, wenn die Übersetzung fertig ist (i18n-Aufgabe).
-     Danach `render.cjs en` erneut ausführen.
+1. **Erledigt: Messwert statt Beispielwert.** `StoreScreenshotsTest` zeigt jetzt den echten Export der 7 Testfotos:
+   4,7 MB (4.731.531 Bytes). Deck, Vorlagen (`landscape.js`, `social.js`), Store-Motive und Video nutzen diesen Wert.
+   Die Zahlen stehen weiterhin an zwei Stellen (`src/landscape/_shared/landscape.js`, `src/social/_shared/social.js`);
+   ändert sich der Screen, beide anpassen.
+2. **Erledigt: Englische Motive mit englischer Oberfläche.** `WerbeRohbildschirmeEnTest` erzeugt `screens/en/`
+   (englische App-Texte, englische Dateinamen wie „Lease documents.pdf“; die Musterdokumente auf den Fotos bleiben
+   deutsch). `render.cjs` setzt die Bildschirme der Sprache automatisch ein, Landschafts-Anzeige B gibt es jetzt auch
+   auf Englisch (eigener Ausschnitt, weil die Datenschutzzeile dort einzeilig ist). Die englischen App-Texte sind
+   **nur KI-lektoriert**, siehe `docs/UEBERSETZUNG.md`.
 3. **Kein echter „zu groß“-Screen.**
    - M5 und die Ersatzzeile im Video sind darum nur Text.
    - Wenn wir die Absage zeigen wollen: in `StoreScreenshotsTest` einen „Werbung - Rohbildschirm zu groß“
      ergänzen.
 4. **Name.**
-   - „Passt ins Portal“ ist ein Arbeitstitel.
-   - Der Name kann als Versprechen gelesen werden, dass die Datei angenommen wird. Darum nie mit „garantiert“,
-     „immer“ oder „jedes“ kombinieren.
-   - Für den Markt außerhalb Deutschlands kommt ein eigener Name. Die Vorlagen ziehen ihn automatisch.
+   - Gewählt ist **Sizeguard** (`brand/brand.json`), siehe `docs/STRATEGIE-INTERNATIONAL.md`. Die Markenprüfung ist
+     **vorläufig**; Ausweichname Slimpage. Die Vorlagen ziehen den Namen automatisch.
+   - „Passt ins Portal.“ bleibt der deutsche Claim (Video-Endkarte, deutsche Kurzbeschreibung). Er kann als
+     Versprechen gelesen werden, dass die Datei angenommen wird. Darum nie mit „garantiert“, „immer“ oder „jedes“
+     kombinieren.
 5. **Preis.** EU-Bruttopreis inklusive MwSt. ist **[prüfen]** (STORE-TEXTE).

@@ -22,7 +22,7 @@ Die Anrede richtet sich nach den Android- und Google-Apps der jeweiligen Sprache
 
 ## Ablauf
 
-1. **Briefing und Glossar** (Begriffe wie Limit, Entwurf, „Meine PDFs“, Vorschau, Verantwortlicher) für alle Übersetzer gleich. Der Name „Passt ins Portal“ bleibt unübersetzt, bis die Namensentscheidung fällt.
+1. **Briefing und Glossar** (Begriffe wie Limit, Entwurf, „Meine PDFs“, Vorschau, Verantwortlicher) für alle Übersetzer gleich. Der App-Name „Sizeguard“ (Arbeitstitel „Passt ins Portal“) bleibt in allen Sprachen unübersetzt.
 2. **Übersetzung**: eine KI-Instanz pro Sprache. Sie hat die Bildschirmfotos und den Code gesehen, damit sie weiß, wo jeder Text steht (Knopf, Titel, Vorlesetext).
 3. **Lektorat**: eine *zweite, unabhängige* KI-Instanz pro Sprache hat alle 146 Texte gegen das Deutsche geprüft und Fehler direkt korrigiert (en 3, es 7, fr 7, it 3, nl 8, pl 2, pt-BR 1, tr 7 Änderungen). Dabei hat sie die Länge für 200 % Schriftgröße geschätzt.
 4. **Maschinelle Prüfung** (`check_strings.py`): gleiche Schlüssel und Platzhalter wie im Deutschen, Mehrzahlformen nach CLDR (Polnisch: one/few/many/other), Apostrophe maskiert, geschütztes Leerzeichen zwischen Zahl und Einheit. Ergebnis: **0 Fehler in allen 8 Sprachen.** Hinweise gab es nur zur Länge (nl 1, es 1, fr 2), siehe offene Fragen.

@@ -14,17 +14,18 @@
   .lockup { top: 56px; }
   .lockup .icon { width: 52px; height: 52px; }
   .lockup .name { font-size: 24px; max-width: 300px; }
-  .lockup .tail { font-size: 19px; }
+  .lockup .tail { font-size: 21px; }
 
   .head { top: 168px; font-size: 70px; height: 152px; }
   .subline { top: 350px; width: 580px; font-size: 26px; }
-  .fine { top: 540px; width: 520px; font-size: 13px; }
+  .fine { bottom: 50px; width: 576px; font-size: 15px; }
 
   /* Real limit screen; the phone runs off the bottom edge. */
   .phone { --w: 330; left: 792px; top: 44px; transform: rotate(3deg); transform-origin: 50% 0; }
 
-  /* Real result screen: check + result line + byte line (screen px x 36–1044, y 205–545). */
-  .crop { --s: 0.43; --cx: 36; --cy: 205; --cw: 1008; --ch: 340; --r: 14;
+  /* Real result screen: check + result line + byte line (screen px x 24–1056, y 205–545).
+     Ink runs x 62–1013, y 243–503, so the padding is about 40 screen px on all four sides. */
+  .crop { --s: 0.43; --cx: 24; --cy: 205; --cw: 1032; --ch: 340; --r: 14;
           left: 660px; top: 418px; transform: rotate(-3deg); }
 </style>
 </head>

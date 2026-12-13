@@ -37,7 +37,7 @@ Teilnehmenden.**
    ```
    adb install dist/PasstInsPortal-0.1.0-test.apk
    ```
-   Vor jeder Sitzung: App-Daten löschen (Einstellungen → Apps → Passt ins Portal (Test) → Speicher → Daten löschen).
+   Vor jeder Sitzung: App-Daten löschen (Einstellungen → Apps → Sizeguard (Paket …app.test) → Speicher → Daten löschen).
 4. Die App **nicht** öffnen. Startbildschirm des Handys zeigen, das App-Icon ist sichtbar.
 5. Beobachtungsbogen (Abschnitt 5) und Stoppuhr bereitlegen. Bildschirmaufnahme nur mit ausdrücklicher Einwilligung.
 

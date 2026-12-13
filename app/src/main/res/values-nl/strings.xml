@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <!-- "Page %d" is a page number, not a quantity, so no plurals. -->
-    <string name="app_name">Passt ins Portal</string>
-    <string name="share_target_label">PDF maken (Passt ins Portal)</string>
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">PDF maken (Sizeguard)</string>
 
     <!-- Start -->
     <string name="start_title">Van foto\'s naar een PDF die in het portaal past.</string>
     <string name="start_point_1">Foto\'s kiezen, volgorde en stand controleren</string>
-    <string name="start_point_2">Maximale bestandsgrootte kiezen, bijvoorbeeld 5 MB</string>
+    <string name="start_point_2">Maximale bestandsgrootte kiezen, bijvoorbeeld 5\u00A0MB</string>
     <string name="start_point_3">PDF controleren, delen of opslaan</string>
     <string name="start_privacy">Alles blijft op dit apparaat. De app heeft geen internettoegang.</string>
     <string name="add_photos">Foto\'s toevoegen</string>
@@ -66,7 +66,7 @@
     <string name="import_reason_unreadable">Het bestand kan niet als afbeelding worden gelezen.</string>
     <string name="import_reason_unsupported">Het formaat %1$s wordt niet ondersteund. Sla het bestand op als JPEG of PNG.</string>
     <string name="import_reason_unknown_format">Het bestandsformaat wordt niet herkend. Sla het bestand op als JPEG of PNG.</string>
-    <string name="import_reason_too_big">Het bestand is groter dan 60 MB.</string>
+    <string name="import_reason_too_big">Het bestand is groter dan 60\u00A0MB.</string>
     <string name="import_reason_io">Het bestand kon niet worden geopend.</string>
     <string name="import_problems_hint">Alle andere foto\'s zijn toegevoegd.</string>
     <string name="unknown_file">Naamloos bestand</string>
@@ -150,7 +150,7 @@
     <string name="error_title">Dat is niet gelukt</string>
     <string name="error_page_unreadable">Pagina %1$d kan niet worden gelezen. Verwijder de pagina en voeg de foto opnieuw toe.</string>
     <string name="error_oom">Er is niet genoeg werkgeheugen voor pagina %1$d. Sluit andere apps en probeer het opnieuw.</string>
-    <string name="error_storage">Er is te weinig opslagruimte vrij op het apparaat. Maak ongeveer 50 MB vrij en probeer het opnieuw.</string>
+    <string name="error_storage">Er is te weinig opslagruimte vrij op het apparaat. Maak ongeveer 50\u00A0MB vrij en probeer het opnieuw.</string>
     <string name="error_verification">Het definitieve bestand heeft onze controle niet doorstaan. Probeer het opnieuw.</string>
     <string name="error_io">Er is een fout opgetreden bij het schrijven van het bestand. Probeer het opnieuw.</string>
     <string name="retry">Opnieuw proberen</string>
