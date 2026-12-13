@@ -1,0 +1,238 @@
+# Testbericht „Passt ins Portal“ 0.1.0
+
+Stand: 13.12.2026. Alle Zahlen stammen aus tatsächlich gelaufenen Tests. Was **nicht** gelaufen ist, steht
+ausdrücklich in Abschnitt 6.
+
+## 1. Testumgebung: was wirklich getestet wurde
+
+| | |
+|---|---|
+| Rechner | Linux-Container (x86_64), JDK 21, Gradle 9.9.4, Android-Gradle-Plugin 9.5.3 |
+| Android-Emulator | **nicht verfügbar** (kein KVM im Container) |
+| Echtes Gerät | **nicht verfügbar** |
+| Android-Tests | **Robolectric 4.18.1**, Android-SDK 36, `GraphicsMode.NATIVE` |
+| UI-Tests | Compose UI Test unter Robolectric (echte `MainActivity`, simulierte Systemdialoge) |
+| PDF-Gegenprüfung in Tests | Apache PDFBox 3.0.8 (unabhängig vom eigenen PDF-Schreiber) |
+| Lesbarkeit | Tesseract-OCR (deutsch) plus Sichtprüfung eines Kontaktbogens |
+
+`GraphicsMode.NATIVE` nutzt Androids echte Grafikbibliothek (Skia mit libjpeg-turbo) als Host-Build.
+`BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
+auf einem Handy.
+
+**Ergebnis aller automatischen Tests:** 63 von 63 bestanden. Davon laufen 36 im Kern (JVM) und 27 in der App
+(Robolectric). Befehl: `./gradlew :core:test :app:testDebugUnitTest`.
+
+## 2. Testdaten: nur synthetisch
+
+Alle Eingaben werden per Programm erzeugt (`core/src/testFixtures/.../TestDataSet.kt`). Es gibt **keine echten
+Ausweise, Bescheide oder Bewerbungsunterlagen**. Jede Seite trägt den Aufdruck „MUSTER – synthetisches Testdokument“.
+
+| Datei | Inhalt | Größe |
+|---|---|---|
+| `foto1_entgelt_exif6.jpg` | Hochformat-Abrechnung, Sensor quer gespeichert, EXIF 6, GPS + Kameradaten | 12 MP |
+| `foto2_kontoauszug_quer.jpg` | Querformat-Tabelle, EXIF 1, leicht schief | 12 MP |
+| `foto3_miete_exif3.jpg` | Hochformat, kopfüber gespeichert, EXIF 3 | 12 MP |
+| `foto4`–`foto7` | weitere Dokumentfotos (EXIF 8, 6, 1, 6) | je 12 MP |
+| `bildlastig_01`–`10.jpg` | detailreiche Farbfotos 4032 × 3024, Qualität 95 | je ≈ 7,4 MB |
+| `riesig_50mp.jpg` | Dokumentfoto 6120 × 8160 | 50 MP |
+| `screenshot_transparent.png` | PNG 1080 × 2400 mit transparentem Hintergrund | |
+| `kaputt_abgeschnitten.jpg` | JPEG nach 60 % abgeschnitten | |
+| `kaputt_kein_bild.jpg` | Textdatei mit `.jpg`-Endung | |
+
+Jede Musterseite enthält feste Kleingedruckt-Zeilen in 6, 7, 8 und 10 pt, eine kontrastarme graue Zeile, eine blaue
+Zeile und feine Tabellen.
+
+Die Fotos sind „abfotografiert“ simuliert: Schreibtisch, Neigung, Schatten, Licht, Rauschen, leichte Unschärfe.
+
+Erzeugen: `./gradlew :core:writeTestImages -Pout=<Ordner>`. Das schreibt auch die Druckvorlagen für den Nutzertest.
+
+## 3. Eingangs- und Exportgrößen (gemessen)
+
+Alle Exportgrößen sind die gemessene Länge der fertigen Datei. Bei jedem Erfolg wurde die Seitenzahl unabhängig mit
+PDFBox geprüft.
+
+### 3a. Android-Bildpipeline (Robolectric, echte Android-Dekodierung und -Kodierung)
+
+| Fall | Eingang | Ergebnis | Dauer* |
+|---|---|---|---|
+| 3 gemischte Handyfotos → 5 MB | 6.617.935 B | 2,5 MB · unter 5 MB · 3 Seiten (**2.531.219 B**), Stufen [0, 0, 0] | 0,5 s |
+| 7 Dokumentfotos → 5 MB | 15.695.232 B | 4,7 MB · unter 5 MB · 7 Seiten (**4.731.531 B**), Stufen [1, 0, 0, 1, 1, 1, 1] | – |
+| 10 bildlastige Seiten → 5 MB | 74.170.465 B | 4,8 MB · unter 5 MB · 10 Seiten (**4.802.079 B**), Stufen [3, 2, 3, 3, 3, 3, 3, 1, 3, 3] | 4,7 s |
+| 10 bildlastige Seiten → 2 MB | 74.170.465 B | 1,9 MB · unter 2 MB · 10 Seiten (**1.952.774 B**), Stufen [6, 6, 5, 6, 6, 5, 6, 5, 6, 6] | 4,5 s |
+| 10 bildlastige Seiten → 1 MB | 74.170.465 B | **zu groß**, mindestens 1.572.733 B. Vorschlag: 2 MB oder Seiten 1–6 + 7–10 | 4,5 s |
+
+### 3b. Kern (JVM, Java-eigener JPEG-Kodierer, gleiche Logik)
+
+| Fall | Eingang | Ergebnis | Dauer* |
+|---|---|---|---|
+| 3 gemischte Handyfotos → 5 MB | 6.617.935 B | 2,6 MB · unter 5 MB · 3 Seiten (**2.686.022 B**), Stufen [0, 0, 0] | 0,9 s |
+| 10 bildlastige Seiten → 10 MB | 74.170.465 B | 9,6 MB · unter 10 MB · 10 Seiten (**9.630.245 B**), überwiegend Stufe 1 | 11,9 s |
+| 10 bildlastige Seiten → 5 MB | 74.170.465 B | 4,8 MB · unter 5 MB · 10 Seiten (**4.816.953 B**), Stufen 3–4, 2600 × 1950 px | 12,0 s |
+| 10 bildlastige Seiten → 2 MB | 74.170.465 B | 1,9 MB · unter 2 MB · 10 Seiten (**1.945.526 B**), Stufen 5–6, überwiegend 2000 × 1500 px | 11,9 s |
+| 3 Fotos → 0,1 MB (extrem klein) | 6.617.935 B | **zu groß**, mindestens 615.329 B, Seite 1 allein zu groß. Keine PDF, keine Reste | 3,3 s |
+
+\* Dauer auf dem Build-Rechner, **nicht** auf einem Handy. Gerätezeiten wurden nicht gemessen (siehe Abschnitt 6).
+
+Ein zweiter, vollständiger Testlauf am 13.12.2026 ergab dieselben Bytes und Stufen in allen Fällen. Die Ausgabe ist
+also reproduzierbar. Nur die Dauer schwankte um bis zu ±7 %.
+
+Geprüft wurde in jedem Erfolgsfall:
+
+- gemessene Bytes = vorhergesagte Bytes, und beide liegen ≤ Ziel;
+- Seitenzahl stimmt;
+- Reihenfolge stimmt: Farbmarker je Seite, im Bild der gerenderten PDF gefunden;
+- Drehung stimmt: Der Marker liegt oben links;
+- Hochformat liegt auf A4 hoch, Querformat auf A4 quer;
+- weder `Exif` noch die Kamera-Kennung („PIPTestkamera“, „Modell-GEHEIM-42“) kommen in der PDF vor;
+- kein Info-Dictionary und kein XMP;
+- die Originale haben nach dem Export dieselbe Dateigröße (Längenvergleich, kein Byte-für-Byte-Vergleich). Der Export liest
+  nur; die App arbeitet auf Kopien im Entwurfsordner.
+
+## 4. Beobachtete Qualität und Lesbarkeitsprüfung
+
+Größe je Qualitätsstufe für ein Dokumentfoto (`foto1`) und ein bildlastiges Foto, gemessen in Bytes:
+
+| Stufe | Einstellung | Dokumentfoto | Bildlastig |
+|---|---|---|---|
+| 0 | 3000 px / Q85 | 932.388 | 1.586.659 |
+| 1 | 3000 px / Q75 | 656.069 | 986.150 |
+| 2 | 3000 px / Q65 | 526.679 | 738.747 |
+| 3 | 2600 px / Q65 | 421.846 | 550.525 |
+| 4 | 2600 px / Q55 | 360.329 | 434.226 |
+| 5 | 2300 px / Q55 | 303.647 | 343.339 |
+| 6 | 2000 px / Q55 | 226.883 | 177.196 |
+| 7 (Untergrenze) | 2000 px / Q50 | 216.689 | 159.680 |
+
+**Sichtprüfung** (Kontaktbogen `docs/bilder/lesbarkeit_stufen.jpg`, Ausschnitt mit dem Kleingedruckten, vergrößert):
+
+- Bis zur Untergrenze (2000 px / Q50) sind 6-, 7-, 8- und 10-pt-Zeilen lesbar.
+- Bei 1400 px / Q40 ist 6 pt verwaschen.
+- Bei 1000 px / Q30 ist 6–8 pt unlesbar.
+- Deshalb geht die App nie unter 2000 px / Q50.
+
+![Kontaktbogen der Qualitätsstufen](bilder/lesbarkeit_stufen.jpg)
+
+**OCR als Hilfsmaß** (Tesseract `deu`, Anteil erkannter Wörter je Zeile; Werkzeug `tools/lesbarkeit.py`):
+
+| Stufe | 6 pt | 7 pt | 8 pt | 10 pt | Fußzeile 7 pt |
+|---|---|---|---|---|---|
+| Original | 100 % | 100 % | 95 % | 100 % | 100 % |
+| Stufe 3 (2600 / Q65) | 92 % | 100 % | 95 % | 100 % | 100 % |
+| Stufe 7 (2000 / Q50) | 92 % | 73 % | 100 % | 100 % | 89 % |
+| 1400 / Q40 (nicht verwendet) | 31 % | 80 % | 79 % | 92 % | 78 % |
+| 1000 / Q30 (nicht verwendet) | 15 % | 27 % | 42 % | 77 % | 33 % |
+
+Die OCR schwankt stark. Selbst im Original erkennt sie die graue Zeile nur zu 25 % (über alle Stufen 17–33 %) und die blaue zu 0 %. Für Stufe 0
+liefert sie bei 6 pt nur 38 %. Sie dient deshalb nur als Plausibilitätsprüfung. Entscheidend war die Sichtprüfung.
+
+**Einschränkung:** Die synthetischen „bildlastigen“ Fotos bestehen aus Rauschen und Formen. Sie werden bei niedriger
+Auflösung ungewöhnlich klein. Echte Fotos mit viel Struktur, etwa Stoff, Laub oder Kies, werden vermutlich größer.
+
+- Bei 10 solchen Seiten und 2 MB rechne ich eher mit der Meldung „zu groß“ als mit einem Erfolg.
+- Das ist gewolltes Verhalten (keine unleserliche PDF).
+- Die genaue Grenze muss mit echten Handyfotos auf Geräten gemessen werden.
+
+## 5. Abnahmetests aus dem Auftrag
+
+| Abnahmetest | Status | Wo / wie |
+|---|---|---|
+| 3 gemischte Fotos → richtige Reihenfolge und Drehung, PDF < 5 MB | ✅ automatisiert | `PdfExporterTest`, `AndroidPipelineTest`, `AppFlowTest` (über die echte Oberfläche) |
+| 10 bildlastige Seiten → strikt unter Limit oder verständlicher Fehler | ✅ automatisiert | 5/10/2 MB Erfolg, 1 MB verständliche Absage mit Vorschlägen |
+| Extrem kleines Limit | ✅ automatisiert | 0,1 MB → Absage, keine Datei, kein grüner Haken (`PdfExporterTest`, `AppFlowTest`) |
+| Beschädigte Eingabe | ✅ automatisiert | Import meldet die Datei einzeln mit Grund, Rest wird übernommen. Beim Export: Fehler mit Seitennummer |
+| Doppelter Dateiname | ✅ automatisiert | `PdfExporterTest`. In der App liegt zusätzlich jede PDF in einem eigenen Ordner |
+| Abbruch | ✅ automatisiert | Kern und Oberfläche: keine Reste, neuer Versuch klappt |
+| Wenig Speicher | ✅ simuliert | Freier Speicher wird im Test vorgegeben (`StorageInfo`). **Nicht** auf einem vollen Gerät getestet |
+| Erneuter Versuch | ✅ automatisiert | nach Abbruch, nach Speicherfehler, nach „zu groß“ mit höherem Limit |
+| Flugmodus: Import, Erstellen, lokal speichern | ❌ **nicht gelaufen** | Kein Gerät. Belegt ist nur: Die App fordert **keine** Internet-Berechtigung an (Manifest-Test und `aapt2` an der APK). Netzwerk kann sie also gar nicht nutzen |
+| Vorschau, Größenanzeige, Teilen, Speichern auf Emulator/Gerät | ❌ **nicht gelaufen** | Unter Robolectric getestet (siehe unten). Auf Emulator und Gerät nicht |
+| Automatische Tests: Größenentscheidung, Exportgrenzen, Metadaten, Seitenerhalt | ✅ | `SizeLimitTest`, `SizeFormatTest`, `ExportPlannerTest`, `PdfWriterTest`, `PdfExporterTest` |
+| Visuelle Lesbarkeitsprüfung | ✅ | Kontaktbogen plus OCR (Abschnitt 4) |
+
+Was die Oberflächentests unter Robolectric konkret prüfen (`AppFlowTest`, `ScreensTest`):
+
+- **Fotoauswahl:** Die App startet die Systemauswahl `MediaStore.ACTION_PICK_IMAGES`. Kein Galeriezugriff.
+- **Seitenliste:**
+  - Seiten hoch und runter verschieben, drehen, entfernen;
+  - „Rückgängig“ in der Snackbar;
+  - TalkBack-Aktionen auf jeder Seitenkarte;
+  - Berührungsflächen ≥ 48 dp.
+- **Limit:**
+  - 5 MB ist vorausgewählt, 2 und 10 MB sowie ein eigenes Limit sind wählbar;
+  - „1.000“ wird abgelehnt, ohne Export;
+  - Dateiname vorbelegt mit „Unterlagen“.
+- **Ergebnis:**
+  - Ergebniszeile, exakte Bytes und Hinweistext;
+  - „Teilen“ und „Speichern“ **nur** bei Erfolg;
+  - bei „zu groß“ und bei Fehlern gibt es keinen Teilen-Knopf.
+- **Teilen:**
+  - `ACTION_SEND` über das Sharesheet, Typ `application/pdf`;
+  - `content://…dateien/…` mit **nur Lesezugriff**;
+  - Die über den FileProvider gelesenen Bytes sind identisch mit der Datei.
+- **Speichern:**
+  - Systemdialog `ACTION_CREATE_DOCUMENT` mit Vorschlag „Unterlagen.pdf“;
+  - danach Kopie und Kontrolle durch Zurücklesen, Meldung „Gespeichert: Unterlagen.pdf“;
+  - Der Dokumentanbieter wurde dabei simuliert.
+- **Vorschau:** öffnen, vergrößern (100 % → 150 %), blättern, zurück.
+- **Datenschutz und Entwurf:**
+  - keine Berechtigungen für Internet, Netzwerkstatus, Speicher oder Medien;
+  - Backup aus;
+  - Der Entwurf liegt in `no_backup` und übersteht einen Neustart.
+- **Große Systemschrift (200 %):** Die Hauptknöpfe bleiben erreichbar. Kontrollbilder:
+  `docs/bilder/schrift200_*.png`.
+
+### Fehler, die diese Tests gefunden haben (behoben)
+
+1. **„Rückgängig“-Snackbar verschwand sofort.**
+   - Ursache: Das Quittieren der Meldung beendete die laufende Anzeige.
+   - Betraf auch die Meldung „Gespeichert“.
+   - Behoben in `ui/App.kt`.
+2. **ViewModel mit falscher Application.**
+   - Der Standard-Factory-Zwischenspeicher kann eine veraltete Application liefern. Das zeigte sich unter Robolectric
+     zwischen Tests.
+   - Jetzt gibt es eine explizite Factory, die die Application aus den CreationExtras nimmt.
+3. **Ergebniszeile brach ungünstig um** („… · 7 | Seiten“).
+   - Jetzt bleiben Zahl und Einheit zusammen.
+4. **Aktionsknöpfe der Seitenkarte brachen auf 360 dp in zwei Zeilen um.**
+   - Die Miniatur ist jetzt 100 dp breit, die vier Knöpfe passen in eine Zeile.
+
+## 6. Nicht gelaufen: offene Prüfungen
+
+Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf echten Geräten geprüft werden:
+
+1. **Kein Emulator, kein Gerät.** Die App wurde nie auf Android-Hardware gestartet. Die APKs sind gebaut und signiert,
+   aber nicht installiert.
+2. **System-PDF-Prüfung (`PdfRendererVerifier`) und Vorschau-Rendering mit `PdfRenderer`.** Robolectric kann sie nicht
+   ausführen. In allen Tests prüfte und renderte PDFBox.
+3. **Flugmodus-Test** (Import, Erstellen, lokal speichern).
+4. **Echte Systemdialoge:**
+   - Fotoauswahl auf Android 13+;
+   - Backport über Google-Play-Dienste auf Android 8–12;
+   - Speichern in „Dateien“, Google Drive und SD-Karte;
+   - Teilen an Mail- und Messenger-Apps.
+5. **Tempo und Speicher auf günstigen Geräten,** etwa 2–3 GB RAM: 10 bildlastige Seiten, 50-MP-Fotos, Abbruch mitten
+   im Export, App im Hintergrund während des Exports.
+6. **HEIC- und WebP-Fotos.**
+   - Nur JPEG und PNG gelten als unterstützt und wurden getestet.
+   - Andere Formate werden importiert, wenn das System sie dekodieren kann. Die App kennzeichnet sie dann mit „bitte in
+     der Vorschau prüfen“ und bewirbt sie nirgends.
+   - Viele Handys liefern HEIC. Das muss auf Geräten geprüft werden.
+7. **Darstellung auf echten Geräten:** Edge-to-Edge mit echter Statusleiste und Gestennavigation (Robolectric hat keine
+   Systemleisten), dunkles Design, Tablets und Faltgeräte, Tastatur über dem Limit-Feld.
+8. **TalkBack** mit echter Sprachausgabe. Getestet sind nur die Semantik-Einträge.
+9. **Die optimierte Testversion (`qa`, mit R8)** lief in keinem Test. Alle Tests nutzen die Debug-Variante.
+10. **Echte Handyfotos.** Alle Messungen nutzen synthetische Fotos (siehe Einschränkung in Abschnitt 4).
+11. **Ob Portale die Dateien annehmen.** Nicht geprüft und nicht Ziel der App.
+
+## 7. Weitere offene Punkte
+
+- **Drag & Drop** zum Umsortieren ist nicht eingebaut. Laut Auftrag optional; Hoch- und Runter-Knöpfe und
+  TalkBack-Aktionen sind vorhanden.
+- **Store-Motiv 1 zeigt Beispielwerte.** „4,6 MB“ ist die Vorgabe aus dem Auftrag; der echte Lauf mit den 7 Testfotos
+  ergab 4,7 MB (4.731.531 B). Die Vorschau im Motiv ist die echte erste Seite dieses Exports.
+- **Lint:** 0 Fehler, 7 Warnungen.
+  - `OldTargetApi`: targetSdk 36 ist bewusst gewählt. Play verlangt 36, und Android 17 ist hier nicht testbar.
+  - `UseKtx` (5×): reine Stilfrage.
+  - `ObsoleteSdkInt`: Ordner `mipmap-anydpi-v26`. Ohne `-v26` schlug der Ressourcen-Build fehl.
+- **Compose-Test-API:** `createComposeRule` ist als veraltet markiert (Nachfolger „v2“). Die Tests laufen. Die
+  Umstellung ist offen.

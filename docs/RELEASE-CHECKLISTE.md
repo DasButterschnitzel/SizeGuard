@@ -1,0 +1,146 @@
+# Release-Checkliste: kostenpflichtige App, 4,99 € (Google Play, Deutschland)
+
+Stand der Recherche: 13.12.2026. Kennzeichnung:
+
+- **[belegt]**: aus der vollständigen offiziellen Android-Entwicklerdoku (developer.android.com) gelesen.
+- **[prüfen]**: aus Google-Hilfeseiten (support.google.com), die nur als Suchauszug lesbar waren. Vor der
+  Veröffentlichung auf der Originalseite bestätigen.
+- **[recht]**: Rechtsfrage. Nicht geprüft, keine Zusage. Fachkundig klären lassen.
+
+**Nichts davon wurde ausgeführt:** kein Konto angelegt, nichts hochgeladen, nichts gekauft.
+
+## A. Konto und Verträge (einmalig)
+
+- [ ] Google-Play-Entwicklerkonto (einmalige Gebühr). Persönliches Konto oder Organisation.
+- [ ] Identitätsprüfung in der Play Console: amtlicher Ausweis, Daten passend zum Zahlungsprofil. Organisationen
+  brauchen eine D-U-N-S-Nummer. Dauer bis ca. 4 Wochen. **[prüfen]**
+- [ ] **Zahlungsprofil (Händlerkonto)**: Pflicht für kostenpflichtige Apps, mit rechtlichem Namen und Anschrift.
+  **[prüfen]**
+- [ ] **Händler-Erklärung (EU-Verbraucherrecht)**:
+  - Wer Apps verkauft, ist Händler.
+  - Name, Anschrift, Telefon und E-Mail werden im Store **öffentlich** angezeigt.
+  - Neue Konten geben sie bei der Registrierung an, bestehende bis 1. Februar 2027. **[prüfen]**
+- [ ] Impressum und Anbieterkennzeichnung für das Angebot in Deutschland. **[recht]**
+- [ ] Steuern:
+  - Laut Google führt Google die Umsatzsteuer für Käufe in der EU ab; Preise in Deutschland sind Bruttopreise.
+    **[prüfen]**
+  - Eigene steuerliche Pflichten klären, etwa Gewerbe, Einkommensteuer, Kleinunternehmerregelung. **[recht]**
+- [ ] Servicegebühr von Google für den EWR (Anteil am Preis) prüfen und die Kalkulation zu 4,99 € danach rechnen.
+  **[prüfen]**
+
+## B. Pflichtvorgaben von Google Play
+
+- [x] **Ziel-API 36**: Seit 31.08.2026 Pflicht für neue Apps und Updates, im Build gesetzt. Nächste Stufe: API 37 ab
+  August 2027. **[belegt]**
+- [x] **App Bundle (AAB) + Play App Signing**: Pflicht für neue Apps. `bundleRelease` erzeugt ein AAB. **[belegt]**
+- [x] **16-KB-Speicherseiten**:
+  - Betrifft nur nativen Code. Die einzige native Bibliothek (`libandroidx.graphics.path.so`, aus Compose) ist mit
+    0x4000 ausgerichtet; `zipalign -c -P 16` bestanden.
+  - Ab 01.02.2027 sperrt Google Updates ohne 16 KB. **[belegt]**
+- [x] **Edge-to-Edge** (Pflicht ab targetSdk 35/36): `enableEdgeToEdge()` aktiv. **Auf einem Gerät nicht geprüft.**
+- [x] **Vorhersagende Zurück-Geste**: `enableOnBackInvokedCallback="true"`, Zurück per Compose-`BackHandler`. Auf einem
+  Gerät nicht geprüft.
+- [x] **Große Bildschirme**:
+  - Keine Sperre der Ausrichtung oder Größe; das System ignoriert sie ab 600 dp ohnehin. **[belegt]**
+  - Darstellung auf Tablet und Faltgerät **nicht geprüft**.
+- [x] **Fotoauswahl**: Ohne `READ_MEDIA_IMAGES` ist keine Berechtigungs-Erklärung nötig. **[prüfen]**
+- [ ] **Data-Safety-Formular**: Pflicht, auch wenn keine Daten erhoben werden. Entwurf in
+  [DATENSCHUTZ-TECHNIK.md](DATENSCHUTZ-TECHNIK.md#3-entwurf-data-safety-angaben-play-console). **[prüfen]**
+- [ ] **Datenschutzerklärung**:
+  - Pflicht für alle Apps: öffentliche URL (keine PDF) in der Play Console plus Link in der App. **[prüfen]**
+  - Entwurf liegt in DATENSCHUTZ-TECHNIK.md. **[recht]**
+  - **Der Link in der App fehlt noch** und muss eingebaut werden.
+- [ ] **Inhaltseinstufung (IARC-Fragebogen)**, **Zielgruppe** (Erwachsene; keine Kinder-App), **Werbung: nein**,
+  **App-Zugriff: keine Anmeldung nötig**.
+- [ ] **Keine falsche Behördennähe**:
+  - Google verbietet Apps, die eine Verbindung zu Behörden vortäuschen.
+  - Name, Icon und Texte dürfen kein Behördenwappen und keine Portal- oder Behördennamen zeigen.
+  - Die Store-Texte sind entsprechend formuliert. Vor dem Einreichen erneut prüfen. **[prüfen]**
+- [ ] **Ab April 2027**: neue Qualitätsvorgaben für große Bildschirme mit zusätzlichen Screenshots für Faltgeräte bzw.
+  Tablets. Laut Google-Blog vom 18.11.2026, Details prüfen.
+- [ ] **Barrierefreiheit (BFSG/EAA)**:
+  - Für Kleinstunternehmen (unter 10 Beschäftigte, höchstens 2 Mio. € Umsatz) gibt es eine Ausnahme für
+    Dienstleistungen.
+  - Ob und wie sie für eine verkaufte App gilt, ist **ungeklärt**. **[recht]**
+  - Unabhängig davon:
+    - Die Grundlagen sind eingebaut: TalkBack-Beschriftungen, 48-dp-Flächen, 200 % Schrift getestet.
+    - Ein Test mit echtem TalkBack fehlt.
+
+## C. Kostenpflichtige App: Besonderheiten
+
+- [ ] Preis in der Play Console: **4,99 €** für Deutschland. Andere Länder bewusst ausschließen oder eigene Preise
+  festlegen. Start nur in Deutschland empfohlen, weil die App nur Deutsch kann.
+- [ ] Achtung:
+  - Eine kostenpflichtige App kann später kostenlos werden, aber eine kostenlose App kann nicht nachträglich
+    kostenpflichtig werden. **[prüfen]**
+  - Den Preis vor der ersten Veröffentlichung festlegen.
+- [ ] Testkäufe:
+  - Lizenztester in der Play Console eintragen, damit Tester in der geschlossenen Testphase ohne echte Belastung
+    installieren können. **[prüfen]**
+  - Ablauf für kostenpflichtige Apps in Testkanälen vorab ausprobieren.
+- [ ] **Keine Lizenzprüfung eingebaut.** Dafür bräuchte die App Netzwerkzugriff, und der Auftrag schließt
+  Internetzugriff aus. Folge: Die APK lässt sich technisch weitergeben. Bewusste Entscheidung, bei Bedarf neu bewerten.
+- [ ] Erstattungen:
+  - Google erstattet in einem kurzen Zeitfenster nach dem Kauf automatisch. **[prüfen]**
+  - Ein Widerrufsrecht für digitale Inhalte besteht unabhängig davon. **[recht]**
+
+## D. Build und Signatur
+
+- [ ] **Upload-Schlüssel erzeugen** (lokal, **nie ins Repo**; `*.jks`, `*.keystore` sind in `.gitignore`):
+  ```
+  keytool -genkeypair -v -keystore ~/sicher/passt-ins-portal-upload.jks -alias upload \
+          -keyalg RSA -keysize 4096 -validity 10000
+  ```
+  - Schlüssel und Passwort getrennt sichern.
+  - Bei Verlust ist ein Zurücksetzen über Google möglich, weil die App-Signatur bei Google liegt.
+- [ ] Release-Bundle signiert bauen:
+  ```
+  export PIP_KEYSTORE_FILE=~/sicher/passt-ins-portal-upload.jks
+  export PIP_KEYSTORE_PASSWORD=…  PIP_KEY_ALIAS=upload  PIP_KEY_PASSWORD=…
+  ./gradlew :app:bundleRelease
+  jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+  ```
+  Ohne diese Variablen entsteht ein **unsigniertes** AAB. So ist es im Repo vorbereitet:
+  `app-release.aab`, 3.574.894 Bytes, unsigniert, **nicht hochgeladen**.
+- [ ] `versionCode` (derzeit 1) bei jedem Upload erhöhen und `versionName` (0.1.0) pflegen.
+- [ ] R8-Build vor dem Upload **auf Geräten testen**:
+  - Die QA-Variante (`assembleQa`) entspricht dem Release, ist aber mit dem Debug-Schlüssel signiert.
+  - Sie ist gebaut, aber **nie ausgeführt** worden.
+- [ ] Optional: `mapping.txt` aus `app/build/outputs/mapping/release/` in der Play Console hochladen, damit
+  Absturzberichte lesbar werden.
+
+## E. Store-Eintrag
+
+- [x] Texte (Entwurf): [STORE-TEXTE.md](STORE-TEXTE.md)
+- [x] 3 Telefon-Screenshots 1080 × 1920 in `docs/bilder/store_*.png`. Google verlangt mindestens 2.
+- [ ] Offenlegung zu Motiv 1: Beispielwert 4,6 MB, gemessen wurden 4,7 MB. Entscheiden, ob ein echter Wert gezeigt
+  werden soll (siehe STORE-TEXTE.md).
+- [ ] Hi-Res-Icon 512 × 512 PNG (noch nicht erstellt).
+- [ ] Feature-Grafik 1024 × 500 (noch nicht erstellt).
+- [ ] Kontakt-E-Mail für den Store-Eintrag.
+
+## F. Pflicht-Testrunde vor der Produktion
+
+- [ ] **Geschlossener Test mit mindestens 12 Testern, die 14 Tage am Stück dabei sind.**
+  - Gilt für persönliche Konten, die nach dem 13.11.2023 erstellt wurden.
+  - Erst danach kann man den Zugang zur Produktion beantragen. **[prüfen]**
+  - Ob Organisationskonten ausgenommen sind, ist **unbestätigt**.
+- [ ] Gerätematrix für diese Runde. Mindestens die Punkte aus [TESTBERICHT.md](TESTBERICHT.md#6-nicht-gelaufen-offene-prüfungen):
+  - ein günstiges Gerät mit Android 8–10 und 2–3 GB RAM (ohne bzw. mit nachgerüsteter Fotoauswahl);
+  - ein aktuelles Pixel- oder Samsung-Gerät mit Android 15/16, Gestennavigation und dunklem Design;
+  - ein Tablet oder Faltgerät;
+  - Flugmodus-Durchlauf: importieren, erstellen, lokal speichern;
+  - echte Handyfotos, auch HEIC. Entscheiden: HEIC offiziell unterstützen oder abweisen;
+  - Teilen an Mail und Messenger, Speichern in „Dateien“ und auf Google Drive;
+  - TalkBack-Durchlauf und 200 % Schrift;
+  - 10 bildlastige Fotos auf dem schwächsten Gerät: Dauer, Abbruch, Hintergrund.
+- [ ] Nutzertest mit 5 Personen: [NUTZERTEST.md](NUTZERTEST.md). Erkenntnisse vor dem Release einarbeiten.
+
+## G. Technische Restpunkte vor Version 1.0
+
+- [ ] Link zur Datenschutzerklärung in der App, z. B. „Über die App“ mit Version, Datenschutz und Lizenzhinweisen der
+  Open-Source-Bibliotheken (Apache-2.0: Lizenztext beilegen, siehe [BIBLIOTHEKEN.md](BIBLIOTHEKEN.md)).
+- [ ] „Neu beginnen“ soll auch ältere PDFs aus dem Cache löschen, außer einer gerade geteilten (siehe
+  DATENSCHUTZ-TECHNIK.md).
+- [ ] Entscheidung zu Drag & Drop beim Umsortieren (optional).
+- [ ] Lint-Warnungen prüfen (derzeit 0 Fehler, 7 Warnungen; siehe Testbericht).

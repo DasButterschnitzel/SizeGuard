@@ -1,0 +1,122 @@
+# Passt ins Portal
+
+Android-App: Mehrere Handyfotos werden zu **einer sortierten, lesbaren PDF**, die **unter einer Dateigrenze** bleibt,
+etwa 5 MB für ein Upload-Portal.
+
+- Alles läuft auf dem Gerät: keine Internet-Berechtigung, kein Konto, keine Telemetrie.
+- Kotlin und Jetpack Compose. Deutsch.
+
+**Status:** Version 0.1.0, Testversion.
+
+- Nicht veröffentlicht, nichts hochgeladen.
+- Getestet nur automatisiert, auf dem Build-Rechner (JVM und Robolectric).
+- **Nicht** auf einem Emulator und **nicht** auf einem echten Gerät, siehe [Testbericht](docs/TESTBERICHT.md).
+
+## Installierbare Test-APKs
+
+| Datei | Paket | Was |
+|---|---|---|
+| `dist/PasstInsPortal-0.1.0-test.apk` | `de.passtinsportal.app.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
+| `dist/PasstInsPortal-0.1.0-debug.apk` | `de.passtinsportal.app.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
+| `dist/PasstInsPortal-0.1.0-release-unsigned.aab` | `de.passtinsportal.app` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
+
+Prüfsummen: `dist/SHA256SUMS.txt`.
+
+Installieren (USB-Debugging an oder APK aufs Handy kopieren und öffnen):
+
+```
+adb install dist/PasstInsPortal-0.1.0-test.apk
+```
+
+Die APKs sind mit einem Debug-Schlüssel aus der Build-Umgebung signiert. Der Schlüssel liegt nicht im Repo. Ist schon
+eine Version mit anderem Schlüssel installiert, zum Beispiel aus einem eigenen Build, vorher deinstallieren:
+
+```
+adb uninstall de.passtinsportal.app.test
+```
+
+Debug-, Test- und Release-Paket haben verschiedene Paketnamen und können nebeneinander installiert sein.
+
+## Selbst bauen
+
+**Voraussetzungen**
+
+- JDK 17 oder neuer (getestet mit JDK 21).
+- Android SDK mit Plattform **android-37.1** (Compose 1.13 verlangt compileSdk 37.1) und Build-Tools 36.1.0.
+- Den SDK-Pfad in `local.properties` eintragen (`sdk.dir=/pfad/zum/android-sdk`) oder `ANDROID_HOME` setzen.
+
+**Befehle**
+
+```
+./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleQa           # app/build/outputs/apk/qa/app-qa.apk (R8, Debug-Signatur)
+./gradlew :app:bundleRelease        # app/build/outputs/bundle/release/app-release.aab
+./gradlew :core:test :app:testDebugUnitTest   # alle 63 automatischen Tests
+./gradlew :app:lintDebug
+```
+
+**Signiertes Release-Bundle**
+
+- Ohne Upload-Schlüssel bleibt das AAB unsigniert.
+- Der Schlüssel kommt **nur über Umgebungsvariablen** in den Build, nie über das Repo:
+  `PIP_KEYSTORE_FILE`, `PIP_KEYSTORE_PASSWORD`, `PIP_KEY_ALIAS`, `PIP_KEY_PASSWORD`.
+- Ablauf: [Release-Checkliste](docs/RELEASE-CHECKLISTE.md#d-build-und-signatur).
+
+**Testdaten und Berichte**
+
+- `./gradlew :core:writeTestImages -Pout=/pfad`: erzeugt den synthetischen Testdatensatz und Druckvorlagen
+  (Dokumentfotos mit EXIF-Drehungen, bildlastige Fotos, PNG mit Transparenz, 50-MP-Foto, defekte Dateien), etwa
+  100 MB. Nur Musterdokumente, keine echten Daten.
+- Nach den Tests stehen Messwerte, Beispiel-PDFs und Bildschirmfotos hier:
+  - `core/build/reports/export/` und `app/build/reports/export/`: Messwerte und Beispiel-PDFs;
+  - `app/build/reports/screenshots/`: Bildschirmfotos.
+- `python3 tools/lesbarkeit.py core/build/reports/export/stufen`: OCR-Lesbarkeitsmaß je Qualitätsstufe. Braucht
+  `tesseract` mit Sprachpaket `deu`.
+- `python3 tools/lesbarkeit_bogen.py core/build/reports/export/stufen bogen.png`: Kontaktbogen der Stufen zur
+  Sichtprüfung. Braucht zusätzlich Pillow.
+
+**Hinweis zum Build in Umgebungen mit Proxy oder Ratenbegrenzung**
+
+- Maven Central antwortet bei vielen parallelen Anfragen gelegentlich mit HTTP 429.
+- Dann hilft `./gradlew --max-workers=1 …` und ein erneuter Versuch. Danach liegt alles im Gradle-Cache.
+
+## Aufbau
+
+```
+core/   Reines Kotlin/JVM, ohne Android: Größenlimit und Puffer, Qualitätsleiter, Planer, PDF-Schreiber,
+        Exporter (zwei Durchgänge, Messung, Prüfung), Formatierung, Dateinamen.
+        testFixtures/: synthetische Testdokumente, PDF-Prüfwerkzeuge (PDFBox).
+app/    Android: Fotoauswahl und Import (EXIF, Formate, defekte Dateien), Entwurf, Bildpipeline
+        (Dekodieren mit Zielgröße, JPEG-Kodierung), PdfRenderer-Prüfung, Compose-Oberfläche, Teilen/Speichern.
+docs/   Dokumentation (siehe unten), bilder/: Store-Motive und Kontrollbilder.
+dist/   Installierbare Test-APKs, vorbereitetes AAB, Prüfsummen.
+testmaterial/druckvorlagen/  Musterseiten zum Ausdrucken für den Nutzertest.
+tools/  Lesbarkeitsprüfung (OCR) und Kontaktbogen.
+```
+
+Der riskanteste Teil, die Größenlogik mit exakt vorhergesagter PDF-Größe, liegt in `core/`. Er ist dort ohne
+Android-Gerät testbar.
+
+## Dokumentation
+
+- [Größenlogik](docs/GROESSENLOGIK.md): MB-Definition, Puffer, Qualitätsleiter, Lesbarkeits-Untergrenze, Randfälle.
+- [Testbericht](docs/TESTBERICHT.md): Eingangs- und Exportgrößen, Qualität, was **nicht** getestet wurde, offene Punkte.
+- [Datenschutz – technischer Stand](docs/DATENSCHUTZ-TECHNIK.md): Speicherorte, Aufräumen, Backups, Entwurf für
+  Data Safety und Datenschutzerklärung.
+- [Store-Texte und Screenshot-Motive](docs/STORE-TEXTE.md)
+- [Release-Checkliste (4,99 €)](docs/RELEASE-CHECKLISTE.md)
+- [Nutzertest: 15 Minuten, 5 Personen](docs/NUTZERTEST.md)
+- [Bibliotheken: Pflege, Lizenz, Kompatibilität](docs/BIBLIOTHEKEN.md)
+
+## Bewusst nicht in Version 1
+
+Mögliche spätere Optionen:
+
+- vorhandene PDFs importieren;
+- Texterkennung (OCR);
+- Unterschrift, Passwortschutz;
+- Cloud-Synchronisierung;
+- eigener Kamera-Scanner mit Kantenerkennung;
+- KI-Funktionen;
+- iOS- oder Web-Version;
+- automatisches Aufteilen auf mehrere Dateien. Heute schlägt die App eine Aufteilung nur vor.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Blatt mit Eselsohr -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M37,28 H62 L71,37 V78 H37 Z" />
+    <path android:fillColor="#FFBFD3F2" android:pathData="M62,28 V37 H71 Z" />
+    <!-- Textzeilen -->
+    <path android:fillColor="#FF8FAEE0" android:pathData="M42,45 h22 v3 h-22 z M42,52 h22 v3 h-22 z M42,59 h15 v3 h-15 z" />
+    <!-- Haken: passt -->
+    <path android:fillColor="#FF1E8E3E" android:pathData="M70,62 a11,11 0 1,1 -0.01,0 z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M64.2,73.2 l2.1,-2.1 l3.3,3.3 l7.2,-7.2 l2.1,2.1 l-9.3,9.3 z" />
+</vector>

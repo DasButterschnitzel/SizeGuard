@@ -1,0 +1,127 @@
+# Nutzertest: 15 Minuten, 5 Personen
+
+**Ziel:** Herausfinden, ob Menschen ohne Erklärung aus Fotos eine lesbare PDF unter 5 MB machen und speichern können.
+Woran scheitern sie? Erst danach: Würden sie 4,99 € zahlen?
+
+**Aufgabe (wörtlich vorlesen, nichts ergänzen):**
+
+> „Mach aus diesen Fotos eine lesbare PDF unter 5 MB und speichere sie.“
+
+## 1. Teilnehmende
+
+- 5 Personen, die schon einmal Unterlagen in ein Online-Portal hochladen mussten (Antrag, Bewerbung, Versicherung,
+  Vermieter …).
+- Gemischt nach Alter (mindestens eine Person über 60) und Technikerfahrung.
+- Mindestens eine Person nutzt eine größere Systemschrift.
+- Niemand aus dem Projekt. Niemand, der die App schon kennt.
+- Mit ihrem eigenen Android-Handy, oder mit dem Testhandy, wenn sie kein Android haben. Notieren, welches.
+
+## 2. Vorbereitung (vor jeder Sitzung)
+
+**Nur synthetisches Material. Keine echten Ausweise, Bescheide oder Bewerbungsunterlagen, auch nicht die der
+Teilnehmenden.**
+
+1. Die 5 Druckvorlagen aus `testmaterial/druckvorlagen/` drucken:
+   - Musterseiten mit Kleingedrucktem und Aufdruck „MUSTER“;
+   - Seite 2 ist Querformat.
+2. Mit dem Testhandy fotografieren, wie es Menschen tun: auf dem Tisch, leicht schräg, normales Raumlicht.
+   - Eine Seite seitlich gedreht fotografieren, damit die Seite in der App gedreht werden muss.
+   - Eine Seite zweimal fotografieren (Dublette).
+   - Ergebnis: 6 Fotos in der Galerie, in **gemischter** Reihenfolge aufgenommen.
+   - Alternative ohne Drucker: 7 synthetische Fotos erzeugen und aufs Handy kopieren:
+     ```
+     ./gradlew :core:writeTestImages -Pout=/pfad/testbilder
+     adb push /pfad/testbilder/foto*.jpg /sdcard/Pictures/Nutzertest/
+     ```
+3. Die Test-APK installieren, frisch, ohne Entwurf:
+   ```
+   adb install dist/PasstInsPortal-0.1.0-test.apk
+   ```
+   Vor jeder Sitzung: App-Daten löschen (Einstellungen → Apps → Passt ins Portal (Test) → Speicher → Daten löschen).
+4. Die App **nicht** öffnen. Startbildschirm des Handys zeigen, das App-Icon ist sichtbar.
+5. Beobachtungsbogen (Abschnitt 5) und Stoppuhr bereitlegen. Bildschirmaufnahme nur mit ausdrücklicher Einwilligung.
+
+## 3. Ablauf (15 Minuten)
+
+| Minute | Was | Moderation |
+|---|---|---|
+| 0–2 | Begrüßung | „Wir testen die App, nicht dich. Es gibt kein Falsch. Bitte sag laut, was du denkst und suchst. Ich darf dir während der Aufgabe nicht helfen.“ Einwilligung für Notizen und ggf. Aufnahme einholen. |
+| 2–10 | **Aufgabe** | Aufgabe wörtlich vorlesen, dann schweigen. Zeit stoppen. |
+| 10–13 | Nachfragen | Fragen aus Abschnitt 4a |
+| 13–15 | Preisfrage, Abschluss | Abschnitt 4b; danach Danke |
+
+**Regeln während der Aufgabe:**
+
+- Keine Hinweise, kein Zeigen, kein Nicken bei richtigen Schritten.
+- Erlaubt sind nur: „Was denkst du gerade?“, „Was erwartest du, was jetzt passiert?“, „Was würdest du jetzt tun?“
+- Rückfragen der Person mit „Was würdest du denn vermuten?“ beantworten.
+- Nach 8 Minuten oder wenn die Person aufgibt: abbrechen, als „nicht geschafft“ notieren, freundlich auflösen.
+- Bei 2 Minuten Stillstand an derselben Stelle: notieren, weiter beobachten, nicht helfen.
+
+## 4. Fragen nach der Aufgabe
+
+### a) Verständnis (Minute 10–13)
+
+1. „Was hast du gerade erstellt? Wo ist die Datei jetzt?“ Kann die Person die Datei wiederfinden?
+2. „Woran erkennst du, dass die Datei unter 5 MB ist? Wie sicher bist du?“ (1–5)
+3. „Ist die PDF lesbar?“ Gemeinsam die gespeicherte Datei in einer PDF-App öffnen. Kann die Person die
+   6-pt-Kleingedruckt-Zeile lesen, wenn sie hineinzoomt?
+4. „Stimmen Reihenfolge und Drehung?“ Kontrolle: Seiten 1–5 in richtiger Reihenfolge, nichts auf der Seite, Dublette
+   entfernt?
+5. „Was war unklar oder hat dich gestört?“ und „Was hast du erwartet, das nicht da war?“
+
+### b) Preis (erst jetzt, Minute 13–15)
+
+Erst nach allen anderen Fragen stellen, damit der Preis die Bewertung nicht beeinflusst:
+
+6. „Die App würde einmalig 4,99 € kosten. Kein Abo, keine Werbung, kein Konto. Würdest du sie für so eine Aufgabe
+   kaufen?“
+   → ja / vielleicht / nein, und **warum**.
+7. „Was würdest du stattdessen tun, wenn es die App nicht gäbe?“ (z. B. andere App, PC, Copyshop, jemanden fragen)
+8. „Ab welchem Preis wäre sie dir zu teuer?“ und „Ab welchem Preis wäre sie so billig, dass du ihr nicht trauen
+   würdest?“
+
+Hinweis für die Auswertung: Gesagte Zahlungsbereitschaft ist kein Kauf. Nur als Tendenz werten. Begründungen sind
+wichtiger als das Ja.
+
+## 5. Beobachtungsbogen (je Person ein Bogen)
+
+| Feld | Eintrag |
+|---|---|
+| Person (Kürzel, kein Name), Alter grob, Technikerfahrung (1–5) | |
+| Gerät, Android-Version, Systemschrift normal/groß | |
+| Zeit bis zur Fotoauswahl (mm:ss) | |
+| Zeit bis „PDF erstellen“ | |
+| Zeit bis „Gespeichert“ | |
+| Ergebnis | geschafft ohne Hilfe / mit Stillstand > 2 min / nicht geschafft |
+| Reihenfolge geprüft oder geändert? Drehung korrigiert? Dublette entfernt? | |
+| Limit bewusst angesehen/geändert? (5 MB ist vorausgewählt) | |
+| Vorschau geöffnet? Hineingezoomt? | |
+| Speichern oder Teilen gewählt? Wohin gespeichert? | |
+| Stellen mit Zögern oder Fehlklicks (Bildschirm + was passiert ist) | |
+| Wörtliche Zitate | |
+| Antworten 4a (1–5) | |
+| Preis: ja / vielleicht / nein + Begründung, Alternativen, Preisgrenzen | |
+
+## 6. Auswertung
+
+- Erfolgsquote ohne Hilfe (x von 5) und Median der Zeiten.
+- Die 3 häufigsten Stolperstellen, mit Bildschirm und Anzahl Personen.
+- Haben die Personen die Ergebniszeile („… · unter 5 MB · … Seiten“) verstanden und ihr vertraut?
+- Wurde die Vorschau genutzt, um die Lesbarkeit zu prüfen?
+- Preis: Verteilung ja / vielleicht / nein und die Begründungen.
+
+**Vorab festgelegte Schwellen** (vor dem Test, damit nichts schöngeredet wird):
+
+- Mindestens 4 von 5 schaffen die Aufgabe ohne Hilfe in höchstens 5 Minuten.
+- Höchstens 1 Person hält die Datei fälschlich für zu groß oder für unlesbar.
+- Wenn weniger als 2 von 5 „ja“ zum Preis sagen und die Gründe den Preis betreffen (nicht die Bedienung): Preis und
+  Positionierung überdenken, bevor der Store-Eintrag fertig wird.
+
+## 7. Datenschutz im Test
+
+- Nur synthetische Musterdokumente.
+- Notizen nur mit Kürzeln, ohne Namen und Kontaktdaten.
+- Aufnahmen nur mit Einwilligung und nach der Auswertung löschen.
+- Nach jeder Sitzung: App-Daten auf dem Testhandy löschen und gespeicherte PDFs entfernen.
+- Eigenes Handy der Person: mit ihr gemeinsam die Testfotos, die PDF und die App wieder löschen.

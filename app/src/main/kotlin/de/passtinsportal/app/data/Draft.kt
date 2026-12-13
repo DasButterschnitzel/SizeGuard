@@ -1,0 +1,86 @@
+package de.passtinsportal.app.data
+
+import de.passtinsportal.app.export.BitmapLoader
+import de.passtinsportal.core.ImageFormat
+import de.passtinsportal.core.SizeLimit
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * Eine Seite im Entwurf.
+ * @param fileName lokale Kopie in [AppFiles.draftDir]
+ * @param uprightWidth/uprightHeight Maße nach EXIF-Ausrichtung, vor Drehung durch die Person
+ */
+data class DraftPage(
+    val id: String,
+    val fileName: String,
+    val displayName: String,
+    val rotation: Int,
+    val format: ImageFormat,
+    val uprightWidth: Int,
+    val uprightHeight: Int,
+) {
+    val isLandscape: Boolean
+        get() = if (BitmapLoader.normalize(rotation) % 180 == 0) uprightWidth > uprightHeight else uprightHeight > uprightWidth
+}
+
+data class Draft(
+    val pages: List<DraftPage> = emptyList(),
+    val limit: SizeLimit = SizeLimit.DEFAULT,
+    val fileBaseName: String = de.passtinsportal.core.FileNames.DEFAULT_BASE,
+)
+
+/** Speichert den Entwurf als kleine JSON-Datei neben den Fotokopien (nicht im Backup). */
+class DraftStore(private val files: AppFiles) {
+
+    private val index get() = File(files.draftDir, INDEX_FILE)
+
+    fun load(): Draft = try {
+        if (!index.exists()) Draft() else parse(index.readText())
+    } catch (e: Exception) {
+        Draft()
+    }
+
+    fun save(draft: Draft) {
+        files.draftDir.mkdirs()
+        val tmp = File(files.draftDir, "$INDEX_FILE.tmp")
+        tmp.writeText(serialize(draft))
+        tmp.renameTo(index)
+    }
+
+    companion object {
+        const val INDEX_FILE = "entwurf.json"
+
+        fun serialize(draft: Draft): String = JSONObject().apply {
+            put("version", 1)
+            put("limitBytes", draft.limit.limitBytes)
+            put("name", draft.fileBaseName)
+            put("pages", JSONArray().apply {
+                draft.pages.forEach { p ->
+                    put(JSONObject().apply {
+                        put("id", p.id); put("file", p.fileName); put("name", p.displayName)
+                        put("rotation", p.rotation); put("format", p.format.name)
+                        put("w", p.uprightWidth); put("h", p.uprightHeight)
+                    })
+                }
+            })
+        }.toString()
+
+        fun parse(text: String): Draft {
+            val o = JSONObject(text)
+            val arr = o.getJSONArray("pages")
+            val pages = (0 until arr.length()).map { i ->
+                val p = arr.getJSONObject(i)
+                DraftPage(
+                    id = p.getString("id"), fileName = p.getString("file"), displayName = p.getString("name"),
+                    rotation = p.getInt("rotation"),
+                    format = runCatching { ImageFormat.valueOf(p.getString("format")) }.getOrDefault(ImageFormat.UNKNOWN),
+                    uprightWidth = p.getInt("w"), uprightHeight = p.getInt("h"),
+                )
+            }
+            val limit = runCatching { SizeLimit(o.getLong("limitBytes")) }.getOrDefault(SizeLimit.DEFAULT)
+            return Draft(pages, limit, o.optString("name", de.passtinsportal.core.FileNames.DEFAULT_BASE))
+        }
+    }
+}

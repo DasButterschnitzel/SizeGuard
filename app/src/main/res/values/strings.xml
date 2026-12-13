@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
+    <!-- „Seite %d" ist eine Seitennummer, keine Mengenangabe – daher keine Plurals. -->
+    <string name="app_name">Passt ins Portal</string>
+
+    <!-- Start -->
+    <string name="start_title">Aus Fotos wird eine PDF, die ins Portal passt.</string>
+    <string name="start_point_1">Fotos auswählen, Reihenfolge und Drehung prüfen</string>
+    <string name="start_point_2">Dateigrenze wählen, zum Beispiel 5 MB</string>
+    <string name="start_point_3">PDF prüfen, teilen oder speichern</string>
+    <string name="start_privacy">Alles bleibt auf diesem Gerät. Die App hat keinen Internetzugriff.</string>
+    <string name="add_photos">Fotos hinzufügen</string>
+    <string name="add_more_photos">Weitere Fotos hinzufügen</string>
+    <string name="importing">Fotos werden geladen …</string>
+
+    <!-- Seitenliste -->
+    <plurals name="pages_count">
+        <item quantity="one">%d Seite</item>
+        <item quantity="other">%d Seiten</item>
+    </plurals>
+    <string name="page_label">Seite %1$d</string>
+    <string name="page_description">Seite %1$d von %2$d, %3$s</string>
+    <string name="page_portrait">Hochformat</string>
+    <string name="page_landscape">Querformat</string>
+    <string name="move_up_page">Seite %1$d nach oben</string>
+    <string name="move_down_page">Seite %1$d nach unten</string>
+    <string name="rotate_page">Seite %1$d drehen</string>
+    <string name="remove_page">Seite %1$d entfernen</string>
+    <string name="page_removed">Seite %1$d entfernt</string>
+    <string name="undo">Rückgängig</string>
+    <string name="next">Weiter</string>
+    <string name="start_over">Neu beginnen</string>
+    <string name="start_over_title">Alle Seiten verwerfen?</string>
+    <string name="start_over_text">Deine Fotos bleiben in der Galerie. Nur die Seitenliste in dieser App wird geleert.</string>
+    <string name="discard">Verwerfen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="back">Zurück</string>
+    <string name="ok">OK</string>
+    <string name="format_untested">Format %1$s – bitte in der Vorschau prüfen</string>
+
+    <!-- Import-Probleme -->
+    <plurals name="import_problems_title">
+        <item quantity="one">%d Datei nicht hinzugefügt</item>
+        <item quantity="other">%d Dateien nicht hinzugefügt</item>
+    </plurals>
+    <string name="import_reason_damaged">Die Datei ist beschädigt oder unvollständig.</string>
+    <string name="import_reason_unreadable">Die Datei lässt sich nicht als Bild lesen.</string>
+    <string name="import_reason_unsupported">Das Format %1$s wird nicht unterstützt. Bitte als JPEG oder PNG speichern.</string>
+    <string name="import_reason_too_big">Die Datei ist größer als 60 MB.</string>
+    <string name="import_reason_io">Die Datei konnte nicht geöffnet werden.</string>
+    <string name="import_problems_hint">Alle anderen Fotos wurden hinzugefügt.</string>
+    <string name="unknown_file">Unbenannte Datei</string>
+
+    <!-- Einstellungen -->
+    <string name="settings_title">PDF erstellen</string>
+    <string name="limit_question">Wie groß darf die Datei höchstens sein?</string>
+    <string name="limit_hint">Die Grenze steht meist direkt beim Upload-Feld des Portals.</string>
+    <string name="limit_mb">%1$d MB</string>
+    <string name="limit_custom">Eigenes Limit</string>
+    <string name="limit_custom_label">Limit in MB</string>
+    <string name="limit_custom_error">Bitte eine Zahl zwischen 0,1 und 100 eingeben, zum Beispiel 3,5.</string>
+    <string name="file_name">Dateiname</string>
+    <string name="file_name_will_be">Wird gespeichert als: %1$s</string>
+    <string name="create_pdf">PDF erstellen</string>
+    <string name="settings_summary">%1$s · höchstens %2$s</string>
+
+    <!-- Export -->
+    <string name="exporting_title">PDF wird erstellt</string>
+    <string name="progress_preparing">Seite %1$d von %2$d wird vorbereitet …</string>
+    <string name="progress_optimizing">Größe wird angepasst: Seite %1$d von %2$d …</string>
+    <string name="progress_writing">PDF wird geschrieben …</string>
+    <string name="progress_verifying">Fertige Datei wird geprüft …</string>
+    <string name="exporting_hint">Die Fotos werden nur auf diesem Gerät verarbeitet.</string>
+
+    <!-- Ergebnis -->
+    <string name="result_title">PDF ist fertig</string>
+    <string name="result_exact">Genau %1$s · %2$s</string>
+    <string name="result_quality_notice">Damit die Datei unter das Limit passt, wurden die Bilder stärker komprimiert. Bitte prüfe kleine Schrift in der Vorschau.</string>
+    <string name="result_disclaimer">Größe und Seitenzahl wurden in der fertigen Datei geprüft. Ob ein Portal die Datei annimmt, entscheidet das Portal.</string>
+    <string name="share">Teilen</string>
+    <string name="save">Speichern</string>
+    <string name="preview_open">Vorschau öffnen</string>
+    <string name="edit_pages">Seiten bearbeiten</string>
+    <string name="saved">Gespeichert: %1$s</string>
+    <string name="save_failed">Speichern hat nicht geklappt. Bitte versuche es erneut.</string>
+    <string name="share_chooser">PDF teilen</string>
+    <string name="share_failed">Keine App zum Teilen gefunden.</string>
+
+    <!-- Zu groß -->
+    <string name="too_large_title">Datei ist zu groß</string>
+    <string name="too_large_text">Auch bei der geringsten noch gut lesbaren Qualität wird die PDF mindestens %1$s groß. Erlaubt sind höchstens %2$s.</string>
+    <string name="too_large_options">Was du tun kannst:</string>
+    <string name="too_large_option_limit">Wenn das Portal mehr erlaubt: mit %1$s erstellen</string>
+    <string name="too_large_option_split">Weniger Seiten pro Datei, zum Beispiel %1$s. Entferne dazu Seiten und erstelle mehrere PDFs nacheinander.</string>
+    <string name="too_large_single">%1$s ist allein schon zu groß für dieses Limit. Ein Foto mit weniger Rand oder ein höheres Limit kann helfen.</string>
+    <string name="too_large_no_lower">Die App macht die Bilder absichtlich nicht noch kleiner, damit die Schrift lesbar bleibt.</string>
+    <string name="change_limit">Limit ändern</string>
+    <string name="split_and">%1$s und %2$s</string>
+
+    <!-- Fehler -->
+    <string name="error_title">Das hat nicht geklappt</string>
+    <string name="error_page_unreadable">Seite %1$d lässt sich nicht lesen. Entferne sie und füge das Foto neu hinzu.</string>
+    <string name="error_oom">Für Seite %1$d reicht der Arbeitsspeicher nicht. Schließe andere Apps und versuche es erneut.</string>
+    <string name="error_storage">Auf dem Gerät ist zu wenig Speicher frei. Gib etwa 50 MB frei und versuche es erneut.</string>
+    <string name="error_verification">Die fertige Datei hat unsere Prüfung nicht bestanden. Bitte versuche es erneut.</string>
+    <string name="error_io">Beim Schreiben der Datei ist ein Fehler aufgetreten. Bitte versuche es erneut.</string>
+    <string name="retry">Erneut versuchen</string>
+
+    <!-- Vorschau -->
+    <string name="preview_page">Seite %1$d von %2$d</string>
+    <string name="zoom_in">Vergrößern</string>
+    <string name="zoom_out">Verkleinern</string>
+    <string name="previous_page">Vorherige Seite</string>
+    <string name="next_page">Nächste Seite</string>
+    <string name="preview_hint">Für Kleingedrucktes: mit zwei Fingern vergrößern oder doppelt tippen.</string>
+    <string name="thumbnail_cd">Vorschau von Seite %1$d</string>
+    <string name="zoom_level">Vergrößerung %1$d %%</string>
+</resources>
