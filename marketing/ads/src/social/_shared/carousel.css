@@ -14,7 +14,9 @@ html, body { width: 1080px; height: 1350px; }
 .text .hl { font-size: 92px; line-height: 1.02; }
 .text .sub { margin-top: 26px; font-size: 36px; }
 
-.device { --dw: 560px; left: 260px; }   /* top je Karte so, dass die Fußleiste nie durch eine Textzeile schneidet */
+/* Gerät auf allen vier Schritt-Karten an derselben Stelle, damit beim Wischen nichts springt.
+   Wo die Fußleiste (y 1200) sonst durch Oberfläche schneiden würde, maskiert die Karte den Screen (--cut). */
+.device { --dw: 560px; left: 260px; top: 456px; }
 
 .foot { --fh: 150px; }
 .foot-row { --fr: 150px; }

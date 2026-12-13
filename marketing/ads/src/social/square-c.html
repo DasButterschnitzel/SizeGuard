@@ -3,17 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="size" content="1080x1080">
-<!-- Feed-Post 1:1 · Botschaft M7 „privat“. Beleg im Bild: echter Ausschnitt aus roh_erstellen.png
-     („Die Fotos werden nur auf diesem Gerät verarbeitet.“). -->
+<!-- Feed-Post 1:1 · Botschaft M7 „privat“.
+     DE: Beleg im Bild – echter Ausschnitt aus roh_erstellen.png ab „Größe wird angepasst …“ (ohne Titel und
+     Fortschrittsbalken), groß genug, dass „Die Fotos werden nur auf diesem Gerät verarbeitet.“ lesbar trägt.
+     EN: Die Karte wäre nur Deutsch und belegt für Englischsprachige nichts. Bis screens/en existiert, läuft EN als
+     reines Typo-Motiv im Stil von square-b (ohne Screen, darum Tagline statt Pflicht-Kleingedrucktem). -->
 <link rel="stylesheet" href="_shared/social.css">
 <script src="_shared/social.js"></script>
 <style>
   html, body { width: 1080px; height: 1080px; }
   .hl.h { position: absolute; left: var(--m); top: 86px; font-size: 96px; line-height: 1.02; }
   .sub { position: absolute; left: var(--m); top: 312px; width: 900px; font-size: 38px; }
-  .crop { --sx: 40; --sy: 790; --cw: 1000; --ch: 560; --s: 0.74; left: 170px; top: 476px; transform: rotate(-2.2deg); }
+  .crop { --sx: 42; --sy: 1020; --cw: 984; --ch: 312; --s: 0.93; left: 82px; top: 528px; transform: rotate(-1.8deg); }
   .foot { --fh: 148px; }
   .foot-row { --fr: 148px; }
+  .tagline { display: none; text-align: right; }
+
+  /* EN: nur Typografie */
+  .lang-en .crop, .lang-en .fine { display: none; }
+  .lang-en .tagline { display: block; }
+  .lang-en .foot-row { justify-content: space-between; }
+  .lang-en .hl.h { top: 96px; font-size: 150px; line-height: 0.98; letter-spacing: -0.03em; }
+  .lang-en .sub { top: 642px; font-size: 40px; line-height: 1.32; }
 </style>
 </head>
 <body>
@@ -29,6 +40,7 @@
         <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
       </div>
       <div class="fine" data-t="fine"></div>
+      <div class="tagline" data-t="tag"></div>
     </div>
   </div>
 
@@ -39,7 +51,7 @@ SOCIAL.apply({
     sub: 'Keine Internet-Berechtigung. Kein Konto. Keine&nbsp;Werbung.',
   },
   en: {
-    hl: 'Everything happens<br>on your phone.',
+    hl: 'Everything<br>happens on<br>your phone.',
     sub: 'No internet permission. No account. No&nbsp;ads.',
   },
 });

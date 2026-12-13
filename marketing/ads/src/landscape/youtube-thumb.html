@@ -15,14 +15,16 @@
   .lockup .icon { width: 64px; height: 64px; }
   .lockup .name { font-size: 30px; max-width: 520px; }
 
-  .hook { top: 158px; font-size: 54px; font-weight: 600; color: var(--pale); width: 700px; }
-  .hero { top: 238px; display: flex; align-items: center; gap: 26px; width: 790px; }
+  /* Problem cue: white at 85 %, so it survives at 168–360 px wide (pale disappeared there). */
+  .hook { top: 150px; font-size: 64px; font-weight: 600; color: rgba(255, 255, 255, 0.85); width: 700px; }
+  .hero { top: 230px; display: flex; align-items: center; gap: 26px; width: 790px; }
   .hero .num { font-size: 200px; letter-spacing: -0.03em; line-height: 1; }
   .hero .check { width: 142px; height: 142px; margin-top: 12px; }
-  .limit { top: 458px; font-size: 80px; width: 700px; }
-  .tag { top: 568px; font-size: 38px; font-weight: 500; width: 700px; }
+  .limit { top: 450px; font-size: 80px; width: 700px; }
+  /* 24 px more air above the tagline than before, so number block and tagline read as two steps. */
+  .tag { top: 584px; font-size: 38px; font-weight: 500; width: 700px; }
 
-  .fine { left: 72px; top: 650px; width: 700px; font-size: 13.5px; }
+  .fine { left: 72px; top: 652px; width: 700px; font-size: 13.5px; }
 
   .phone { --w: 392; left: 862px; top: 56px; transform: rotate(-6deg); transform-origin: 50% 0; }
 </style>

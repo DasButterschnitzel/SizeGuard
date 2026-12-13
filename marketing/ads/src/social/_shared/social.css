@@ -77,6 +77,33 @@ body {
   border-radius: calc(var(--dw) * 0.1);
 }
 
+/* ---------- Optional: Ausschnitt des Screens im Gerät ----------
+   <div class="device"><div class="scr"><img data-screen="…"><i class="cut"></i></div></div>
+   Alle Werte in Screen-Pixeln (1080 × 2340):
+   --z  Vergrößerung im Gerät (1 = volle Breite), --vx/--vy linke obere Ecke des sichtbaren Ausschnitts,
+   --cut ab dieser Screen-Zeile wird maskiert (leerer Screen-Grund statt halb angeschnittener Oberfläche).
+   Nur zuschneiden, skalieren, maskieren – nichts wird gezeichnet. */
+.device { --k: calc(var(--dw) * 0.944 / 1080); }   /* Screen-Pixel → Motiv-Pixel */
+.device .scr {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--dw) * 0.1);
+  background: var(--screen-bg);
+}
+.device .scr img {
+  border-radius: 0;
+  max-width: none;
+  width: calc(100% * var(--z, 1));
+  margin-left: calc(var(--vx, 0) * var(--z, 1) * var(--k) * -1);
+  margin-top: calc(var(--vy, 0) * var(--z, 1) * var(--k) * -1);
+}
+.device .scr .cut {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  top: calc((var(--cut, 99999) - var(--vy, 0)) * var(--z, 1) * var(--k));
+  background: var(--screen-bg);
+}
+
 /* ---------- Ausschnitt eines echten Screens als Karte ----------
    --sx/--sy/--cw/--ch: Ausschnitt in Screen-Pixeln (1080 × 2340), --s: Maßstab. */
 .crop {

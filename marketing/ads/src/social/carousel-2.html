@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="_shared/carousel.css">
 <script src="_shared/social.js"></script>
 <style>
-  .device { top: 456px; }   /* Schnitt unter der gezogenen Seite 2, vor Seite 3 */
+  /* Screen 1,15× im Gerät, verankert an der gezogenen Seite 2: Hinweis, Seite 1, Seite 2 (angehoben, mit Schatten).
+     Die Fußleiste schneidet unter der Symbolzeile von Seite 2, nie durch Text. */
+  .device { --z: 1.15; --vx: 34; --vy: 166; }
 </style>
 </head>
 <body>
@@ -19,7 +21,7 @@
     <div class="sub" data-t="sub"></div>
   </div>
 
-  <div class="device"><img data-screen="roh_ziehen.png" alt=""></div>
+  <div class="device"><div class="scr"><img data-screen="roh_ziehen.png" alt=""></div></div>
 
   <div class="foot">
     <div class="foot-row">
@@ -34,12 +36,12 @@
 <script>
 SOCIAL.apply({
   de: {
-    k: '2 / 4 · Sortieren',
+    k: '2 / 4',
     hl: 'Sortiert, wie du willst.',
     sub: 'Seiten ziehen, drehen, entfernen – nichts wird abgeschnitten.',
   },
   en: {
-    k: '2 / 4 · Sort',
+    k: '2 / 4',
     hl: 'In the order you want.',
     sub: 'Drag, rotate or remove pages – nothing gets cropped.',
   },

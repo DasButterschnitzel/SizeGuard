@@ -12,8 +12,10 @@
   .hero { position: absolute; left: var(--m); top: 196px; display: flex; align-items: center; gap: 34px; }
   .hero .hl { font-size: 196px; letter-spacing: -0.035em; }
   .hero .check { width: 142px; height: 142px; margin-top: 10px; }
-  .sub { position: absolute; left: var(--m); top: 470px; width: 440px; font-size: 38px; line-height: 1.32; }
-  .device { --dw: 404px; right: 92px; top: 468px; }
+  /* Subline direkt unter der Zahl (eine Zeile), Gerät mittig darunter: die echte Ergebniszeile sitzt
+     etwa in der Bildmitte, kein Leerblock links unten. */
+  .sub { position: absolute; left: var(--m); top: 410px; width: 920px; font-size: 38px; line-height: 1.32; white-space: nowrap; }
+  .device { --dw: 404px; left: 338px; top: 500px; }
   .foot { --fh: 148px; }
   .foot-row { --fr: 148px; }
 </style>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="size" content="1080x1350">
+<!-- Karussell · Titelkarte (vor 1/4). Problem als Satz (M3, nur Typografie, keine Portal-Oberfläche),
+     dann das gemessene Ergebnis aus roh_ergebnis.png (M1) mit dem Haken, dann der Wisch-Hinweis.
+     Alle vier Fortschrittsbalken leer: die Schritte kommen erst. Zahlen nur aus social.js (FACTS). -->
+<link rel="stylesheet" href="_shared/social.css">
+<link rel="stylesheet" href="_shared/carousel.css">
+<script src="_shared/social.js"></script>
+<style>
+  /* Textgruppe optisch mittig zwischen Fortschrittsleiste und Wisch-Hinweis; Haken bleibt im 1000-px-Rand. */
+  .q    { position: absolute; left: var(--m); top: 204px; font-size: 104px; color: var(--pale); letter-spacing: -0.02em; }
+  .hero { position: absolute; left: var(--m); top: 368px; display: flex; align-items: center; gap: 34px; }
+  .hero .hl { font-size: 216px; letter-spacing: -0.02em; line-height: 1.0; }
+  .hero .check { width: 152px; height: 152px; margin-top: 10px; }
+  .under { position: absolute; left: var(--m); top: 600px; font-size: 132px; letter-spacing: -0.02em; }
+  .sub  { position: absolute; left: var(--m); top: 786px; width: 920px; font-size: 40px; }
+  .go {
+    position: absolute; right: var(--m); top: 1036px;
+    display: flex; align-items: center; gap: 18px;
+    font-family: "Inter Display", sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.01em;
+    padding: 22px 40px 24px 44px; border-radius: 999px; background: #fff; color: var(--blue);
+    box-shadow: 0 18px 40px rgba(5, 22, 56, 0.28);
+  }
+  .go svg { width: 46px; height: 46px; display: block; }
+</style>
+</head>
+<body>
+  <div class="progress"><i></i><i></i><i></i><i></i></div>
+
+  <div class="hl q" data-t="q"></div>
+  <div class="hero"><div class="hl" data-t="hero"></div><span class="check"></span></div>
+  <div class="hl under" data-t="under"></div>
+  <div class="sub" data-t="sub"></div>
+
+  <div class="go"><span data-t="go"></span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24 H38 M26 11 L39 24 L26 37" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="foot">
+    <div class="foot-row">
+      <div class="lockup">
+        <img src="../../../brand/logo.svg" alt="">
+        <div><div class="n"><span data-brand="name"></span></div><div class="a" data-t="abb"></div></div>
+      </div>
+      <div class="fine" data-t="fine"></div>
+    </div>
+  </div>
+
+<script>
+SOCIAL.apply({
+  de: {
+    q: '„Datei zu groß“?',
+    hero: '<span class="nb">{size}&nbsp;MB</span>',
+    under: '<span class="nb">unter {limit}&nbsp;MB.</span>',
+    sub: 'Gemessen in der fertigen Datei.',
+    go: 'So geht’s',
+  },
+  en: {
+    q: '“File too large”?',
+    hero: '<span class="nb">{size}&nbsp;MB</span>',
+    under: '<span class="nb">under {limit}&nbsp;MB.</span>',
+    sub: 'Measured in the finished file.',
+    go: 'Here’s how',
+  },
+});
+</script>
+</body>
+</html>

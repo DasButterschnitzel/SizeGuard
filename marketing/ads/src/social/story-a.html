@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="size" content="1080x1920">
-<!-- Story / Reel-Cover 9:16 · Botschaft M3 „limit“. Echter Screen roh_limit.png (5 MB gewählt).
+<!-- Story / Reel-Cover 9:16 · Botschaft M3 „limit“. Echter Screen roh_limit.png (5 MB gewählt), als Auflösung
+     ein echter Ausschnitt der Ergebniszeile aus roh_ergebnis.png (Haken nur am gemessenen Ergebnis).
      Sicherheitszonen: kein Text in den oberen 250 px und den unteren 340 px (Plattform-Oberfläche). -->
 <link rel="stylesheet" href="_shared/social.css">
 <script src="_shared/social.js"></script>
@@ -12,9 +13,14 @@
   .q  { position: absolute; left: var(--m); top: 282px; font-size: 104px; color: var(--pale); letter-spacing: -0.02em; }
   .hl.h { position: absolute; left: var(--m); top: 396px; font-size: 124px; }
   .sub { position: absolute; left: var(--m); top: 566px; width: 900px; font-size: 40px; }
-  .device { --dw: 600px; left: 240px; top: 771px; }
-  .foot { --fh: 500px; }      /* Sockel ab y = 1420; Text nur bis y ≈ 1565 */
-  .foot-row { --fr: 150px; }
+  /* Gerät läuft hinter der Bauchbinde bis zur Unterkante weiter; der Screen ist an der Trennlinie unter
+     „…des Portals.“ maskiert, damit unter der Binde kein halbes „Dateiname“-Feld erscheint. */
+  .device { --dw: 600px; left: 240px; top: 771px; --cut: 1236; }
+  /* Auflösung: echte Ergebniszeile aus roh_ergebnis.png (wie die Karte in story-b, ca. 70 %), rechts über dem
+     leeren Teil der Optionszeilen – verdeckt keine Beschriftung und nicht den Hinweis zum Upload-Feld. */
+  .crop { --sx: 30; --sy: 205; --cw: 890; --ch: 222; --s: 0.6; left: 462px; top: 1098px; transform: rotate(-2.5deg); z-index: 3; }
+  .foot { top: 1430px; bottom: auto; height: 140px; }   /* Bauchbinde y 1430–1570 */
+  .foot-row { --fr: 140px; }
 </style>
 </head>
 <body>
@@ -22,7 +28,8 @@
   <div class="hl h" data-t="hl"></div>
   <div class="sub" data-t="sub"></div>
 
-  <div class="device"><img data-screen="roh_limit.png" alt=""></div>
+  <div class="device"><div class="scr"><img data-screen="roh_limit.png" alt=""><i class="cut"></i></div></div>
+  <div class="crop"><img data-screen="roh_ergebnis.png" alt=""></div>
 
   <div class="foot">
     <div class="foot-row">

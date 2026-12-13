@@ -6,17 +6,19 @@
 <!-- Story / Reel-Cover 9:16 · Botschaft M2 „gemessen“ (Kern der Big Idea).
      Gerät mit echtem roh_ergebnis.png, darüber derselbe Screen vergrößert als Ausschnitt-Karte
      (Haken, Ergebniszeile, „Genau … Bytes“). Nichts neu gezeichnet, nur skaliert und gekippt.
-     Sicherheitszonen: kein Text in den oberen 250 px und den unteren 340 px. -->
+     Sicherheitszonen: kein Text in den oberen 250 px und den unteren 340 px (dort nur das weiterlaufende Gerät). -->
 <link rel="stylesheet" href="_shared/social.css">
 <script src="_shared/social.js"></script>
 <style>
   html, body { width: 1080px; height: 1920px; }
-  .hl.h { position: absolute; left: var(--m); top: 282px; font-size: 120px; line-height: 1.0; }
-  .sub { position: absolute; left: var(--m); top: 566px; width: 900px; font-size: 40px; }
-  .device { --dw: 560px; left: 260px; top: 784px; }
+  .hl.h { position: absolute; left: var(--m); top: 292px; font-size: 120px; line-height: 1.0; }
+  .sub { position: absolute; left: var(--m); top: 576px; width: 900px; font-size: 40px; }
+  .device { --dw: 560px; left: 260px; top: 784px; }   /* läuft hinter der Bauchbinde bis zur Unterkante weiter */
   .crop { --sx: 30; --sy: 205; --cw: 1020; --ch: 330; --s: 0.86; left: 86px; top: 894px; transform: rotate(-3deg); z-index: 3; }
-  .foot { --fh: 500px; }
-  .foot-row { --fr: 150px; }
+  /* Abbinder als Bauchbinde (lower third) y 1430–1570; darunter Brand-Blau mit dem weiterlaufenden Gerät.
+     Die unteren 340 px tragen keinen Schlüsselinhalt, sind aber nicht leer. */
+  .foot { top: 1430px; bottom: auto; height: 140px; }
+  .foot-row { --fr: 140px; }
 </style>
 </head>
 <body>

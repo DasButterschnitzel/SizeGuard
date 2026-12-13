@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="_shared/carousel.css">
 <script src="_shared/social.js"></script>
 <style>
-  .device { top: 456px; }   /* Schnitt zwischen „Meine PDFs (3)“ und dem Datenschutz-Satz */
+  /* Ausschnitt beginnt über der Liste: Kopfzeile und die große Screen-Überschrift („…die ins Portal passt.“)
+     liegen außerhalb, Liste und „Fotos hinzufügen“ tragen die Karte. Unten endet der Screen mit Leerraum. */
+  .device { --vy: 455; }
 </style>
 </head>
 <body>
@@ -19,7 +21,7 @@
     <div class="sub" data-t="sub"></div>
   </div>
 
-  <div class="device"><img data-screen="roh_start.png" alt=""></div>
+  <div class="device"><div class="scr"><img data-screen="roh_start.png" alt=""></div></div>
 
   <div class="foot">
     <div class="foot-row">
@@ -34,12 +36,12 @@
 <script>
 SOCIAL.apply({
   de: {
-    k: '1 / 4 · Fotos',
+    k: '1 / 4',
     hl: 'Fotos auswählen.',
     sub: 'Aus der Galerie oder per „Teilen“ – die App sieht nur die Bilder, die du ihr gibst.',
   },
   en: {
-    k: '1 / 4 · Photos',
+    k: '1 / 4',
     hl: 'Pick your photos.',
     sub: 'From your gallery or via “Share” – the app only sees the images you give it.',
   },

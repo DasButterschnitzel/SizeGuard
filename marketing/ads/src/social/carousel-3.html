@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="_shared/carousel.css">
 <script src="_shared/social.js"></script>
 <style>
-  .device { top: 498px; }   /* Schnitt zwischen „Dateiname“-Überschrift und Eingabefeld */
+  /* Maske direkt unter der Trennlinie nach „…des Portals.“: kein halbes „Dateiname“ über der Fußleiste. */
+  .device { --cut: 1240; }
 </style>
 </head>
 <body>
@@ -19,7 +20,7 @@
     <div class="sub" data-t="sub"></div>
   </div>
 
-  <div class="device"><img data-screen="roh_limit.png" alt=""></div>
+  <div class="device"><div class="scr"><img data-screen="roh_limit.png" alt=""><i class="cut"></i></div></div>
 
   <div class="foot">
     <div class="foot-row">
@@ -34,12 +35,12 @@
 <script>
 SOCIAL.apply({
   de: {
-    k: '3 / 4 · Limit',
+    k: '3 / 4',
     hl: 'Nenn dein Limit.',
     sub: '2, 5 oder 10&nbsp;MB – oder dein eigener Wert. Die fertige PDF bleibt darunter.',
   },
   en: {
-    k: '3 / 4 · Limit',
+    k: '3 / 4',
     hl: 'Set your limit.',
     sub: '2, 5 or 10&nbsp;MB – or your own value. The finished PDF stays under it.',
   },

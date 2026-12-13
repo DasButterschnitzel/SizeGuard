@@ -5,24 +5,27 @@
 <meta name="size" content="1024x500">
 <!-- Google Play feature graphic A · M1 beweis: "7 Fotos. 1 PDF. 4,7 MB." + real result screen.
      Safe area: key content inside x 48–976 / y 40–460; bottom-left kept free of anything important
-     (Play can overlay a play button / app info there), so only the lower part of the phone sits there. -->
+     (Play can overlay app info there), so only the lower part of the phone sits there.
+     Centre kept clear: if a promo video is on the listing, Play can put a play button over the centre.
+     Nothing sits within ~70 px of (512, 250): the phone ends left of x 442, the type column starts at x 584. -->
 <title>Feature graphic A</title>
 <link rel="stylesheet" href="_shared/landscape.css">
 <style>
-  .phone { --w: 292; left: 96px; top: 40px; transform: rotate(-4deg); transform-origin: 50% 0; }
+  .phone { --w: 292; left: 112px; top: 40px; transform: rotate(-4deg); transform-origin: 50% 0; }
 
-  .col { left: 456px; width: 520px; }
+  .col { left: 584px; width: 392px; }
   .lockup { top: 48px; }
   .lockup .icon { width: 52px; height: 52px; }
-  .lockup .name { font-size: 25px; width: 454px; }
+  .lockup .name { font-size: 25px; width: 326px; }
 
-  .kicker { top: 136px; font-size: 40px; font-weight: 600; width: 520px; }
-  .hero { top: 186px; display: flex; align-items: center; gap: 22px; width: 520px; }
-  .hero .num { font-size: 120px; letter-spacing: -0.025em; }
-  .hero .check { width: 92px; height: 92px; margin-top: 6px; }
-  .subline { top: 324px; font-size: 24px; width: 520px; }
+  .kicker { top: 128px; font-size: 40px; font-weight: 600; }
+  .kicker .sp { display: inline-block; width: 0.3em; }   /* opened word space: "1 PDF" never reads as "1PDF" */
+  .hero { top: 178px; display: flex; align-items: center; gap: 13px; }
+  .hero .num { font-size: 104px; letter-spacing: -0.025em; }
+  .hero .check { width: 68px; height: 68px; margin-top: 4px; }
+  .subline { top: 302px; font-size: 28px; }
 
-  .fine { top: 414px; width: 470px; font-size: 11.5px; }
+  .fine { top: 398px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -35,7 +38,7 @@
   </div>
 
   <div class="abs col kicker display nowrap" data-fit="26">
-    <span class="de">7 Fotos. 1 PDF.</span><span class="en">7 photos. 1 PDF.</span>
+    <span class="de">7 Fotos. 1<span class="sp"></span>PDF.</span><span class="en">7 photos. 1<span class="sp"></span>PDF.</span>
   </div>
 
   <div class="abs col hero">
@@ -43,9 +46,9 @@
     <svg class="check" viewBox="762 613 172 172"><circle cx="848" cy="699" r="86" fill="#23933F"/><path d="M806,698 L832,724 L888,668" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="square"/></svg>
   </div>
 
-  <div class="abs col subline sub nowrap" data-fit="18">
-    <span class="de"><span data-fact="Limit"></span> – gemessen in der fertigen Datei.</span>
-    <span class="en"><span data-fact="Limit"></span> – measured in the finished file.</span>
+  <div class="abs col subline sub nowrap" data-fit="20">
+    <span class="de"><span data-fact="Limit"></span> – gemessen<br>in der fertigen Datei.</span>
+    <span class="en"><span data-fact="Limit"></span> – measured<br>in the finished file.</span>
   </div>
 
   <div class="abs col fine">
