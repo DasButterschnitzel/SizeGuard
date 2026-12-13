@@ -121,8 +121,8 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 - [x] Texte (Entwurf): [STORE-TEXTE.md](STORE-TEXTE.md)
 - [x] 5 Telefon-Screenshots 1080 × 1920 in `docs/bilder/store_*.png`: Ergebnis, Seiten, Ziehen, Limit,
   „Meine PDFs“. Google verlangt mindestens 2.
-- [ ] Offenlegung zu Motiv 1: Beispielwert 4,6 MB, gemessen wurden 4,7 MB. Entscheiden, ob ein echter Wert gezeigt
-  werden soll (siehe STORE-TEXTE.md).
+- [x] Motiv 1 zeigt jetzt den echten Messwert 4,7 MB (4.731.531 Bytes) statt des Beispielwerts 4,6 MB, ebenso
+  „Meine PDFs“, Werbebilder und Video. Einheitlich überall.
 - [ ] Hi-Res-Icon 512 × 512 PNG: noch nicht erstellt. Prompts für Nano Banana liegen in
   [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
 - [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda.

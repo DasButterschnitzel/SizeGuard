@@ -141,7 +141,7 @@ Left-aligned text block, vertically centered, with generous margin to the left e
 Right half: a fan of four phone photos of plain paper documents (only abstract grey lines and
 small table blocks, nothing readable), slightly tilted, flowing via a soft curved motion trail
 into one clean white PDF page standing upright. On the PDF page a green pill badge #1E8E3E with
-white text, exactly: "4,6 MB · unter 5 MB". A small white check mark circle next to it.
+white text, exactly: "4,7 MB · unter 5 MB". A small white check mark circle next to it.
 
 Background: rich solid blue #1D5BBF with a very subtle lighter radial glow behind the PDF page.
 Style: clean flat illustration with light depth, Material Design 3, crisp, high contrast,
@@ -153,7 +153,7 @@ real ID cards, passports, CVs, readable names or numbers on the documents, star 
 price tags, "free", "#1", pure white or black background.
 ```
 
-**Prüfen:** Umlaute, Leerzeichen um den Mittelpunkt, Komma in „4,6 MB“. Wenn die Schrift
+**Prüfen:** Umlaute, Leerzeichen um den Mittelpunkt, Komma in „4,7 MB“. Wenn die Schrift
 fehlerhaft ist: Variante B nehmen und die Schrift selbst setzen.
 
 ### Variante B – ohne Schrift (Schrift selbst setzen)

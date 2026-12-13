@@ -117,14 +117,14 @@ class StoreScreenshotsTest {
     }
 
     @Test
-    fun `Motiv 1 - 7 Fotos zu 1 PDF mit 4,6 MB`() {
+    fun `Motiv 1 - 7 Fotos zu 1 PDF mit 4,7 MB`() {
         val real = exportSeven()
         assertTrue(real.sizeBytes <= SizeLimit.megabytes(5).targetBytes)
         val preview = PdfBoxBackend.openRenderer(real.file).use { it.render(0, 1000) }
-        // Beispieldaten für das Motiv (Vorgabe „4,6 MB"); die Vorschau ist die echte erste Seite des Exports.
-        val sample = real.copy(sizeBytes = 4_612_345, pageLevels = List(7) { 1 })
+        // Beispieldaten für das Motiv (Größe wie im echten Export: 4.731.531 Bytes); die Vorschau ist die echte erste Seite des Exports.
+        val sample = real.copy(sizeBytes = 4_731_531, pageLevels = List(7) { 1 })
         compose.setContent {
-            StoreFrame("7 Fotos → 1 PDF · 4,6 MB", "Unter 5 MB – in der fertigen Datei gemessen") {
+            StoreFrame("7 Fotos → 1 PDF · 4,7 MB", "Unter 5 MB – in der fertigen Datei gemessen") {
                 ResultScreen(sample, SnackbarHostState(), loadFirstPage = { preview }, onShare = {}, onSave = {}, onPreview = {}, onEditPages = {})
             }
         }
@@ -170,7 +170,7 @@ class StoreScreenshotsTest {
         capture("store_2b_ziehen.png")
     }
 
-    /** Drei Beispiel-Einträge für „Meine PDFs" (Dateigrößen nur als Platzhalter, Vorschaubilder echte Testfotos). */
+    /** Drei Beispiel-Einträge für „Meine PDFs" (erste Größe wie im echten Export, die anderen Platzhalter; Vorschaubilder echte Testfotos). */
     private fun sampleLibrary(): Pair<List<SavedPdf>, Map<String, Bitmap>> {
         val (_, thumbs) = sevenPages()
         val base = 1_797_099_420_000L // 12.12.2026, 18:17 (UTC, Zeitzone unter Robolectric)
@@ -180,7 +180,7 @@ class StoreScreenshotsTest {
             return SavedPdf(id, file, pages, SizeLimit.megabytes(limitMb).limitBytes, base - minutesAgo * 60_000)
         }
         val entries = listOf(
-            entry("a", "Unterlagen Wohnung.pdf", 4_612_345, 7, 5, 12),
+            entry("a", "Unterlagen Wohnung.pdf", 4_731_531, 7, 5, 12),
             entry("b", "Gehaltsnachweise.pdf", 1_873_210, 3, 2, 60 * 26),
             entry("c", "Kontoauszüge Mai.pdf", 812_904, 2, 5, 60 * 24 * 6),
         )
@@ -246,7 +246,7 @@ class StoreScreenshotsTest {
     @Config(fontScale = 2.0f)
     fun `Kontrollbild - grosse Schrift Ergebnis`() {
         val file = File(tmp.root, "Unterlagen.pdf").apply { writeBytes(ByteArray(0)) }
-        val result = ExportResult.Success(file, 4_612_345, 7, SizeLimit.DEFAULT, List(7) { 3 }, List(7) { 2600 to 1950 }, de.passtinsportal.core.QualityLadder.DEFAULT)
+        val result = ExportResult.Success(file, 4_731_531, 7, SizeLimit.DEFAULT, List(7) { 3 }, List(7) { 2600 to 1950 }, de.passtinsportal.core.QualityLadder.DEFAULT)
         compose.setContent {
             PasstInsPortalTheme {
                 ResultScreen(result, SnackbarHostState(), loadFirstPage = { null }, onShare = {}, onSave = {}, onPreview = {}, onEditPages = {})

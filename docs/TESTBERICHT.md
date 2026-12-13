@@ -277,8 +277,9 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
 
 - **„Meine PDFs“ wächst, bis die Person löscht.** Die App zeigt die Gesamtgröße oben in der Liste, löscht aber
   nichts selbst. Ob eine Erinnerung bei viel Speicher nötig ist, soll der Nutzertest zeigen.
-- **Store-Motiv 1 zeigt Beispielwerte.** „4,6 MB“ ist die Vorgabe aus dem Auftrag; der echte Lauf mit den 7 Testfotos
-  ergab 4,7 MB (4.731.531 B). Die Vorschau im Motiv ist die echte erste Seite dieses Exports.
+- **Store-Motiv 1 zeigt den echten Messwert.** Der Lauf mit den 7 Testfotos ergab 4,7 MB (4.731.531 B). Diesen Wert
+  zeigen jetzt Motiv 1, „Meine PDFs“ (erster Eintrag), die Werbebilder und das Promo-Video. Der frühere Beispielwert
+  4,6 MB aus dem Auftrag kommt nicht mehr vor.
 - **Lint:** 0 Fehler, 7 Warnungen.
   - `OldTargetApi`: targetSdk 36 ist bewusst gewählt. Play verlangt 36, und Android 17 ist hier nicht testbar.
   - `UseKtx` (5×): reine Stilfrage.

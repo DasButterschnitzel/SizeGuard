@@ -29,7 +29,7 @@ SO GEHT'S
 1. Fotos auswählen – über die Fotoauswahl deines Handys oder per „Teilen“ aus Galerie und Dateien-App. Die App sieht nur die Bilder, die du ihr gibst.
 2. Seiten prüfen – per Ziehen sortieren, drehen, entfernen, Fotos ergänzen. Nichts wird abgeschnitten oder verzerrt.
 3. Grenze wählen – 2, 5 oder 10 MB oder ein eigener Wert. Dann „PDF erstellen“.
-4. Ergebnis prüfen – z. B. „4,6 MB · unter 5 MB · 7 Seiten“. Mit vergrößerbarer Vorschau, damit du auch Kleingedrucktes kontrollieren kannst. Danach speichern oder teilen.
+4. Ergebnis prüfen – z. B. „4,7 MB · unter 5 MB · 7 Seiten“. Mit vergrößerbarer Vorschau, damit du auch Kleingedrucktes kontrollieren kannst. Danach speichern oder teilen.
 
 WARUM DIE GRÖSSE STIMMT
 Die App misst die fertige Datei Byte für Byte, nicht eine geschätzte oder gerundete Zahl. Sie bleibt mit Sicherheitsabstand unter deiner Grenze (1 MB = 1.000.000 Bytes). Zuerst wird stärker komprimiert, erst danach die Auflösung verringert – nur so weit wie nötig.
@@ -73,7 +73,7 @@ Beispieldaten. Liegt unter `docs/bilder/`.
 
 | Nr. | Datei | Überschrift | Unterzeile | Inhalt |
 |---|---|---|---|---|
-| 1 | `store_1_ergebnis.png` | **7 Fotos → 1 PDF · 4,6 MB** | Unter 5 MB – in der fertigen Datei gemessen | Ergebnis-Bildschirm mit grünem Häkchen, „4,6 MB · unter 5 MB · 7 Seiten“, Vorschau der 1. Seite, Teilen/Speichern |
+| 1 | `store_1_ergebnis.png` | **7 Fotos → 1 PDF · 4,7 MB** | Unter 5 MB – in der fertigen Datei gemessen | Ergebnis-Bildschirm mit grünem Häkchen, „4,7 MB · unter 5 MB · 7 Seiten“, Vorschau der 1. Seite, Teilen/Speichern |
 | 2 | `store_2_seiten.png` | **Reihenfolge und Drehung prüfen** | Nichts wird abgeschnitten – jedes Foto bleibt ganz sichtbar | Seitenliste mit echten Miniaturen der Testfotos (Hoch- und Querformat), Knöpfe zum Verschieben, Drehen, Entfernen |
 | 2b | `store_2b_ziehen.png` | **Per Ziehen sortieren** | Seite am Griff fassen und an die richtige Stelle schieben | Seitenliste mitten im Ziehen: Seite 2 schwebt hervorgehoben über der Liste (echter Touch im Test, Finger bleibt unten) |
 | 3 | `store_3_limit.png` | **Dateigrenze wählen** | 2, 5 oder 10 MB – oder dein eigenes Limit | Limit-Bildschirm, 5 MB ausgewählt, Dateiname „Unterlagen“ |
@@ -83,18 +83,17 @@ Empfohlene Reihenfolge im Store: 1, 2b, 4, 3, 2. Bis zu 8 Telefon-Screenshots si
 
 Alle Inhalte sind synthetisch: Musterdokumente mit dem Aufdruck „MUSTER“, erfundene Namen und Beträge.
 
-**Offenlegung zu Motiv 4:** Dateinamen, Größen (4,6 / 1,8 / 0,8 MB), Seitenzahlen und Datumsangaben sind
-Beispielwerte. Die Dateien sind Platzhalter mit passender Länge, die Vorschaubilder sind die echten Testfotos.
+**Offenlegung zu Motiv 4:** Dateinamen, die Größen 1,8 und 0,8 MB, Seitenzahlen und Datumsangaben sind Beispielwerte.
+Die Dateien sind Platzhalter mit passender Länge, die Vorschaubilder sind die echten Testfotos. Der erste Eintrag
+(4,7 MB, 7 Seiten) hat die Größe des echten Exports.
 
 **Offenlegung zu Motiv 1:**
 
-- Die Werte „4,6 MB“ und „7 Seiten“ sind die Vorgabe aus dem Auftrag.
-- Der echte Export derselben 7 Testfotos ergab **4,7 MB** (4.731.531 Bytes, Stufen [1, 0, 0, 1, 1, 1, 1]).
-- Die Vorschau zeigt die echte erste Seite dieses Exports, nur die Zahl ist ein Beispielwert.
-- Wer im Store nur echte Messwerte zeigen will, ändert in `StoreScreenshotsTest` den Wert `sizeBytes = 4_612_345`
-  auf den gemessenen Wert und die Überschrift auf „4,7 MB“. Dann `./gradlew :app:testDebugUnitTest --tests
-  '*StoreScreenshotsTest*'` ausführen.
-- Die Beschreibung nennt 4,6 MB nur als Beispiel („z. B.“).
+- Motiv 1 zeigt den **echten Messwert**: Der Export derselben 7 Testfotos ergab 4,7 MB (4.731.531 Bytes,
+  Stufen [1, 0, 0, 1, 1, 1, 1]). Die Vorschau ist die echte erste Seite dieses Exports.
+- Die früher verwendete Vorgabe „4,6 MB“ aus dem Auftrag wurde überall durch den gemessenen Wert ersetzt
+  (Store-Bilder, Werbebilder, Video), damit keine Zahl gezeigt wird, die so nicht gemessen wurde.
+- Die Beschreibung nennt 4,7 MB nur als Beispiel („z. B.“). Wie groß die eigene PDF wird, hängt von den Fotos ab.
 
 **Noch nicht erstellt** (für die Store-Seite nötig, siehe Release-Checkliste):
 
