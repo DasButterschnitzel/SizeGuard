@@ -63,7 +63,7 @@ Nicht verwenden:
 - Formate außer JPEG und PNG, etwa „HEIC-Unterstützung“: nicht getestet;
 - „kein Qualitätsverlust“. Komprimierung verändert Bilder, die App schützt nur die Lesbarkeit.
 
-**Preisangabe:** In der Play Console einmalig **4,99 €** (Bruttopreis inkl. MwSt., Google führt die Umsatzsteuer ab
+**Preisangabe:** In der Play Console einmalig **2,99 €** bzw. **US$ 2.99** (in der EU Bruttopreis inkl. MwSt., Google führt die Umsatzsteuer ab
 **[prüfen]**). Im Beschreibungstext keinen Preis nennen, denn der Preis kann sich ändern.
 
 ## Screenshot-Motive

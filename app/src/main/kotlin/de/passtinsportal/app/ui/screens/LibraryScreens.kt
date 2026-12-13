@@ -71,15 +71,8 @@ import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
 import de.passtinsportal.app.data.SavedPdf
 import de.passtinsportal.core.FileNames
-import de.passtinsportal.core.SizeFormat
 import de.passtinsportal.core.SizeLimit
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-private val DATE_FORMAT = SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale.GERMANY)
-
-fun formatDate(millis: Long): String = synchronized(DATE_FORMAT) { DATE_FORMAT.format(Date(millis)) + " Uhr" }
+import de.passtinsportal.app.ui.rememberTexts
 
 /** „Meine PDFs": fertige PDFs auf diesem Gerät, zum erneuten Teilen, Speichern oder Ansehen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,6 +93,7 @@ fun LibraryScreen(
     onRenameCancel: () -> Unit = {},
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val texts = rememberTexts()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -158,11 +152,9 @@ fun LibraryScreen(
             item {
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        keepUnitsTogether(
-                            pluralStringResource(
-                                R.plurals.library_summary, entries.size, entries.size,
-                                SizeFormat.size(entries.sumOf { it.sizeBytes }),
-                            )
+                        pluralStringResource(
+                            R.plurals.library_summary, entries.size, entries.size,
+                            texts.size(entries.sumOf { it.sizeBytes }),
                         ),
                         style = MaterialTheme.typography.titleMedium,
                     )
@@ -201,6 +193,7 @@ private fun LibraryItem(
     modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val texts = rememberTexts()
     val viewLabel = stringResource(R.string.library_view, entry.name)
     val shareLabel = stringResource(R.string.library_share, entry.name)
     val saveLabel = stringResource(R.string.library_save, entry.name)
@@ -231,11 +224,11 @@ private fun LibraryItem(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    keepUnitsTogether(stringResource(R.string.library_item_meta, SizeFormat.size(entry.sizeBytes), SizeFormat.pages(entry.pageCount))),
+                    stringResource(R.string.library_item_meta, texts.size(entry.sizeBytes), texts.pages(entry.pageCount)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    keepUnitsTogether(stringResource(R.string.library_item_checked, formatDate(entry.createdAt), SizeFormat.limit(SizeLimit(entry.limitBytes)))),
+                    stringResource(R.string.library_item_checked, texts.dateTime(entry.createdAt), texts.limit(SizeLimit(entry.limitBytes))),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -299,7 +292,7 @@ private fun RenameEditor(entry: SavedPdf, onConfirm: (String) -> Unit, onCancel:
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
         Text(
-            stringResource(R.string.file_name_will_be, FileNames.sanitize(text)),
+            stringResource(R.string.file_name_will_be, FileNames.sanitize(text, rememberTexts().defaultFileBase)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -392,11 +385,14 @@ private fun Section(titleRes: Int, bodyRes: Int) {
     }
 }
 
-/** Mitgelieferte Bibliotheken (Release-Build), alle Apache License 2.0. Siehe docs/BIBLIOTHEKEN.md. */
+/**
+ * Mitgelieferte Bibliotheken (Release-Build), alle Apache License 2.0. Siehe docs/BIBLIOTHEKEN.md.
+ * Eigennamen in Originalschreibweise, daher in allen Sprachen gleich.
+ */
 val OPEN_SOURCE_LIBRARIES = listOf(
-    "Android Jetpack (AndroidX): Activity, Core, Lifecycle, ExifInterface u. a. – The Android Open Source Project",
-    "Jetpack Compose und Material 3, Material Icons – The Android Open Source Project",
-    "Kotlin-Standardbibliothek, kotlinx.coroutines, kotlinx.serialization – JetBrains s.r.o.",
+    "Android Jetpack (AndroidX): Activity, Core, Lifecycle, ExifInterface … – The Android Open Source Project",
+    "Jetpack Compose, Material 3, Material Icons – The Android Open Source Project",
+    "Kotlin Standard Library, kotlinx.coroutines, kotlinx.serialization – JetBrains s.r.o.",
     "Guava ListenableFuture – Google LLC",
     "JetBrains Annotations – JetBrains s.r.o.",
     "JSpecify – The JSpecify Authors",

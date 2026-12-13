@@ -49,7 +49,8 @@ import de.passtinsportal.app.ui.theme.SuccessGreenDark
 import de.passtinsportal.core.ExportError
 import de.passtinsportal.core.ExportProgress
 import de.passtinsportal.core.ExportResult
-import de.passtinsportal.core.SizeFormat
+import de.passtinsportal.core.SizeLimit
+import de.passtinsportal.app.ui.rememberTexts
 import androidx.compose.foundation.isSystemInDarkTheme
 
 @Composable
@@ -100,6 +101,7 @@ fun ResultScreen(
     onEditPages: () -> Unit,
     onOpenLibrary: () -> Unit = {},
 ) {
+    val texts = rememberTexts()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -130,13 +132,13 @@ fun ResultScreen(
                 )
                 Spacer(Modifier.size(12.dp))
                 Text(
-                    resultLine(result.sizeBytes, result.limit, result.pageCount),
+                    texts.resultLine(result.sizeBytes, result.limit, result.pageCount),
                     style = ResultStyle,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
             Text(
-                stringResource(R.string.result_exact, SizeFormat.exactBytes(result.sizeBytes), result.file.name),
+                stringResource(R.string.result_exact, texts.exactBytes(result.sizeBytes), result.file.name),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -190,6 +192,9 @@ fun TooLargeScreen(
     onChangeLimit: () -> Unit,
     onEditPages: () -> Unit,
 ) {
+    val texts = rememberTexts()
+    // Vorschlag nur bis 100 MB (größere Limits bietet die App nicht an).
+    val suggestedLimit = if (result.suggestedLimitMb <= 100) texts.limit(SizeLimit.megabytes(result.suggestedLimitMb)) else ""
     Scaffold(
         topBar = {
             TopAppBar(
@@ -216,23 +221,21 @@ fun TooLargeScreen(
                 Text(stringResource(R.string.too_large_title), style = MaterialTheme.typography.headlineSmall)
             }
             Text(
-                stringResource(R.string.too_large_text, SizeFormat.size(result.minimumBytes), SizeFormat.limit(result.limit)),
+                stringResource(R.string.too_large_text, texts.size(result.minimumBytes), texts.limit(result.limit)),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             Text(stringResource(R.string.too_large_options), style = MaterialTheme.typography.titleMedium)
             val options = buildList {
                 if (result.suggestedLimitMb <= 100) {
-                    add(stringResource(R.string.too_large_option_limit, "${result.suggestedLimitMb} MB"))
+                    add(stringResource(R.string.too_large_option_limit, suggestedLimit))
                 }
                 val split = result.splitSuggestion
                 if (split != null && split.size > 1) {
-                    val parts = split.map { SizeFormat.pageRange(it.first, it.last) }
-                    val joined = if (parts.size == 2) stringResource(R.string.split_and, parts[0], parts[1])
-                    else parts.dropLast(1).joinToString(", ") + " und " + parts.last()
-                    add(stringResource(R.string.too_large_option_split, joined))
+                    val parts = split.map { texts.pageRange(it.first, it.last) }
+                    add(stringResource(R.string.too_large_option_split, texts.list(parts)))
                 }
-                result.oversizedPage?.let { add(stringResource(R.string.too_large_single, SizeFormat.pageRange(it, it))) }
+                result.oversizedPage?.let { add(stringResource(R.string.too_large_single, texts.pageRange(it, it))) }
             }
             BulletList(options)
             Text(
@@ -242,7 +245,7 @@ fun TooLargeScreen(
             )
             if (result.suggestedLimitMb <= 100) {
                 PrimaryButton(
-                    stringResource(R.string.too_large_option_limit, "${result.suggestedLimitMb} MB"),
+                    stringResource(R.string.too_large_option_limit, suggestedLimit),
                     onClick = { onUseLimit(result.suggestedLimitMb) },
                 )
             }

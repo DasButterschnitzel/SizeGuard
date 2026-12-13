@@ -36,7 +36,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
 import de.passtinsportal.app.data.ImportProblem
-import de.passtinsportal.core.SizeFormat
 
 /** Hauptaktion: groß, volle Breite, mindestens 56 dp hoch – auch bei großer Systemschrift. */
 @Composable
@@ -128,16 +127,6 @@ fun BulletList(items: List<String>, modifier: Modifier = Modifier) {
 
 @Composable
 fun pagesText(count: Int): String = pluralStringResource(R.plurals.pages_count, count, count)
-
-/**
- * Ergebniszeile „4,6 MB · unter 5 MB · 7 Seiten" (Formatierung in core, getestet). Zahl und
- * Einheit sind mit geschütztem Leerzeichen verbunden, damit der Umbruch nicht „7 | Seiten" trennt.
- */
-fun resultLine(sizeBytes: Long, limit: de.passtinsportal.core.SizeLimit, pages: Int) =
-    keepUnitsTogether(SizeFormat.resultLine(sizeBytes, limit, pages))
-
-fun keepUnitsTogether(text: String): String =
-    text.replace(" MB", "\u00A0MB").replace(" KB", "\u00A0KB").replace(" Seite", "\u00A0Seite")
 
 @Composable
 fun importReasonText(p: ImportProblem): String = when (p.reason) {

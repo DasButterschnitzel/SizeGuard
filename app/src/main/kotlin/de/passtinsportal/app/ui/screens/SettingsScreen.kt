@@ -41,8 +41,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
+import de.passtinsportal.app.ui.rememberTexts
 import de.passtinsportal.core.FileNames
-import de.passtinsportal.core.SizeFormat
 import de.passtinsportal.core.SizeLimit
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +62,7 @@ fun SettingsScreen(
     onCreate: () -> Unit,
 ) {
     val effective = if (customSelected) SizeLimit.parseMegabytes(customText) else limit
+    val texts = rememberTexts()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -80,7 +81,7 @@ fun SettingsScreen(
                         stringResource(
                             R.string.settings_summary,
                             pagesText(pageCount),
-                            effective?.let { SizeFormat.limit(it) } ?: "–",
+                            effective?.let { texts.limit(it) } ?: "–",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -106,7 +107,7 @@ fun SettingsScreen(
             Column(Modifier.selectableGroup()) {
                 SizeLimit.PRESETS_MB.forEach { mb ->
                     OptionRow(
-                        text = stringResource(R.string.limit_mb, mb),
+                        text = texts.limit(SizeLimit.megabytes(mb)),
                         selected = !customSelected && limit.limitBytes == mb * SizeLimit.BYTES_PER_MB,
                         onClick = { onPreset(mb) },
                     )
@@ -118,7 +119,7 @@ fun SettingsScreen(
                     value = customText,
                     onValueChange = onCustomText,
                     label = { Text(stringResource(R.string.limit_custom_label)) },
-                    suffix = { Text("MB") },
+                    suffix = { Text(stringResource(R.string.unit_mb_label)) },
                     singleLine = true,
                     isError = customError,
                     supportingText = { if (customError) Text(stringResource(R.string.limit_custom_error)) },
@@ -146,7 +147,7 @@ fun SettingsScreen(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
-            val sanitized = FileNames.sanitize(fileBaseName)
+            val sanitized = FileNames.sanitize(fileBaseName, texts.defaultFileBase)
             if (sanitized != "${fileBaseName.trim()}.pdf") {
                 Text(
                     stringResource(R.string.file_name_will_be, sanitized),

@@ -1,7 +1,8 @@
 package de.passtinsportal.core
 
 /**
- * Deutsche Größenangaben für die Oberfläche.
+ * Größenangaben. `sizeParts`/`limitParts` sind sprachneutral und werden von der App in der
+ * jeweiligen Sprache formatiert; die übrigen Funktionen liefern Deutsch (Berichte, Tests).
  *
  * Gemessene Dateigrößen werden immer ABGERUNDET angezeigt (4.999.999 Bytes → „4,9 MB"),
  * damit die Anzeige nie größer wirkt als die Datei und nie „5,0 MB · unter 5 MB" entsteht.
@@ -9,29 +10,52 @@ package de.passtinsportal.core
  */
 object SizeFormat {
 
-    /** „4,6 MB", „850 KB" oder „512 Bytes" – abgerundet, Dezimalkomma. */
-    fun size(bytes: Long): String {
+    enum class Unit { MB, KB, BYTES }
+
+    /**
+     * Größe ohne Sprache: ganze Zahl, Nachkommastellen als Ziffern ("" wenn keine) und Einheit.
+     * Die App setzt daraus mit Dezimaltrennzeichen und Einheit der jeweiligen Sprache den Text.
+     */
+    data class Parts(val whole: Long, val decimals: String, val unit: Unit)
+
+    /** Gemessene Größe, abgerundet: 4.612.345 B → 4 | 6 | MB; 850.000 B → 850 | | KB. */
+    fun sizeParts(bytes: Long): Parts {
         require(bytes >= 0)
         return when {
             bytes >= SizeLimit.BYTES_PER_MB -> {
                 val tenths = bytes / 100_000
-                "${tenths / 10},${tenths % 10} MB"
+                Parts(tenths / 10, (tenths % 10).toString(), Unit.MB)
             }
-            bytes >= 1_000 -> "${bytes / 1_000} KB"
-            else -> "$bytes Bytes"
+            bytes >= 1_000 -> Parts(bytes / 1_000, "", Unit.KB)
+            else -> Parts(bytes, "", Unit.BYTES)
         }
     }
 
-    /** Limit-Anzeige: „5 MB", „3,5 MB", „0,25 MB". */
-    fun limit(limit: SizeLimit): String {
+    /** Limit: 5 MB → 5 | | MB; 3,5 MB → 3 | 5 | MB; 0,25 MB → 0 | 25 | MB. */
+    fun limitParts(limit: SizeLimit): Parts {
         val bytes = limit.limitBytes
         val whole = bytes / SizeLimit.BYTES_PER_MB
         val rest = bytes % SizeLimit.BYTES_PER_MB
-        if (rest == 0L) return "$whole MB"
+        if (rest == 0L) return Parts(whole, "", Unit.MB)
         val hundredths = rest / 10_000
         val decimals = if (hundredths % 10 == 0L) "${hundredths / 10}" else hundredths.toString().padStart(2, '0')
-        return "$whole,$decimals MB"
+        return Parts(whole, decimals, Unit.MB)
     }
+
+    private fun german(p: Parts): String {
+        val number = if (p.decimals.isEmpty()) "${p.whole}" else "${p.whole},${p.decimals}"
+        return when (p.unit) {
+            Unit.MB -> "$number MB"
+            Unit.KB -> "$number KB"
+            Unit.BYTES -> "$number Bytes"
+        }
+    }
+
+    /** „4,6 MB", „850 KB" oder „512 Bytes" – abgerundet, Dezimalkomma. */
+    fun size(bytes: Long): String = german(sizeParts(bytes))
+
+    /** Limit-Anzeige: „5 MB", „3,5 MB", „0,25 MB". */
+    fun limit(limit: SizeLimit): String = german(limitParts(limit))
 
     /** „4.612.345 Bytes" mit deutschem Tausenderpunkt. */
     fun exactBytes(bytes: Long): String {

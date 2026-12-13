@@ -74,9 +74,11 @@ data class UiState(
     val confirmDelete: SavedPdf? = null,
     val confirmDeleteAll: Boolean = false,
     val renaming: SavedPdf? = null,
+    /** Vorgabe-Dateiname in der Sprache des Geräts („Unterlagen", „Documents" …). */
+    val defaultFileBase: String = FileNames.DEFAULT_BASE,
 ) {
     val pages: List<DraftPage> get() = draft.pages
-    val fileName: String get() = FileNames.sanitize(draft.fileBaseName)
+    val fileName: String get() = FileNames.sanitize(draft.fileBaseName, defaultFileBase)
 
     /** Gültiges Limit oder null (bei ungültiger eigener Eingabe). */
     val effectiveLimit: SizeLimit?
@@ -104,19 +106,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val renderDispatcher = Dispatchers.IO.limitedParallelism(1)
 
+    private fun texts() = Texts(app.resources, app.resources.configuration.locales[0])
+
+    private val defaultFileBase: String get() = texts().defaultFileBase
+
+    /** Eigenes Limit (keine der Vorgaben 2/5/10 MB) als vorausgefülltes Eingabefeld. */
+    private fun customLimitFields(limit: SizeLimit): Pair<Boolean, String> {
+        val custom = limit.limitBytes !in SizeLimit.PRESETS_MB.map { it * SizeLimit.BYTES_PER_MB }
+        return custom to (if (custom) texts().limitNumber(limit) else "")
+    }
+
     private fun initialState(): UiState {
-        val draft = store.load()
+        val draft = store.load(defaultFileBase)
         // Entwurfsseiten ohne Datei (z. B. nach Speicherbereinigung durch das System) nicht stillschweigend
         // weiterführen: sie werden beim Start als Problem gemeldet.
         val (present, missing) = draft.pages.partition { files.draftFile(it.fileName).exists() }
-        val custom = draft.limit.limitBytes !in SizeLimit.PRESETS_MB.map { it * SizeLimit.BYTES_PER_MB }
+        val (custom, customText) = customLimitFields(draft.limit)
         return UiState(
             library = library.list(),
             draft = draft.copy(pages = present),
             screen = if (present.isEmpty()) Screen.START else Screen.PAGES,
             importProblems = missing.map { ImportProblem(it.displayName, ImportProblem.Reason.IO) },
             customLimitSelected = custom,
-            customLimitText = if (custom) de.passtinsportal.core.SizeFormat.limit(draft.limit).removeSuffix(" MB") else "",
+            customLimitText = customText,
+            defaultFileBase = defaultFileBase,
         )
     }
 
@@ -202,12 +215,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         closeRenderer()
         thumbnails.clear()
         val keepLimit = _state.value.draft.limit
+        val fresh = Draft(limit = keepLimit, fileBaseName = defaultFileBase)
         viewModelScope.launch(Dispatchers.IO) {
             files.deleteDraft()
-            store.save(Draft(limit = keepLimit))
+            store.save(fresh)
         }
-        // „Meine PDFs" bleibt erhalten; nur der Entwurf wird verworfen.
-        _state.value = UiState(draft = Draft(limit = keepLimit), screen = Screen.START, library = _state.value.library)
+        // „Meine PDFs" bleibt erhalten; nur der Entwurf wird verworfen. Ein eigenes Limit bleibt auswählbar.
+        val (custom, customText) = customLimitFields(keepLimit)
+        _state.value = UiState(
+            draft = fresh, screen = Screen.START, library = _state.value.library,
+            customLimitSelected = custom, customLimitText = customText, defaultFileBase = defaultFileBase,
+        )
     }
 
     // ---------- Navigation ----------
@@ -459,7 +477,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         dismissLibraryDialog()
         viewModelScope.launch {
             releaseIfOpen(entry.file)
-            val renamed = withContext(Dispatchers.IO) { library.rename(entry, newBaseName) }
+            val renamed = withContext(Dispatchers.IO) { library.rename(entry, newBaseName, defaultFileBase) }
             if (renamed == null) {
                 _state.update { it.copy(message = UiMessage.RenameFailed) }
             } else if (renamed.file != entry.file) {

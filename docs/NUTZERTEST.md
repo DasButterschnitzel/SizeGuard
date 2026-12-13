@@ -1,7 +1,7 @@
 # Nutzertest: 15 Minuten, 5 Personen
 
 **Ziel:** Herausfinden, ob Menschen ohne Erklärung aus Fotos eine lesbare PDF unter 5 MB machen und speichern können.
-Woran scheitern sie? Erst danach: Würden sie 4,99 € zahlen?
+Woran scheitern sie? Erst danach: Würden sie 2,99 € zahlen?
 
 **Aufgabe (wörtlich vorlesen, nichts ergänzen):**
 
@@ -76,7 +76,7 @@ Teilnehmenden.**
 
 Erst nach allen anderen Fragen stellen, damit der Preis die Bewertung nicht beeinflusst:
 
-6. „Die App würde einmalig 4,99 € kosten. Kein Abo, keine Werbung, kein Konto. Würdest du sie für so eine Aufgabe
+6. „Die App würde einmalig 2,99 € kosten. Kein Abo, keine Werbung, kein Konto. Würdest du sie für so eine Aufgabe
    kaufen?“
    → ja / vielleicht / nein, und **warum**.
 7. „Was würdest du stattdessen tun, wenn es die App nicht gäbe?“ (z. B. andere App, PC, Copyshop, jemanden fragen)

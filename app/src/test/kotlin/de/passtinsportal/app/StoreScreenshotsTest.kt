@@ -72,7 +72,7 @@ import java.io.RandomAccessFile
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = TestApp::class, qualifiers = "w360dp-h640dp-xxhdpi")
+@Config(application = TestApp::class, qualifiers = "de-rDE-w360dp-h640dp-xxhdpi")
 class StoreScreenshotsTest {
 
     @get:Rule val compose = createComposeRule()

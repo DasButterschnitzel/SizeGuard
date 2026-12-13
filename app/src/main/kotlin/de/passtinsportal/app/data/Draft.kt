@@ -2,6 +2,7 @@ package de.passtinsportal.app.data
 
 import de.passtinsportal.app.export.BitmapLoader
 import de.passtinsportal.core.ImageFormat
+import de.passtinsportal.core.FileNames
 import de.passtinsportal.core.SizeLimit
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,7 +29,7 @@ data class DraftPage(
 data class Draft(
     val pages: List<DraftPage> = emptyList(),
     val limit: SizeLimit = SizeLimit.DEFAULT,
-    val fileBaseName: String = de.passtinsportal.core.FileNames.DEFAULT_BASE,
+    val fileBaseName: String = FileNames.DEFAULT_BASE,
 )
 
 /** Speichert den Entwurf als kleine JSON-Datei neben den Fotokopien (nicht im Backup). */
@@ -36,10 +37,11 @@ class DraftStore(private val files: AppFiles) {
 
     private val index get() = File(files.draftDir, INDEX_FILE)
 
-    fun load(): Draft = try {
-        if (!index.exists()) Draft() else parse(index.readText())
+    /** [defaultName]: Dateiname für einen neuen Entwurf, in der Sprache des Geräts. */
+    fun load(defaultName: String = FileNames.DEFAULT_BASE): Draft = try {
+        if (!index.exists()) Draft(fileBaseName = defaultName) else parse(index.readText(), defaultName)
     } catch (e: Exception) {
-        Draft()
+        Draft(fileBaseName = defaultName)
     }
 
     fun save(draft: Draft) {
@@ -67,7 +69,7 @@ class DraftStore(private val files: AppFiles) {
             })
         }.toString()
 
-        fun parse(text: String): Draft {
+        fun parse(text: String, defaultName: String = FileNames.DEFAULT_BASE): Draft {
             val o = JSONObject(text)
             val arr = o.getJSONArray("pages")
             val pages = (0 until arr.length()).map { i ->
@@ -80,7 +82,7 @@ class DraftStore(private val files: AppFiles) {
                 )
             }
             val limit = runCatching { SizeLimit(o.getLong("limitBytes")) }.getOrDefault(SizeLimit.DEFAULT)
-            return Draft(pages, limit, o.optString("name", de.passtinsportal.core.FileNames.DEFAULT_BASE))
+            return Draft(pages, limit, o.optString("name", defaultName))
         }
     }
 }

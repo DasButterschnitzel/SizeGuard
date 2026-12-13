@@ -35,7 +35,6 @@ import de.passtinsportal.app.ui.screens.ResultScreen
 import de.passtinsportal.app.ui.screens.SettingsScreen
 import de.passtinsportal.app.ui.screens.StartScreen
 import de.passtinsportal.app.ui.screens.TooLargeScreen
-import de.passtinsportal.app.ui.screens.keepUnitsTogether
 import de.passtinsportal.app.ui.theme.PasstInsPortalTheme
 import de.passtinsportal.core.ExportError
 import de.passtinsportal.core.ExportResult
@@ -54,7 +53,7 @@ import java.io.File
 /** Einzelne Bildschirme: Inhalte, Bedienbarkeit, TalkBack-Aktionen, Zielgrößen. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = TestApp::class, qualifiers = "w393dp-h852dp-xxhdpi")
+@Config(application = TestApp::class, qualifiers = "de-rDE-w393dp-h852dp-xxhdpi")
 class ScreensTest {
 
     @get:Rule val compose = createComposeRule()
@@ -130,7 +129,7 @@ class ScreensTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    @Config(qualifiers = "de-rDE-w411dp-h1400dp-xxhdpi")
     fun `Umsortieren - Seite am Griff nach unten ziehen`() {
         val moves = mutableListOf<Pair<Int, Int>>()
         val ids = pagesForDrag(moves)
@@ -147,7 +146,7 @@ class ScreensTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    @Config(qualifiers = "de-rDE-w411dp-h1400dp-xxhdpi")
     fun `Umsortieren - letzte Seite lang druecken und ganz nach oben ziehen`() {
         val moves = mutableListOf<Pair<Int, Int>>()
         val ids = pagesForDrag(moves)
@@ -186,7 +185,7 @@ class ScreensTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    @Config(qualifiers = "de-rDE-w411dp-h1400dp-xxhdpi")
     fun `Umsortieren - kurzes Wischen auf der Karte verschiebt nichts`() {
         val moves = mutableListOf<Pair<Int, Int>>()
         val ids = pagesForDrag(moves)
@@ -198,7 +197,7 @@ class ScreensTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    @Config(qualifiers = "de-rDE-w411dp-h1400dp-xxhdpi")
     fun `Seitenliste - hoch, runter, drehen, entfernen per Knopf und per TalkBack-Aktion`() {
         var pages by mutableStateOf(listOf(page(1), page(2, landscape = true), page(3)))
         val removed = mutableListOf<Int>()
@@ -218,7 +217,7 @@ class ScreensTest {
                 )
             }
         }
-        compose.onNodeWithText("3 Seiten").assertIsDisplayed()
+        compose.onNodeWithText(keepUnitsTogether("3 Seiten")).assertIsDisplayed()
         // Erste Seite kann nicht nach oben, letzte nicht nach unten
         compose.onNodeWithContentDescription("Seite 1 nach oben").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Seite 3 nach unten").performScrollTo().assertIsNotEnabled()
@@ -254,7 +253,7 @@ class ScreensTest {
         // Entfernen per Knopf
         compose.onNodeWithContentDescription("Seite 3 entfernen").performScrollTo().performClick()
         assertEquals(listOf(2), removed)
-        compose.onNodeWithText("2 Seiten").assertIsDisplayed()
+        compose.onNodeWithText(keepUnitsTogether("2 Seiten")).assertIsDisplayed()
     }
 
     @Test
@@ -271,15 +270,15 @@ class ScreensTest {
                 )
             }
         }
-        compose.onNode(hasText("5 MB") and hasClickAction()).assertIsSelected()
-        compose.onNode(hasText("2 MB") and hasClickAction()).assertIsNotSelected()
-        compose.onNode(hasText("10 MB") and hasClickAction()).assertIsNotSelected()
-        compose.onNodeWithText("7 Seiten · höchstens 5 MB").assertIsDisplayed()
+        compose.onNode(hasText(keepUnitsTogether("5 MB")) and hasClickAction()).assertIsSelected()
+        compose.onNode(hasText(keepUnitsTogether("2 MB")) and hasClickAction()).assertIsNotSelected()
+        compose.onNode(hasText(keepUnitsTogether("10 MB")) and hasClickAction()).assertIsNotSelected()
+        compose.onNodeWithText(keepUnitsTogether("7 Seiten · höchstens 5 MB")).assertIsDisplayed()
         compose.onNode(hasText("Unterlagen") and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).assertExists()
 
-        compose.onNode(hasText("10 MB") and hasClickAction()).performClick()
+        compose.onNode(hasText(keepUnitsTogether("10 MB")) and hasClickAction()).performClick()
         assertEquals(10_000_000L, limit.limitBytes)
-        compose.onNodeWithText("7 Seiten · höchstens 10 MB").assertIsDisplayed()
+        compose.onNodeWithText(keepUnitsTogether("7 Seiten · höchstens 10 MB")).assertIsDisplayed()
 
         compose.onNode(hasText("Eigenes Limit") and hasClickAction()).performClick()
         compose.onNodeWithText("Limit in MB").assertExists()
@@ -299,7 +298,7 @@ class ScreensTest {
             }
         }
         compose.onNodeWithText("Bitte eine Zahl zwischen 0,1 und 100 eingeben", substring = true).assertExists()
-        compose.onNodeWithText("3 Seiten · höchstens –").assertIsDisplayed()
+        compose.onNodeWithText(keepUnitsTogether("3 Seiten · höchstens –")).assertIsDisplayed()
         compose.onNodeWithText("Wird gespeichert als: Lohn-Juni- 2026.pdf").performScrollTo().assertIsDisplayed()
     }
 
@@ -321,7 +320,7 @@ class ScreensTest {
             }
         }
         compose.onNodeWithText(keepUnitsTogether("4,6 MB · unter 5 MB · 7 Seiten")).assertIsDisplayed()
-        compose.onNodeWithText("Genau 4.612.345 Bytes · Unterlagen.pdf").assertIsDisplayed()
+        compose.onNodeWithText(keepUnitsTogether("Genau 4.612.345 Bytes · Unterlagen.pdf")).assertIsDisplayed()
         compose.onNodeWithText("Damit die Datei unter das Limit passt", substring = true).assertDoesNotExist()
         compose.onNode(hasText("Teilen") and hasClickAction()).performScrollTo().performClick()
         compose.onNode(hasText("Speichern") and hasClickAction()).performScrollTo().performClick()
@@ -359,12 +358,12 @@ class ScreensTest {
                 )
             }
         }
-        compose.onNodeWithText("mindestens 1,5 MB groß. Erlaubt sind höchstens 1 MB.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText(keepUnitsTogether("mindestens 1,5 MB groß. Erlaubt sind höchstens 1 MB."), substring = true).assertIsDisplayed()
         compose.onNodeWithText("Seiten 1–6 und Seiten 7–10", substring = true).assertIsDisplayed()
         compose.onNode(hasText("Teilen")).assertDoesNotExist()
         compose.onNode(hasText("Speichern")).assertDoesNotExist()
         compose.onNode(hasText("PDF ist fertig")).assertDoesNotExist()
-        compose.onNode(hasText("Wenn das Portal mehr erlaubt: mit 2 MB erstellen") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasText(keepUnitsTogether("Wenn das Portal mehr erlaubt: mit 2 MB erstellen")) and hasClickAction()).performScrollTo().performClick()
         assertEquals(2, used)
     }
 
@@ -383,7 +382,7 @@ class ScreensTest {
     }
 
     @Test
-    @Config(fontScale = 2.0f, qualifiers = "w360dp-h640dp-xhdpi")
+    @Config(fontScale = 2.0f, qualifiers = "de-rDE-w360dp-h640dp-xhdpi")
     fun `Grosse Systemschrift - Hauptaktionen bleiben erreichbar`() {
         compose.setContent {
             PasstInsPortalTheme {

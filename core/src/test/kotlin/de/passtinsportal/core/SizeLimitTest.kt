@@ -99,6 +99,17 @@ class SizeFormatTest {
         assertEquals("Seiten 1–6", SizeFormat.pageRange(0, 5))
         assertEquals("Seite 7", SizeFormat.pageRange(6, 6))
     }
+
+    @Test
+    fun `sprachneutrale Teile fuer andere Sprachen`() {
+        assertEquals(SizeFormat.Parts(4, "6", SizeFormat.Unit.MB), SizeFormat.sizeParts(4_612_345))
+        assertEquals(SizeFormat.Parts(4, "9", SizeFormat.Unit.MB), SizeFormat.sizeParts(4_999_999))
+        assertEquals(SizeFormat.Parts(850, "", SizeFormat.Unit.KB), SizeFormat.sizeParts(850_000))
+        assertEquals(SizeFormat.Parts(512, "", SizeFormat.Unit.BYTES), SizeFormat.sizeParts(512))
+        assertEquals(SizeFormat.Parts(5, "", SizeFormat.Unit.MB), SizeFormat.limitParts(SizeLimit.megabytes(5)))
+        assertEquals(SizeFormat.Parts(3, "5", SizeFormat.Unit.MB), SizeFormat.limitParts(SizeLimit(3_500_000)))
+        assertEquals(SizeFormat.Parts(0, "25", SizeFormat.Unit.MB), SizeFormat.limitParts(SizeLimit(250_000)))
+    }
 }
 
 class FileNamesTest {
@@ -114,5 +125,20 @@ class FileNamesTest {
         assertEquals("Unterlagen.pdf", FileNames.sanitize("///"))
         assertEquals(84, FileNames.sanitize("x".repeat(200)).length)
         assertEquals("Mietvertrag Seite 1.pdf", FileNames.sanitize("Mietvertrag   Seite\t1"))
+    }
+
+    @Test
+    fun `Standardname und Schriftzeichen anderer Sprachen`() {
+        assertEquals("Documents.pdf", FileNames.sanitize("", defaultBase = "Documents"))
+        assertEquals("Documents.pdf", FileNames.sanitize("///", defaultBase = "Documents"))
+        assertEquals("Документы 2026.pdf", FileNames.sanitize("Документы 2026"))
+        assertEquals("履歴書.pdf", FileNames.sanitize("履歴書"))
+        assertEquals("مستندات.pdf", FileNames.sanitize("مستندات"))
+        assertEquals("Belgeler-Kira.pdf", FileNames.sanitize("Belgeler/Kira"))
+        // Richtungs-Steuerzeichen werden entfernt, damit der Name nicht verdreht angezeigt wird.
+        assertEquals("Rechnungfdp.exe.pdf", FileNames.sanitize("Rechnung\u202Efdp.exe"))
+        // Kürzen schneidet kein Emoji (zwei UTF-16-Einheiten) in der Mitte durch.
+        val cut = FileNames.sanitize("x".repeat(79) + "\uD83D\uDCC4" + "y")
+        assertEquals("x".repeat(79) + ".pdf", cut)
     }
 }

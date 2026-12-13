@@ -28,8 +28,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.passtinsportal.app.testing.TestApp
 import de.passtinsportal.app.ui.MainViewModel
 import de.passtinsportal.app.ui.Screen
-import de.passtinsportal.app.ui.screens.keepUnitsTogether
-import de.passtinsportal.app.ui.screens.resultLine
 import de.passtinsportal.core.ExportResult
 import de.passtinsportal.core.SizeFormat
 import de.passtinsportal.testdata.PdfInspect
@@ -59,7 +57,7 @@ import java.io.FileOutputStream
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = TestApp::class, qualifiers = "w411dp-h914dp-xxhdpi")
+@Config(application = TestApp::class, qualifiers = "de-rDE-w411dp-h914dp-xxhdpi")
 class AppFlowTest {
 
     @get:Rule val tmp = TemporaryFolder()
@@ -138,7 +136,7 @@ class AppFlowTest {
         val names = listOf("foto1_entgelt_exif6.jpg", "foto2_kontoauszug_quer.jpg", "foto3_miete_exif3.jpg")
         clickButton("Fotos hinzufügen")
         answerPicker(names)
-        waitForText("3 Seiten")
+        waitForText(keepUnitsTogether("3 Seiten"))
         compose.onNodeWithContentDescription("Seite 2 von 3, Querformat").assertExists()
 
         // Reihenfolge: Querformat-Kontoauszug nach vorn
@@ -150,16 +148,16 @@ class AppFlowTest {
 
         // Entfernen und über die Snackbar rückgängig machen
         compose.onNodeWithContentDescription("Seite 2 entfernen").performScrollTo().performClick()
-        waitForText("2 Seiten")
+        waitForText(keepUnitsTogether("2 Seiten"))
         waitForText("Seite 2 entfernt")
         compose.onNode(hasText("Rückgängig") and hasClickAction()).performClick()
-        waitForText("3 Seiten")
+        waitForText(keepUnitsTogether("3 Seiten"))
         assertEquals(listOf("foto2_kontoauszug_quer.jpg", "foto1_entgelt_exif6.jpg", "foto3_miete_exif3.jpg"), vm.state.value.pages.map { it.displayName })
         assertEquals(listOf(0, 0, 90), vm.state.value.pages.map { it.rotation })
 
         // Limit: 5 MB vorausgewählt; ungültige eigene Eingabe wird abgefangen, ohne zu exportieren
         clickButton("Weiter")
-        compose.onNode(hasText("5 MB") and hasClickAction()).assertIsSelected()
+        compose.onNode(hasText(keepUnitsTogether("5 MB")) and hasClickAction()).assertIsSelected()
         clickButton("Eigenes Limit")
         compose.onNode(hasText("Limit in MB", substring = true) and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText))
             .performTextReplacement("1.000")
@@ -167,13 +165,13 @@ class AppFlowTest {
         compose.onNodeWithText("Bitte eine Zahl zwischen 0,1 und 100 eingeben", substring = true).assertExists()
         assertEquals(Screen.SETTINGS, vm.state.value.screen)
         assertTrue(exportPdfs().isEmpty())
-        clickButton("5 MB")
+        clickButton(keepUnitsTogether("5 MB"))
         clickButton("PDF erstellen")
         waitForText("PDF ist fertig")
 
         val result = vm.state.value.result as ExportResult.Success
         val file = result.file
-        compose.onNodeWithText(resultLine(result.sizeBytes, result.limit, 3)).assertIsDisplayed()
+        compose.onNodeWithText(germanTexts().resultLine(result.sizeBytes, result.limit, 3)).assertIsDisplayed()
         compose.onNodeWithText(keepUnitsTogether("unter 5 MB · 3 Seiten"), substring = true).assertIsDisplayed()
         assertEquals(file.length(), result.sizeBytes)
         assertTrue(result.sizeBytes <= 4_900_000)
@@ -244,14 +242,14 @@ class AppFlowTest {
         compose.onNodeWithText("Die Datei ist beschädigt oder unvollständig.").assertIsDisplayed()
         compose.onNodeWithText("Alle anderen Fotos wurden hinzugefügt.").assertIsDisplayed()
         clickButton("OK")
-        waitForText("2 Seiten")
+        waitForText(keepUnitsTogether("2 Seiten"))
 
         clickButton("Weiter")
         clickButton("Eigenes Limit")
         compose.onNode(hasText("Limit in MB", substring = true) and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText))
             .performTextReplacement("0,1")
         clickButton("PDF erstellen")
-        waitForText("Erlaubt sind höchstens 0,1 MB")
+        waitForText(keepUnitsTogether("Erlaubt sind höchstens 0,1 MB"))
         compose.onNode(hasText("Teilen")).assertDoesNotExist()
         compose.onNode(hasText("Speichern")).assertDoesNotExist()
         compose.onNode(hasText("PDF ist fertig")).assertDoesNotExist()
@@ -260,7 +258,7 @@ class AppFlowTest {
 
         val tooLarge = vm.state.value.result as ExportResult.TooLarge
         assertEquals(1, tooLarge.suggestedLimitMb)
-        clickButton("Wenn das Portal mehr erlaubt: mit 1 MB erstellen")
+        clickButton(keepUnitsTogether("Wenn das Portal mehr erlaubt: mit 1 MB erstellen"))
         waitForText("PDF ist fertig")
         compose.onNodeWithText(keepUnitsTogether("unter 1 MB · 2 Seiten"), substring = true).assertIsDisplayed()
         val ok = vm.state.value.result as ExportResult.Success
@@ -271,7 +269,7 @@ class AppFlowTest {
     fun `Abbrechen waehrend der Erstellung raeumt auf, danach klappt ein neuer Versuch`() {
         clickButton("Fotos hinzufügen")
         answerPicker(TestDataSet.bildlastig)
-        waitForText("10 Seiten", timeoutMs = 120_000)
+        waitForText(keepUnitsTogether("10 Seiten"), timeoutMs = 120_000)
         clickButton("Weiter")
         clickButton("PDF erstellen")
         waitForText("PDF wird erstellt")
@@ -306,7 +304,7 @@ class AppFlowTest {
 
         clickButton("Fotos hinzufügen")
         answerPicker(listOf("foto1_entgelt_exif6.jpg", "screenshot_transparent.png"))
-        waitForText("2 Seiten")
+        waitForText(keepUnitsTogether("2 Seiten"))
         assertTrue(files.draftDir.path.contains("no_backup"))
         compose.waitUntil(10_000) { File(files.draftDir, "entwurf.json").let { it.exists() && it.readText().contains("screenshot_transparent.png") } }
 
@@ -320,7 +318,7 @@ class AppFlowTest {
     fun `Meine PDFs - bleibt nach Neu beginnen und Neustart, teilen, umbenennen, ansehen, loeschen`() {
         clickButton("Fotos hinzufügen")
         answerPicker(listOf("foto1_entgelt_exif6.jpg", "foto3_miete_exif3.jpg"))
-        waitForText("2 Seiten")
+        waitForText(keepUnitsTogether("2 Seiten"))
         clickButton("Weiter")
         clickButton("PDF erstellen")
         waitForText("PDF ist fertig")
@@ -400,14 +398,14 @@ class AppFlowTest {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         compose.runOnUiThread { activity.handleIncoming(multiple) }
-        waitForText("2 Seiten")
+        waitForText(keepUnitsTogether("2 Seiten"))
 
         val single = Intent(Intent.ACTION_SEND).apply {
             type = "image/jpeg"
             putExtra(Intent.EXTRA_STREAM, copyToGallery("foto3_miete_exif3.jpg"))
         }
         compose.runOnUiThread { activity.handleIncoming(single) }
-        waitForText("3 Seiten")
+        waitForText(keepUnitsTogether("3 Seiten"))
         // Defekte geteilte Datei wird einzeln gemeldet, wie bei der Fotoauswahl
         val broken = Intent(Intent.ACTION_SEND).apply {
             type = "image/jpeg"

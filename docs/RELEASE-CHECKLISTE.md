@@ -1,4 +1,4 @@
-# Release-Checkliste: kostenpflichtige App, 4,99 € (Google Play, Deutschland)
+# Release-Checkliste: kostenpflichtige App, 2,99 € / US$ 2.99 (Google Play)
 
 Stand der Recherche: 13.12.2026. Kennzeichnung:
 
@@ -25,7 +25,7 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   - Laut Google führt Google die Umsatzsteuer für Käufe in der EU ab; Preise in Deutschland sind Bruttopreise.
     **[prüfen]**
   - Eigene steuerliche Pflichten klären, etwa Gewerbe, Einkommensteuer, Kleinunternehmerregelung. **[recht]**
-- [ ] Servicegebühr von Google für den EWR (Anteil am Preis) prüfen und die Kalkulation zu 4,99 € danach rechnen.
+- [ ] Servicegebühr von Google für den EWR (Anteil am Preis) prüfen und die Kalkulation zu 2,99 € danach rechnen.
   **[prüfen]**
 
 ## B. Pflichtvorgaben von Google Play
@@ -73,8 +73,10 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 
 ## C. Kostenpflichtige App: Besonderheiten
 
-- [ ] Preis in der Play Console: **4,99 €** für Deutschland. Andere Länder bewusst ausschließen oder eigene Preise
-  festlegen. Start nur in Deutschland empfohlen, weil die App nur Deutsch kann.
+- [ ] Preis in der Play Console: **2,99 €** (Deutschland/Eurozone, Bruttopreis) und **US$ 2.99** (USA, Nettopreis
+  ohne Sales Tax). Für die übrigen Länder schlägt die Play Console umgerechnete Preise vor; diese einzeln prüfen
+  (glatte Preise, Kaufkraft) statt blind übernehmen. **[prüfen]**
+- [ ] Länder nur dort freischalten, wo die App eine geprüfte Übersetzung hat (siehe `STRATEGIE-INTERNATIONAL.md`).
 - [ ] Achtung:
   - Eine kostenpflichtige App kann später kostenlos werden, aber eine kostenlose App kann nicht nachträglich
     kostenpflichtig werden. **[prüfen]**

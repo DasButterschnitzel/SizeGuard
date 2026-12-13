@@ -59,8 +59,8 @@ class PdfLibrary(val root: File) {
      * Benennt die PDF um (Dateiname wird wie beim Erstellen bereinigt). Gibt den neuen Eintrag
      * zurück oder null, wenn das Umbenennen nicht geklappt hat.
      */
-    fun rename(entry: SavedPdf, newBaseName: String): SavedPdf? {
-        val newName = FileNames.sanitize(newBaseName)
+    fun rename(entry: SavedPdf, newBaseName: String, defaultBase: String = FileNames.DEFAULT_BASE): SavedPdf? {
+        val newName = FileNames.sanitize(newBaseName, defaultBase)
         if (newName == entry.name) return entry
         val dir = entry.file.parentFile ?: return null
         val target = File(dir, newName)

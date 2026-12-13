@@ -14,10 +14,25 @@
     <string name="add_more_photos">Weitere Fotos hinzufügen</string>
     <string name="importing">Fotos werden geladen …</string>
 
+    <!-- Zahlen und Einheiten. Zwischen Zahl und Einheit steht ein geschütztes Leerzeichen (\u00A0). -->
+    <string name="unit_mb">%1$s\u00A0MB</string>
+    <string name="unit_kb">%1$s\u00A0KB</string>
+    <plurals name="unit_bytes">
+        <item quantity="one">%1$s\u00A0Byte</item>
+        <item quantity="other">%1$s\u00A0Bytes</item>
+    </plurals>
+    <!-- Ergebniszeile: Größe · unter Limit · Seitenzahl -->
+    <string name="result_line">%1$s · unter %2$s · %3$s</string>
+    <!-- Seitenangaben in Vorschlägen („zum Beispiel Seiten 1–6 und Seiten 7–10") -->
+    <string name="page_single">Seite %1$d</string>
+    <string name="page_range">Seiten %1$d–%2$d</string>
+    <!-- Vorgabe für den Dateinamen (ohne .pdf); Sonderzeichen werden beim Speichern bereinigt. -->
+    <string name="default_file_name">Unterlagen</string>
+
     <!-- Seitenliste -->
     <plurals name="pages_count">
-        <item quantity="one">%d Seite</item>
-        <item quantity="other">%d Seiten</item>
+        <item quantity="one">%d\u00A0Seite</item>
+        <item quantity="other">%d\u00A0Seiten</item>
     </plurals>
     <string name="page_label">Seite %1$d</string>
     <string name="page_description">Seite %1$d von %2$d, %3$s</string>
@@ -58,9 +73,10 @@
     <string name="settings_title">PDF erstellen</string>
     <string name="limit_question">Wie groß darf die Datei höchstens sein?</string>
     <string name="limit_hint">Die Grenze steht meist direkt beim Upload-Feld des Portals.</string>
-    <string name="limit_mb">%1$d MB</string>
     <string name="limit_custom">Eigenes Limit</string>
     <string name="limit_custom_label">Limit in MB</string>
+    <!-- Einheit hinter dem Eingabefeld -->
+    <string name="unit_mb_label">MB</string>
     <string name="limit_custom_error">Bitte eine Zahl zwischen 0,1 und 100 eingeben, zum Beispiel 3,5.</string>
     <string name="file_name">Dateiname</string>
     <string name="file_name_will_be">Wird gespeichert als: %1$s</string>
@@ -126,7 +142,6 @@
     <string name="too_large_single">%1$s ist allein schon zu groß für dieses Limit. Ein Foto mit weniger Rand oder ein höheres Limit kann helfen.</string>
     <string name="too_large_no_lower">Die App macht die Bilder absichtlich nicht noch kleiner, damit die Schrift lesbar bleibt.</string>
     <string name="change_limit">Limit ändern</string>
-    <string name="split_and">%1$s und %2$s</string>
 
     <!-- Fehler -->
     <string name="error_title">Das hat nicht geklappt</string>

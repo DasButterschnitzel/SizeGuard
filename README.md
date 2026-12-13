@@ -115,7 +115,7 @@ Android-Gerät testbar.
   für Data Safety und Datenschutzerklärung, und ob ein Link nötig ist oder der Text in der App reicht.
 - [Store-Texte und Screenshot-Motive](docs/STORE-TEXTE.md)
 - [Prompts für App-Symbol und Funktionsgrafik (Nano Banana)](docs/STORE-GRAFIK-PROMPTS.md)
-- [Release-Checkliste (4,99 €)](docs/RELEASE-CHECKLISTE.md)
+- [Release-Checkliste (2,99 € / US$ 2.99)](docs/RELEASE-CHECKLISTE.md)
 - [Nutzertest: 15 Minuten, 5 Personen](docs/NUTZERTEST.md)
 - [Bibliotheken: Pflege, Lizenz, Kompatibilität](docs/BIBLIOTHEKEN.md)
 
