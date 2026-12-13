@@ -79,3 +79,46 @@ Die drei schlimmsten Probleme (das schädlichste zuerst):
 
 Fehlgeschlagene Prüfungen: keine harten. Endkarte ≥ 1,5 s knapp bestanden (der Preis ist ab ca. Beat 37,0 ruhig, das sind 1,5 s mit langsamer 2,5-%-Fahrt). Ebenfalls bestanden: Die Schnittbilder zeigen das neue Bild. Kein Schnitt öffnet auf ein leeres Bild außer der strukturellen Ausnahme Beat 36. Keine Lücke dauert über 4 s, es gibt eine Akzentfarbe und je Format ein eigenes Layout. Die Abweichungen von der Shotlist sind vertretbar (Kamerafahrt statt Schieben in Szene 6, Stempel statt Ausschnitt in Szene 7, 1,5 s statt 2 s Endkartenhalt wegen des Musikendes bei 36). Die deutschen Texte haben keine Tippfehler, die Zahlen sind jetzt durchgehend 4,7 MB. Unter 8 liegen Hook, Lesbarkeit und Sync (je 7).
 Urteil: ANOTHER ROUND
+
+## Round 5 (unabhängige Prüfung)
+| hook | read | motion | variety | brand | sync | min |
+|  8   |  8   |   8    |    8    |   8   |  8   |  8  |
+
+Belege:
+- Hook: Bild 0 zeigt in beiden Formaten „Das Portal“ und die Dokumentfotos im Flug, der Satz steht nach 0,75 s. Im 16x9 ist der Stau weg: Die Pille endet bei y 607, die Karten liegen bei y 695–1040 (88 px Luft, alles im Bild). Rest: Der Widerspruch (15,6 MB gegen 5 MB) kommt erst ab 2,3 s. Das ist vertretbar, weil der Szenenwechsel (Beat 3,5–4,1) auf dem Taktanfang Beat 4 liegt, dem stärksten Kick des Intros.
+- Lesbarkeit: Alle Texte im 9x16 liegen im sicheren Bereich (Überschriften bis x 826, Name auf der Endkarte x 281–799, „Für Android“ x 395–685 bei y 1373–1412). „Für Android“ ist jetzt weiß mit 52 px und auch auf den Handy-Bögen lesbar. Über den Rand ragen nur Flächen ohne Text: die gehobenen Karten (x 50–933, auf Beat 18 bis 957) und die zweite Chip-Reihe (bis x 939), siehe Problem 3.
+- Bewegung: Die Schnittbilder 16, 22, 24 und 30 zeigen das neue Bild, auf Beat 24 ist keine Schliere mehr zu sehen, und Chip 1 ist auf Beat 31 schon sichtbar (ca. 30 %). Die Kamerafahrt in Szene 6 steht ruhig. Im 9x16 bleibt die Handy-Oberkante bei y ≈ 460 unter der Überschrift, im 16x9 rückt das Handy nach links neben die Überschrift (ca. 105 px Abstand). Rest: Die Preispille federt auf der Endkarte nach (Problem 2).
+- Abwechslung: Typo-Hook mit Kartenfächer, Größenbalken, drei Hebungen, Kamerafahrt, Stempel, Chips und Logo-Aufbau, Abgänge nach oben, links und unten. Das Handy steht im 9x16 von Beat 8 bis 35 auf derselben x-Position und wechselt nur die Höhe (23,2 und 29,6).
+- Marke: Es gibt nur echte Bildschirme und Ausschnitte daraus, ein Grün (#23933F), Inter Display und Inter, und die Zahlen stimmen (4,7 MB · 7 Seiten, 3 PDFs · 7,4 MB). Name und Claim passen zur App (`app_name` = „Sizeguard“, Claim „Passt ins Portal.“). Der Name ist laut `BRAND` und STRATEGIE-INTERNATIONAL.md aber nur vorläufig geprüft (gleichnamige Shopify-App „SizeGuard“, Risiko „mittel“, Plan B „Slimpage“), und auf der Endkarte steht er kleiner als das Bildzeichen (Problem 1).
+- Sync: 26 von 29 Treffern liegen innerhalb von 20 ms (Median 1,8 ms). Die drei Ausreißer sind weich einsetzende Whooshes (Beat 3,75, 7,6 und 26,2 mit +20,7 ms). Die Haken-Glocke auf Beat 37 steht allein in der leisen Musik (−22 dB) und ist im Onset-Verlauf bei 18,5 s als eigener Ausschlag zu sehen (−0,9 ms). −14,0 LUFS, −1,2 dBTP.
+
+Die drei schlimmsten Probleme (das schädlichste zuerst):
+1. [Beat 36–40, beide Formate] Auf der Endkarte ist der Name das schwächste Element. Im 9x16 ist „Sizeguard“ 518 px breit (x 281–799, Schrift 112 px), das Bildzeichen darüber 737 px (x 157–894). Im 16x9 sitzt der Block links der Mitte: Er reicht von x 159 bis 1508, seine Mitte liegt also bei x 834 statt 960 (links 159 px Rand, rechts 412 px). Dazu ist der Name markenrechtlich nur vorläufig geprüft. -> Das Bildzeichen kennt noch niemand. Das einzige neue Wort, das hängen bleiben soll, steht in zweiter Reihe, und im 16x9 wirkt die Schlusskarte schief. -> LÖSUNG: In `endCard()` wird `Math.min(P ? 112 : 124, M.fitSize(ctx, BRAND.name, 800, DISPLAY, e.maxW, 140, -0.02))` zu `Math.min(P ? 150 : 140, M.fitSize(ctx, BRAND.name, 800, DISPLAY, e.maxW, 160, -0.02))`, und `const yClaim = e.ty + ts * 1.45` wird zu `const yClaim = e.ty + size * 0.83`. Das ergibt heute im 9x16 dieselben 93 px, und bei 150 px Schrift bleibt unter dem „g“ Luft zum Claim. Im 9x16 wird der Name dann etwa 690 px breit, fast so breit wie das Bildzeichen, und „Für Android“ endet bei y ≈ 1450, noch im sicheren Bereich. Im 16x9 rücken `L.end.lx` von 500 auf 590, `L.end.tx` von 930 auf 1020 und `L.end.ty` von 520 auf 480. Der Block liegt dann mittig (etwa x 260–1660), der Text auf Höhe des Bildzeichens. Veröffentlicht wird erst nach der professionellen Markenrecherche. Fällt sie negativ aus, genügt es, `BRAND.name` zu ändern und neu zu rendern.
+2. [Beat 36,2–37,5, beide Formate] Die Preispille läuft auf `SPRING.bouncy` und federt noch, wenn der Haken landet. Auf Beat 37 ist sie im 9x16 erst 513 statt 547 px breit (94 %, um die 2,5-%-Fahrt bereinigt), ruhig (±3 %) erst ab ca. 37,3. Mein Wert aus Runde 4 („Preis ab 37,0 ruhig“) war zu optimistisch. Mit dem Haken (ab 37,0, Spitze 1,24 bei ca. 37,4) steht die Karte nur etwa 1,35 s wirklich still. Die 1,5-s-Prüfung besteht nur, wenn der Nachfeder-Rest als ruhig zählt. -> Am Schluss bewegen sich zwei Dinge zugleich, der Haken verliert seinen Solo-Moment, und die Prüfung hängt an einer Auslegung. -> LÖSUNG: In `endCard()` wird `const k3 = springU(u, 36.2, SPRING.bouncy)` zu `const k3 = springU(u, 36.2, SPRING.snappy)`. Die Pille steht dann ab ca. 36,7 (2 % Überschwingen). Name, Claim, Preis und Plattform sind 1,65 s ruhig, und der Haken mit der Glocke auf 37,0 ist der einzige späte Akzent.
+3. [Beat 12,4–35,4, 9x16] Die gehobenen Karten (Seite 2, Grenze, Ergebnis) reichen in Ruhe von x 50 bis 933, beim Überschwingen auf Beat 18 bis x 957. Die zweite Chip-Reihe („Ohne Abo“, „Ohne Werbung“) endet bei x 939. Die Texte liegen innen, aber die Flächen ragen über den sicheren Bereich x 72–930. -> Auf Reels und TikTok liegt rechts die Knopfleiste. Dort werden die Kartenkanten und das Ende von „Ohne Werbung“ angeschnitten, und das Bild wirkt an der rechten Kante eng. -> LÖSUNG: Im 9x16 wird `lift: { x: 72, w: 840 }` zu `lift: { x: 111, w: 780 }`. Die Mitte bleibt bei x ≈ 500, in Ruhe liegt die Karte bei x ≈ 91–911, an der Spitze bei ≈ 79–923. `chips` geht von `h: 112, size: 50` auf `h: 104, size: 46` (wie im 16x9), und die zweite Reihe endet dann bei ca. x 875.
+
+Fehlgeschlagene Prüfungen: keine. Endkarte ≥ 1,5 s knapp bestanden: Name und Claim stehen ab ca. Beat 36,7, die Pille federt bis ca. 37,3 mit höchstens 6 % nach, und der Haken auf 37,0 ist ein einzelner Akzent (Problem 2 macht das eindeutig). Ebenfalls bestanden: keine Standard-Klischees, keine Lücke über 4 s (die längste dauert etwa 2 s, Beat 8–12 und 18–22), kein Schnitt auf ein leeres Bild oder einen Blitz (einzige strukturelle Ausnahme ist Beat 35,6–36, nur das Logo-Blatt im Flug), eine Akzentfarbe (#23933F), eigenes Layout je Format. Die Abweichungen von der Shotlist sind vertretbar (die Endkarte steht 2 s im Bild, davon etwa 1,65 s lesbar ruhig). Die deutschen Texte haben keine Tippfehler, die Zahlen sind durchgehend 4,7 MB. Außerhalb des Films bleibt eine Bedingung: Vor der Veröffentlichung muss die Markenrecherche zu „Sizeguard“ vorliegen.
+Urteil: READY
+
+## Nach Runde 5: umgesetzte Feinschliffe (vor dem Endrender)
+
+Das Urteil war READY. Die drei genannten Probleme wurden trotzdem vor dem Endrender behoben:
+
+1. **Endkarte:** Der Name ist größer (9x16 150 px, 16x9 140 px), und der Claim richtet sich nach der Namensgröße. Im 16x9
+   liegt der Block jetzt mittig (`end.lx` 590, `end.tx` 1020, `end.ty` 480).
+2. **Preis-Pille:** Sie nutzt jetzt `SPRING.snappy` statt `bouncy`. Ab Beat 37 bewegt sich nur noch der Haken.
+3. **Rand im 9x16:** Die gehobenen Karten sind auf x 111, Breite 780 gesetzt, die Chips auf 104 px Höhe und 46 px Schrift.
+   Die zweite Chip-Reihe endet bei etwa x 886 (sichere Grenze 930).
+
+**Folgefehler und Korrektur:** Durch den größeren Namen federte das weiße Dokumentblatt des Logos bei 18,1 s
+in den weißen Namen hinein. Deshalb steht im 9x16 das Logo jetzt höher (`end.ly` 665) und der Name tiefer (`end.ty` 1130).
+Die Kante des Blatts berührt den Namen nur noch in einem einzigen Bild. Der tiefste Text („Für Android“) endet bei
+y 1477, die sichere Grenze liegt bei 1490.
+
+**Geprüft mit:**
+- Standbildern bei 9,0 / 16,6 / 17,4 / 19,5 / 19,8 s;
+- Streifen 17,9–18,9 s für beide Formate;
+- Streifen 17,95–18,3 s und 18,05–18,25 s für 9x16.
+
+Eine erneute unabhängige Bewertung nach diesen Änderungen gab es **nicht**. Die Werte aus Runde 5 (alle 8) beziehen
+sich auf den Stand davor.

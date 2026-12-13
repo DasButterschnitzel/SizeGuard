@@ -75,9 +75,9 @@ const L = FORMAT.pick({
     cards: { cx: 540, cy: 790, h: 400, dx: 112 }, cardsHook: { cx: 540, cy: 1330, h: 300, dx: 100 },
     meter: { x: 72, y: 1200, w: 936, num: 112 },
     meter2: { x: 102, y: 862, w: 876, num: 96 },
-    lift: { x: 72, w: 840 }, liftY: { ziehen: 700, limit: 590, result: 470 },
-    chips: { x: 72, y: 526, h: 112, gap: 20, size: 50, cols: 2, colGap: 22 },
-    end: { lx: 540, ly: 700, lw: 760, tx: 540, ty: 1100, align: 'center', maxW: 858 },
+    lift: { x: 111, w: 780 }, liftY: { ziehen: 700, limit: 590, result: 470 },
+    chips: { x: 72, y: 526, h: 104, gap: 20, size: 46, cols: 2, colGap: 22 },
+    end: { lx: 540, ly: 665, lw: 760, tx: 540, ty: 1130, align: 'center', maxW: 858 },
   },
   '16x9': {
     hx: 110, hTop: 150, hSize: 118, hLine: 128, panOut: 1150,
@@ -88,7 +88,7 @@ const L = FORMAT.pick({
     meter2: { x: 140, y: 712, w: 760, num: 96 },
     lift: { x: 110, w: 820 }, liftY: { ziehen: 380, limit: 330, result: 340 },
     chips: { x: 110, y: 470, h: 104, gap: 22, size: 46, cols: 2, colGap: 22 },
-    end: { lx: 500, ly: 540, lw: 660, tx: 930, ty: 520, align: 'left', maxW: 860 },
+    end: { lx: 590, ly: 540, lw: 660, tx: 1020, ty: 480, align: 'left', maxW: 860 },
   },
 });
 
@@ -525,7 +525,7 @@ function endCard(ctx, u) {
   const z = 1 + 0.025 * prog(u, 36.5, 40);          // ganz langsame Fahrt, damit das Standbild lebt
   ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
   logoBuild(ctx, u, 35.75, e.lx, e.ly, e.lw);
-  const size = Math.min(P ? 112 : 124, M.fitSize(ctx, BRAND.name, 800, DISPLAY, e.maxW, 140, -0.02));
+  const size = Math.min(P ? 150 : 140, M.fitSize(ctx, BRAND.name, 800, DISPLAY, e.maxW, 160, -0.02));
   const k1 = springU(u, 36.0, SPRING.snappy);
   if (k1 > 0) {
     ctx.save(); ctx.beginPath(); ctx.rect(0, e.ty - size * 1.1, W, size * 1.4); ctx.clip();
@@ -533,7 +533,7 @@ function endCard(ctx, u) {
     ctx.restore();
   }
   const ts = P ? 64 : 60;
-  const yClaim = e.ty + ts * 1.45;
+  const yClaim = e.ty + size * 0.83;
   const k2 = springU(u, 36.1, SPRING.snappy);
   if (k2 > 0) {
     ctx.save(); ctx.globalAlpha = clamp(k2 * 2);
@@ -541,7 +541,7 @@ function endCard(ctx, u) {
     ctx.restore();
   }
   // Preis als Pille, darunter die Plattform
-  const k3 = springU(u, 36.2, SPRING.bouncy);      // kommt mit dem Impact, ohne eigenen Klang
+  const k3 = springU(u, 36.2, SPRING.snappy);      // kommt mit dem Impact, ohne eigenen Klang
   if (k3 > 0) {
     const ps = P ? 64 : 56;
     const pf = font(ps, 700, UI);
