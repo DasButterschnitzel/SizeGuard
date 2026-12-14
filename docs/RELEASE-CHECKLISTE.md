@@ -106,9 +106,8 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   ein Anwalt über die Anmeldung (Vorschlag der Recherche: Unionsmarke, Klassen 9 und 42). **[recht]**
 - [ ] Ausweichname, falls „Sizeguard“ doch blockiert ist: Slimpage. Dann `app_name`, Teilen-Label,
   `marketing/brand/brand.json`, Video (`BRAND` in `marketing/promo/film.js`) und Store-Texte ändern.
-- [x] **`applicationId` = `media.butterweich.sizeguard`** (umgekehrte Domain butterweich.media, auf der Website und
-  E-Mail liegen). Nach dem ersten Upload nicht mehr änderbar. Unter butterweiche.media (mit „e“) war am 14.12.2026
-  nichts erreichbar; falls doch diese Domain gemeint ist: vor dem ersten Upload in `app/build.gradle.kts` ändern.
+- [x] **`applicationId` = `media.butterweich.sizeguard`** (umgekehrte Domain der Firma butterweich.media, dort liegen
+  Website und E-Mail). Vom Inhaber bestätigt am 14.12.2026. Nach dem ersten Upload nicht mehr änderbar.
 - [ ] **Datenschutzerklärung im Netz veröffentlichen.** Vorbereitet als Entwurf „Sizeguard Datenschutz (App)“ im
   Lovable-Projekt „Butterweich Media Studio“: `/sizeguard/datenschutz` (DE) und `/sizeguard/privacy` (EN), Text wie in
   der App. Vorher Straße und Hausnummer eintragen und die Hinweise in eckigen Klammern klären **[recht]**, dann Entwurf

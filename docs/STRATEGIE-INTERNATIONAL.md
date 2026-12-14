@@ -43,7 +43,7 @@ Stand: 13.12.2026.
   - Die `applicationId` muss vor der ersten Veröffentlichung feststehen.
 - **Sprachen:**
   - Welle 1: en (wird Standard), de, es, pt-BR, fr, it, id.
-  - Welle 2: nl, pl, tr (schon übersetzt, Muttersprachler fehlen), ja, ko, hi, ar, zh-Hant, vi, th, he.
+  - Welle 2: nl, pl, tr (schon übersetzt und KI-lektoriert), ja, ko, hi, ar, zh-Hant, vi, th, he.
   - Russisch nicht: Bezahl-Apps sind dort gesperrt.
 - **Größte Risiken:**
   - Die Nische ist voll und wird schnell kopiert.
@@ -210,7 +210,7 @@ Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben,
 - TMview, EUIPO eSearch, UKIPO und WIPO Global Brand Database waren nicht erreichbar.
 - USPTO lag außerhalb der Freigabe. US-Marken sind nur indirekt über Justia und Markinton betrachtet.
 - Nationale Register von ES, FR, IT, PL, TR, Benelux, PT, BR, IN, JP und KR wurden nicht abgefragt.
-- Die Sprachprüfung lief ohne Muttersprachler.
+- Die Sprachprüfung der Namen lief über Wörterbuch- und Webquellen (eigene Einschätzung, siehe `recherche/NAMEN.md`).
 
 > **Die Markenprüfung ist ausdrücklich vorläufig und keine Rechtsberatung.** Vor der Festlegung braucht es eine professionelle Markenrecherche: Klassen 9 und 42, EU, UK, US sowie die Startländer von Welle 1 (mindestens BR und ID) und TR/PL, falls diese Sprachen kommen. Danach entscheidet eine Anwältin oder ein Anwalt, ob angemeldet wird.
 
@@ -233,11 +233,11 @@ Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben,
 
 **Ausgangslage:**
 - Laut `docs/UEBERSETZUNG.md` ist die App inzwischen in 10 Sprachen übersetzt: en (Standard in `values/`), de, es, fr, id (Ordner `values-in`), it, nl, pl, pt-BR, tr.
-- Übersetzt und lektoriert hat jeweils eine **KI**, ohne Muttersprachler und ohne Juristen. Niederländisch ist als „muss ein Mensch prüfen“ markiert.
+- Übersetzt und lektoriert hat jeweils eine **KI** (Vorgabe: nur KI-Übersetzung und KI-Lektorat, kein Budget für menschliche Übersetzer). Sprachliche Fragen entscheidet das KI-Lektorat. Rechtliche Begriffe im Datenschutztext sind als **[recht]** markiert und nicht geprüft.
 - Store-Texte sind noch nicht übersetzt.
 - Dass Englisch Standard sein muss, deckt sich mit Google: Fehlt eine Zeichenkette in der Standarddatei, stürzt die App bei nicht unterstützten Sprachen ab ([Android](https://developer.android.com/guide/topics/resources/localization)).
 
-### Welle 1: zum Start, jeweils mit Muttersprachler-Lektorat
+### Welle 1: zum Start, jeweils mit KI-Lektorat und Längentest
 
 | Sprache | Android-Ordner | Store-Codes | Begründung |
 |---|---|---|---|
@@ -267,7 +267,7 @@ Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben,
 - **Lektorat durch Menschen:** über die Play Console bestellbar, ab etwa 0,07 USD pro Wort (Suchauszug, [Übersetzungsdienste](https://play.google.com/console/about/translationservices/)).
   - Umfang laut Zählung im Repo: rund 1.030 Wörter App-Texte plus etwa 360 Wörter Store-Beschreibung.
   - Daraus ergeben sich grob 100 USD pro Sprache (eigene Rechnung). Das sind rund 50 Verkäufe pro Sprache.
-- **Maschinelle Übersetzung** gibt es in der Play Console gratis (Gemini für App-Texte, Store-Eintrag in 29 Sprachen). Kein Mensch prüft sie, deshalb nur als Entwurf nutzen ([Play-Hilfe](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en), [Android-Blog](https://developer.android.com/blog/posts/notes-from-google-play-a-look-back-at-the-tools-that-powered-your-growth-in-2025)).
+- **Maschinelle Übersetzung** gibt es in der Play Console gratis (Gemini für App-Texte, Store-Eintrag in 29 Sprachen). Sie ist ungeprüft, deshalb nur als Entwurf nutzen und danach durch das eigene KI-Lektorat schicken ([Play-Hilfe](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en), [Android-Blog](https://developer.android.com/blog/posts/notes-from-google-play-a-look-back-at-the-tools-that-powered-your-growth-in-2025)).
 - **Datenschutztext:** je Land rechtlich prüfen lassen (DSGVO, LGPD in Brasilien, KVKK in der Türkei). Die Platzhalter `[Vor Veröffentlichung …]` stehen noch in allen Sprachen.
 - **Sprachwahl in der App:** `generateLocaleConfig = true`. Sprachen aus Bibliotheken über `androidResources.localeFilters` filtern. `resourceConfigurations` ist laut Gegenprüfung ab AGP 8.8 veraltet.
 - **Zahlen:**
@@ -368,7 +368,7 @@ Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben,
 - Längen per Skript nachgezählt.
 - Muster für den Titel: „Marke: Fotos → kleine PDF“.
 - Muster für die Kurzbeschreibung: Fotos → eine lesbare PDF + unter deinem Upload-Limit + offline / ohne Konto oder Abo.
-- **Alle nicht-deutschen Texte sind Entwürfe für das Muttersprachler-Lektorat.**
+- **Alle nicht-deutschen Texte sind KI-Entwürfe.** Vor dem Start lektoriert sie ein unabhängiges KI-Lektorat wie die App-Texte.
 
 | Sprache | Titel (Zeichen) | Kurzbeschreibung (Zeichen) |
 |---|---|---|
@@ -379,7 +379,7 @@ Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben,
 | fr | Sizeguard : photos en PDF (25) | Vos photos en un PDF lisible sous la limite d'envoi. Hors ligne, sans compte. (77) |
 | it | Sizeguard: foto in PDF leggero (30) | Foto in un PDF leggibile sotto il limite di caricamento. Offline, senza account. (80) |
 | id | Sizeguard: Foto ke PDF Kecil (28) | Foto jadi satu PDF yang terbaca di bawah batas unggah. Offline, tanpa akun. (75) |
-| ja / ko (Welle 2) | Sizeguard: 写真をPDFに 容量制限内 (24) / Sizeguard: 사진 PDF 변환 용량 줄이기 (27) | erst mit Muttersprachler |
+| ja / ko (Welle 2) | Sizeguard: 写真をPDFに 容量制限内 (24) / Sizeguard: 사진 PDF 변환 용량 줄이기 (27) | erst mit KI-Lektorat |
 
 ### Beschreibung
 
@@ -447,7 +447,7 @@ Jede Sprache bekommt eigene Screenshots, weil Text auf den Bildern steht ([Best 
 | **Noch nie auf einem echten Gerät gelaufen** | hoch | Gerätetest als Blocker; geschlossener Test mit Lizenztestern |
 | KB-Ziele scheitern an der festen 2000-px-Untergrenze (Indonesien, Indien) | mittel | Zuschnitt und eine Untergrenze relativ zur Dokumentgröße. Die Untergrenze nie stillschweigend senken |
 | Marke: identischer Name „SizeGuard“ als Shopify-Software | mittel | professionelle Recherche vor `applicationId` und Listing; Slimpage als Plan B |
-| Übersetzungen nur von der KI lektoriert; Datenschutztext ungeprüft | hoch | Muttersprachler je Sprache, Rechtsprüfung je Land; Platzhalter füllen |
+| Übersetzungen nur von der KI lektoriert; Datenschutztext ungeprüft | hoch | zwei getrennte KI-Durchgänge je Sprache, automatischer Längentest bei 200 % Schrift; Rechtsprüfung je Land **[recht]**; Platzhalter füllen |
 | Raubkopien ohne Lizenzprüfung | gering bis mittel | bei 2,99 akzeptieren; LVL und automatischen Schutz testen |
 | Gebühren- und Steuerannahmen (Netto ≈ 2,14 €) | gering | mit der ersten Auszahlung abgleichen |
 | Unbekannte Marke mit 0 Bewertungen gegen Millionen (CamScanner US 2.013.093) | hoch | Nische statt Breite; Beratungsstellen und Communitys gezielt mit Promo-Codes ansprechen (Einschätzung) |
@@ -463,7 +463,7 @@ Was niemand belegen konnte und vor bzw. nach dem Start zu klären ist:
 | Marken Sizeguard / Slimpage in TMview, EUIPO, UKIPO, WIPO, USPTO und den nationalen Registern (BR, ID, IN, JP, KR, TR, PL …) | nicht abfragbar | Markenanwalt, Klassen 9/42 | **vor** `applicationId` und Listing |
 | Inhaber von sizeguard.com; Markenstatus der Shopify-App „SizeGuard“ | unbekannt | Recherche durch den Anwalt | vor dem Start |
 | iTunes-Treffer Sizeguard in gb, Slimpage in jp | Rate-Limit | erneut abfragen | vor dem Start |
-| Sprachliche Wirkung der Namen in ja, ko, id, hi, it, pl, tr | ohne Muttersprachler | je ein Muttersprachler | vor dem Start |
+| Sprachliche Wirkung der Namen in ja, ko, id, hi, it, pl, tr | nur Wörterbuch- und Webquellen | KI-Lektorat je Sprache | vor dem Start |
 | Funktioniert LVL bzw. „automatischer Schutz“ ohne INTERNET, und ändert er das Manifest? | unklar | Build-Test, `aapt2 dump permissions` | nach Version 1 |
 | ML Kit Document Scanner: Manifest und Telemetrie | unklar (PDF Ready nennt Diagnosedaten) | nicht im Normal-Build einsetzen | – |
 | Billing ohne INTERNET; ob Google ältere Billing-Versionen (5.2.1) noch zulässt | nicht dokumentiert bzw. nicht recherchiert | nicht nötig, solange wir Kauf-App bleiben | – |
@@ -528,7 +528,7 @@ Was niemand belegen konnte und vor bzw. nach dem Start zu klären ist:
 | 3 | Automatisch auf mehrere PDFs aufteilen („Teil 1 von 2“, jeder Teil gemessen) | PDFyes (iOS, 2,99 $) kann es. Der Planer berechnet die Gruppen heute schon, die App schlägt sie aber nur vor. Aus der ehrlichen Absage wird so eine Lösung mit einem Tipp. | M | ja |
 | 4 | Seitenformat A4 / US Letter / an Foto anpassen, Standard nach Region | Heute nur A4. USA und Kanada sind Englisch-Märkte in Welle 1; Konkurrenten wie Convenient & Easy, Lufick und EveryBit bieten Seitenformate. | S | ja |
 | 5 | Foto direkt aufnehmen über die System-Kamera (ohne eigene Kamera-Berechtigung) | Alle Scanner bieten eine Kamera. Der schnellste Weg ohne neue Berechtigung und ohne Play-Dienste. Einschätzung, das Verhalten ohne CAMERA-Berechtigung per Test prüfen. | S | ja |
-| 6 | Lokalisierung für Welle 1 fertigstellen: Muttersprachler-Lektorat, Indonesisch neu, In-App-Sprachwahl (generateLocaleConfig), Zahlen nach Locale, lokalisierte Store-Screenshots | Die 9 bestehenden Sprachen hat nur eine KI lektoriert. Direkte Konkurrenten wie PDFyes und SizeProof gibt es oft nur auf Englisch. Ohne lokalisierte Grafiken zeigt Play die Bilder der Standardsprache. | M | ja |
+| 6 | Lokalisierung für Welle 1 fertigstellen: KI-Lektorat mit Längentest, Indonesisch neu, In-App-Sprachwahl (generateLocaleConfig), Zahlen nach Locale, lokalisierte Store-Screenshots | Die 9 bestehenden Sprachen hat nur eine KI lektoriert. Direkte Konkurrenten wie PDFyes und SizeProof gibt es oft nur auf Englisch. Ohne lokalisierte Grafiken zeigt Play die Bilder der Standardsprache. | M | ja |
 | 7 | KB-Ziele (100/200/500 KB) und Ausweis-/Karten-Modus mit Lesbarkeits-Untergrenze relativ zur Dokumentgröße nach dem Zuschnitt | Formularportale in Indonesien (≤ 1000 KB, KTP ≤ 200 KB) und Indien (1 MB). Mit der festen 2000-px-Untergrenze kommt bei mehreren Seiten oft eine Absage. Hypothese, vor dem Bau mit OCR messen. | M | ja |
 | 8 | Graustufen- und Dokumentfilter (Graustufen-JPEG in der PDF) | Clear Scan, EveryBit und CamScanner haben ihn. Möglicherweise kleinere Dateien bei gleicher Lesbarkeit, das ist eine ungetestete Hypothese. Vorher mit tools/lesbarkeit.py messen. | M | ja |
 | 9 | Vorhandene PDF unter das Limit bringen (gescannte PDFs per PdfRenderer neu rastern, gleiche Qualitätsleiter) | Große Nachfrage: SmartApps38 10 Mio.+, pdfcompressor 5 Mio.+, Mansu Tech mit Zielgröße. Gleiche Kernlogik. Bei Text-PDFs ehrlich warnen, dass sie gerastert werden. | L | ja |

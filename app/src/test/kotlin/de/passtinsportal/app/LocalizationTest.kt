@@ -89,6 +89,21 @@ class LocalizationTest {
     }
 
     @Test
+    fun `Beispielzahlen im Fehlertext folgen dem Dezimalzeichen der Region`() {
+        assertEquals(
+            "Please enter a number between 0.1 and 100, for example 3.5.",
+            texts(Locale.US).customLimitError(),
+        )
+        assertEquals(
+            "Bitte eine Zahl zwischen 0,1 und 100 eingeben, zum Beispiel 3,5.",
+            texts(Locale.GERMANY).customLimitError(),
+        )
+        // Spanien schreibt 3,5, Mexiko 3.5 – beide aus demselben Ordner values-es.
+        assertEquals("Escribe un número entre 0,1 y 100 (por ejemplo, 3,5).", texts(Locale.forLanguageTag("es-ES")).customLimitError())
+        assertEquals("Escribe un número entre 0.1 y 100 (por ejemplo, 3.5).", texts(Locale.forLanguageTag("es-MX")).customLimitError())
+    }
+
+    @Test
     fun `jede Sprache lädt ihre eigenen Texte`() {
         val tags = listOf("en-US", "de-DE", "es-ES", "fr-FR", "id-ID", "it-IT", "nl-NL", "pl-PL", "pt-BR", "tr-TR")
         val loaded = tags.associateWith { string(Locale.forLanguageTag(it), R.string.default_file_name) }

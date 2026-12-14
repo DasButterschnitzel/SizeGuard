@@ -82,7 +82,7 @@
     <string name="limit_custom_label">Limite em MB</string>
     <!-- Unidade depois do campo de entrada -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Digite um número entre 0,1 e 100 (por exemplo, 3,5).</string>
+    <string name="limit_custom_error">Digite um número entre %1$s e %2$s (por exemplo, %3$s).</string>
     <string name="file_name">Nome do arquivo</string>
     <string name="file_name_will_be">Será salvo como: %1$s</string>
     <string name="create_pdf">Criar PDF</string>
@@ -140,7 +140,7 @@
     <string name="deleted">Excluído: %1$s</string>
 
     <!-- Grande demais -->
-    <string name="too_large_title">Grande demais</string>
+    <string name="too_large_title">Arquivo grande demais</string>
     <string name="too_large_text">Mesmo com a menor qualidade ainda bem legível, o PDF terá pelo menos %1$s. O máximo permitido é %2$s.</string>
     <string name="too_large_options">O que você pode fazer:</string>
     <string name="too_large_option_limit">Se o portal permitir mais: criar com %1$s</string>
@@ -211,12 +211,12 @@ sascha.becker@butterweich.media</string>
     <string name="crop_detected">Bordas do papel encontradas. Confira os cantos.</string>
     <string name="crop_not_detected">Nenhuma borda clara do papel encontrada. Arraste os cantos manualmente.</string>
     <string name="crop_invalid">Os cantos precisam formar uma figura de quatro lados, sem linhas que se cruzem.</string>
-    <string name="crop_detect">Buscar bordas</string>
+    <string name="crop_detect">Detectar bordas</string>
     <string name="crop_whole">Foto inteira</string>
     <string name="crop_apply">Aplicar</string>
     <string name="crop_load_failed">Não é possível abrir esta foto para recortar.</string>
     <string name="page_cropped">Recortada</string>
-    <string name="auto_crop_all">Recortar todas as páginas automaticamente</string>
+    <string name="auto_crop_all">Recorte automático de todas as páginas</string>
     <string name="auto_crop_running">Procurando as bordas do papel…</string>
     <plurals name="auto_crop_done">
         <item quantity="one">%1$d de %2$d página recortada. Toque em uma página para conferir.</item>

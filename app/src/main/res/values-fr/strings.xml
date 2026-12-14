@@ -82,7 +82,7 @@
     <string name="limit_custom_label">Limite en Mo</string>
     <!-- Einheit hinter dem Eingabefeld -->
     <string name="unit_mb_label">Mo</string>
-    <string name="limit_custom_error">Saisissez un nombre entre 0,1 et 100, par exemple 3,5.</string>
+    <string name="limit_custom_error">Saisissez un nombre entre %1$s et %2$s, par exemple %3$s.</string>
     <string name="file_name">Nom du fichier</string>
     <string name="file_name_will_be">Sera enregistré sous\u00A0: %1$s</string>
     <string name="create_pdf">Créer le PDF</string>
@@ -181,7 +181,7 @@
     <string name="privacy_sharing">Uniquement si vous choisissez vous-même «\u00A0Partager\u00A0» ou «\u00A0Enregistrer\u00A0» – et uniquement vers la destination que vous sélectionnez à ce moment-là. Le fournisseur concerné est responsable du traitement qui y est effectué.</string>
     <string name="privacy_purchase_heading">Achat</string>
     <string name="privacy_purchase">L\'achat s\'effectue via Google Play. Les règles de confidentialité de Google s\'y appliquent. [À vérifier et compléter avant la publication\u00A0: quelles données de commande Google nous transmet.]</string>
-    <string name="privacy_rights_heading">Vos droits et nous contacter</string>
+    <string name="privacy_rights_heading">Vos droits et contact</string>
     <string name="privacy_rights">L\'application elle-même ne nous transmet aucune donnée. Pour toute question sur la protection des données, voir «\u00A0Responsable du traitement\u00A0». Vous pouvez également introduire une réclamation auprès d\'une autorité de contrôle de la protection des données. [Avant la publication\u00A0: faire vérifier juridiquement et compléter.]</string>
     <string name="privacy_controller_heading">Responsable du traitement</string>
     <string name="privacy_controller">Sascha Becker, Butterweich.Media
@@ -208,21 +208,21 @@ sascha.becker@butterweich.media</string>
     <string name="crop_action">Recadrer</string>
     <string name="crop_hint">Faites glisser les quatre coins sur ceux de la feuille. La page sera redressée.</string>
     <string name="crop_detected">Bords de la feuille détectés. Vérifiez les coins.</string>
-    <string name="crop_not_detected">Aucun bord de feuille net détecté. Faites glisser les coins vous-même.</string>
+    <string name="crop_not_detected">Impossible de détecter clairement les bords de la feuille. Faites glisser les coins vous-même.</string>
     <string name="crop_invalid">Les coins doivent former un quadrilatère dont les côtés ne se croisent pas.</string>
     <string name="crop_detect">Détection auto</string>
     <string name="crop_whole">Photo entière</string>
     <string name="crop_apply">Appliquer</string>
     <string name="crop_load_failed">Impossible d\'ouvrir cette photo pour la recadrer.</string>
     <string name="page_cropped">Recadrée</string>
-    <string name="auto_crop_all">Recadrer automatiquement toutes les pages</string>
+    <string name="auto_crop_all">Recadrage automatique de toutes les pages</string>
     <string name="auto_crop_running">Recherche des bords de feuille…</string>
     <plurals name="auto_crop_done">
         <item quantity="one">Page recadrée\u00A0: %1$d sur %2$d. Appuyez sur la page pour la vérifier.</item>
         <item quantity="other">Pages recadrées\u00A0: %1$d sur %2$d. Appuyez sur une page pour la vérifier.</item>
         <item quantity="many">Pages recadrées\u00A0: %1$d sur %2$d. Appuyez sur une page pour la vérifier.</item>
     </plurals>
-    <string name="auto_crop_none">Aucun bord de feuille net détecté. Les pages restent inchangées.</string>
+    <string name="auto_crop_none">Impossible de détecter clairement les bords des feuilles. Les pages restent inchangées.</string>
 
     <!-- Aufteilen -->
     <plurals name="split_button">

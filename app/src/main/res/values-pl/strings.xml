@@ -40,8 +40,8 @@
     </plurals>
     <string name="page_label">Strona %1$d</string>
     <string name="page_description">Strona %1$d z %2$d, %3$s</string>
-    <string name="page_portrait">Pionowo</string>
-    <string name="page_landscape">Poziomo</string>
+    <string name="page_portrait">Pionowa</string>
+    <string name="page_landscape">Pozioma</string>
     <string name="move_up_page">Przesuń stronę %1$d w górę</string>
     <string name="move_down_page">Przesuń stronę %1$d w dół</string>
     <string name="rotate_page">Obróć stronę %1$d</string>
@@ -85,11 +85,11 @@
     <string name="limit_custom_label">Limit w MB</string>
     <!-- Jednostka za polem wprowadzania -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Wpisz liczbę od 0,1 do 100, na przykład 3,5.</string>
+    <string name="limit_custom_error">Wpisz liczbę od %1$s do %2$s, na przykład %3$s.</string>
     <string name="file_name">Nazwa pliku</string>
     <string name="file_name_will_be">Plik zostanie zapisany jako: %1$s</string>
     <string name="create_pdf">Utwórz PDF</string>
-    <string name="settings_summary">%1$s · maks. %2$s</string>
+    <string name="settings_summary">%1$s · do %2$s</string>
 
     <!-- Eksport -->
     <string name="exporting_title">Tworzenie pliku PDF</string>

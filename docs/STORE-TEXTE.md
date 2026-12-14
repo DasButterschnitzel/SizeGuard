@@ -31,8 +31,8 @@ Deutscher Store-Titel:
 
 ## Andere Sprachen: Titel und Kurzbeschreibung (Entwürfe)
 
-Aus der Strategie übernommen, Längen per Skript nachgezählt. **Alle nicht-deutschen Texte sind Entwürfe für ein
-Muttersprachler-Lektorat** und noch von niemandem geprüft, der die Sprache als Muttersprache spricht. Beschreibungen in
+Aus der Strategie übernommen, Längen per Skript nachgezählt. **Alle nicht-deutschen Texte sind KI-Entwürfe**
+und noch nicht durch das unabhängige KI-Lektorat gelaufen, das die App-Texte schon hatten (siehe `UEBERSETZUNG.md`). Beschreibungen in
 diesen Sprachen gibt es noch nicht.
 
 | Sprache | Titel (Zeichen) | Kurzbeschreibung (Zeichen) |

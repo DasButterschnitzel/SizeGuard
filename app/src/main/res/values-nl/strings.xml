@@ -46,9 +46,9 @@
     <string name="undo">Ongedaan maken</string>
     <string name="next">Volgende</string>
     <string name="start_over">Opnieuw beginnen</string>
-    <string name="start_over_title">Alle pagina\'s weggooien?</string>
+    <string name="start_over_title">Paginalijst leegmaken?</string>
     <string name="start_over_text">Je foto\'s blijven in de galerij en de PDF\'s die je al hebt gemaakt, blijven in “Mijn PDF\'s”. Alleen de paginalijst wordt leeggemaakt.</string>
-    <string name="discard">Weggooien</string>
+    <string name="discard">Leegmaken</string>
     <string name="cancel">Annuleren</string>
     <string name="back">Terug</string>
     <string name="ok">OK</string>
@@ -79,7 +79,7 @@
     <string name="limit_custom_label">Limiet in MB</string>
     <!-- Unit after the input field -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Voer een getal tussen 0,1 en 100 in, bijvoorbeeld 3,5.</string>
+    <string name="limit_custom_error">Voer een getal tussen %1$s en %2$s in, bijvoorbeeld %3$s.</string>
     <string name="file_name">Bestandsnaam</string>
     <string name="file_name_will_be">Wordt opgeslagen als: %1$s</string>
     <string name="create_pdf">PDF maken</string>
@@ -169,7 +169,7 @@
     <string name="info_title">Privacy &amp; info</string>
     <string name="privacy_heading">Privacyverklaring</string>
     <string name="privacy_short_heading">In het kort</string>
-    <string name="privacy_short">De app verwerkt je foto\'s uitsluitend op dit apparaat. De app heeft geen toestemming voor internettoegang, stuurt niets naar ons of naar derden, gebruikt geen analyse- of advertentiediensten en heeft geen account nodig.</string>
+    <string name="privacy_short">De app verwerkt je foto\'s uitsluitend op dit apparaat. De app heeft geen rechten voor internettoegang, stuurt niets naar ons of naar derden, gebruikt geen analyse- of advertentiediensten en heeft geen account nodig.</string>
     <string name="privacy_data_heading">Welke gegevens</string>
     <string name="privacy_data">Alleen de foto\'s die je zelf kiest of via “Delen” naar de app stuurt. De app kopieert ze naar zijn privéopslag, zodat je concept bewaard blijft, en maakt er op het apparaat een PDF van. Locatie- en cameragegevens uit de foto\'s neemt de app niet over in de PDF. De app heeft geen toegang tot de rest van je galerij.</string>
     <string name="privacy_storage_heading">Waar en hoelang de gegevens worden bewaard</string>
@@ -179,8 +179,8 @@
     <string name="privacy_purchase_heading">Aankoop</string>
     <string name="privacy_purchase">De aankoop verloopt via Google Play. Daarvoor geldt het privacybeleid van Google. [Vóór publicatie controleren en invullen: welke bestelgegevens Google aan ons doorgeeft.]</string>
     <string name="privacy_rights_heading">Je rechten en contact</string>
-    <string name="privacy_rights">De app zelf stuurt geen gegevens naar ons. Vragen over privacy: zie “Verwerkingsverantwoordelijke”. Je kunt daarnaast een klacht indienen bij een toezichthoudende autoriteit voor gegevensbescherming. [Vóór publicatie juridisch laten controleren en aanvullen.]</string>
-    <string name="privacy_controller_heading">Verwerkingsverantwoordelijke</string>
+    <string name="privacy_rights">De app zelf stuurt geen gegevens naar ons. Vragen over privacy: zie “Verwerkings\u00ADverantwoordelijke”. Je kunt daarnaast een klacht indienen bij een toezichthoudende autoriteit voor gegevensbescherming. [Vóór publicatie juridisch laten controleren en aanvullen.]</string>
+    <string name="privacy_controller_heading">Verwerkings\u00ADverantwoordelijke</string>
     <string name="privacy_controller">Sascha Becker, Butterweich.Media
 [Straat, huisnummer en postcode invullen]
 Dreieich, Duitsland
@@ -189,7 +189,7 @@ sascha.becker@butterweich.media</string>
     <string name="about_heading">Over de app</string>
     <string name="about_version">Versie %1$s</string>
     <string name="about_no_guarantee">De app controleert de bestandsgrootte en het aantal pagina\'s van de definitieve PDF. Of een portaal het bestand accepteert, bepaalt het portaal zelf.</string>
-    <string name="licenses_heading">Opensourcelicenties</string>
+    <string name="licenses_heading">Opensource\u00ADlicenties</string>
     <string name="licenses_intro">Deze app gebruikt de volgende opensourcebibliotheken onder de Apache License 2.0:</string>
     <string name="licenses_show">Licentietekst tonen</string>
     <string name="licenses_hide">Licentietekst verbergen</string>
@@ -235,7 +235,7 @@ sascha.becker@butterweich.media</string>
     <string name="split_part_title">Deel %1$d</string>
     <string name="split_hint">Upload de bestanden na elkaar. Als het portaal maar één bestand accepteert, heb je een hogere limiet nodig.</string>
     <string name="share_all">Alles delen</string>
-    <string name="save_all">Alles opslaan in een map</string>
+    <string name="save_all">Alles in een map opslaan</string>
     <plurals name="saved_all">
         <item quantity="one">%d PDF opgeslagen</item>
         <item quantity="other">%d PDF\'s opgeslagen</item>

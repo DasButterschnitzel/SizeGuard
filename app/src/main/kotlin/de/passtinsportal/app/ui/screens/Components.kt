@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
@@ -141,4 +144,37 @@ fun importReasonText(p: ImportProblem): String = when (p.reason) {
     }
     ImportProblem.Reason.TOO_BIG -> androidx.compose.ui.res.stringResource(R.string.import_reason_too_big)
     ImportProblem.Reason.IO -> androidx.compose.ui.res.stringResource(R.string.import_reason_io)
+}
+
+/**
+ * Gleich breite Knöpfe nebeneinander, solange jede Beschriftung in eine Zeile ihres Anteils passt.
+ * Sonst (große Systemschrift, lange Übersetzung wie „Détection auto“) stehen sie in voller Breite
+ * untereinander. So bricht nie ein Wort mitten im Knopf um.
+ */
+@Composable
+fun ButtonsSideBySideOrStacked(
+    modifier: Modifier = Modifier,
+    spacing: Dp = 10.dp,
+    content: @Composable () -> Unit,
+) {
+    Layout(content, modifier) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val width = constraints.maxWidth
+        val cell = if (measurables.isEmpty()) width else (width - gap * (measurables.size - 1)) / measurables.size
+        val sideBySide = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= cell }
+        if (sideBySide) {
+            val height = measurables.maxOf { it.minIntrinsicHeight(cell) }.coerceAtLeast(constraints.minHeight)
+            val placeables = measurables.map { it.measure(Constraints.fixed(cell, height)) }
+            layout(width, height) {
+                placeables.forEachIndexed { i, p -> p.placeRelative(i * (cell + gap), 0) }
+            }
+        } else {
+            val placeables = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
+            val height = placeables.sumOf { it.height } + gap * (placeables.size - 1).coerceAtLeast(0)
+            layout(width, height) {
+                var y = 0
+                placeables.forEach { p -> p.placeRelative(0, y); y += p.height + gap }
+            }
+        }
+    }
 }

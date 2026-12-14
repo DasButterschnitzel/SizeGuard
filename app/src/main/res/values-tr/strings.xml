@@ -38,17 +38,17 @@
     <string name="page_description">Sayfa %1$d (toplam %2$d), %3$s</string>
     <string name="page_portrait">Dikey</string>
     <string name="page_landscape">Yatay</string>
-    <string name="move_up_page">%1$d. sayfayı yukarı taşı</string>
-    <string name="move_down_page">%1$d. sayfayı aşağı taşı</string>
-    <string name="rotate_page">%1$d. sayfayı döndür</string>
-    <string name="remove_page">%1$d. sayfayı kaldır</string>
+    <string name="move_up_page">%1$d numaralı sayfayı yukarı taşı</string>
+    <string name="move_down_page">%1$d numaralı sayfayı aşağı taşı</string>
+    <string name="rotate_page">%1$d numaralı sayfayı döndür</string>
+    <string name="remove_page">%1$d numaralı sayfayı kaldır</string>
     <string name="page_removed">Sayfa %1$d kaldırıldı</string>
     <string name="undo">Geri al</string>
     <string name="next">İleri</string>
     <string name="start_over">Yeniden başla</string>
-    <string name="start_over_title">Tüm sayfalar kaldırılsın mı?</string>
+    <string name="start_over_title">Sayfa listesi temizlensin mi?</string>
     <string name="start_over_text">Fotoğraflarınız galeride, hazır PDF\'leriniz “PDF\'lerim” bölümünde kalır. Yalnızca sayfa listesi temizlenir.</string>
-    <string name="discard">Kaldır</string>
+    <string name="discard">Temizle</string>
     <string name="cancel">İptal</string>
     <string name="back">Geri</string>
     <string name="ok">Tamam</string>
@@ -79,7 +79,7 @@
     <string name="limit_custom_label">Sınır (MB)</string>
     <!-- Giriş alanının arkasındaki birim -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Lütfen 0,1 ile 100 arasında bir sayı girin, örneğin 3,5.</string>
+    <string name="limit_custom_error">Lütfen %1$s ile %2$s arasında bir sayı girin, örneğin %3$s.</string>
     <string name="file_name">Dosya adı</string>
     <string name="file_name_will_be">Şu adla kaydedilecek: %1$s</string>
     <string name="create_pdf">PDF oluştur</string>
@@ -139,7 +139,7 @@
     <string name="too_large_title">Dosya çok büyük</string>
     <string name="too_large_text">Metnin hâlâ rahatça okunabildiği en düşük kalitede bile PDF en az %1$s olacak. İzin verilen boyut en fazla %2$s.</string>
     <string name="too_large_options">Yapabilecekleriniz:</string>
-    <string name="too_large_option_limit">Portal daha fazlasına izin veriyorsa: %1$s ile oluştur</string>
+    <string name="too_large_option_limit">Portal daha fazlasına izin veriyorsa: %1$s sınırıyla oluştur</string>
     <string name="too_large_option_split">Birkaç PDF\'ye bölün, her biri sınırın altında: %1$s.</string>
     <!-- %1$s = page_single (“sayfa 3”); cümle başında durmamalı. -->
     <string name="too_large_single">Tek başına %1$s bile bu sınır için çok büyük. Fotoğrafı kâğıdın kenarlarına göre kırpmak veya daha yüksek bir sınır işe yarayabilir.</string>
@@ -201,11 +201,11 @@ sascha.becker@butterweich.media</string>
     <string name="page_format_hint">A4 ve Letter boyutlarında her fotoğraf sayfaya tamamen sığar. Hiçbir kısmı kesilmez.</string>
 
     <!-- Kırpma -->
-    <string name="crop_page">%1$d. sayfayı kırp</string>
+    <string name="crop_page">%1$d numaralı sayfayı kırp</string>
     <string name="crop_action">Kırp</string>
     <string name="crop_hint">Dört köşeyi kâğıdın köşelerine sürükleyin. Bu sırada sayfanın eğikliği de düzeltilir.</string>
-    <string name="crop_detected">Kâğıt kenarları bulundu. Köşeleri kontrol edin.</string>
-    <string name="crop_not_detected">Belirgin kâğıt kenarları bulunamadı. Köşeleri kendiniz sürükleyin.</string>
+    <string name="crop_detected">Kağıt kenarları bulundu. Köşeleri kontrol edin.</string>
+    <string name="crop_not_detected">Belirgin kağıt kenarları bulunamadı. Köşeleri kendiniz sürükleyin.</string>
     <string name="crop_invalid">Köşeler, çizgileri birbirini kesmeyen bir dörtgen oluşturmalıdır.</string>
     <string name="crop_detect">Kenarları bul</string>
     <string name="crop_whole">Tüm fotoğraf</string>
@@ -213,12 +213,12 @@ sascha.becker@butterweich.media</string>
     <string name="crop_load_failed">Bu fotoğraf kırpmak için açılamıyor.</string>
     <string name="page_cropped">Kırpıldı</string>
     <string name="auto_crop_all">Tüm sayfaları otomatik kırp</string>
-    <string name="auto_crop_running">Kâğıt kenarları aranıyor…</string>
+    <string name="auto_crop_running">Kağıt kenarları aranıyor…</string>
     <plurals name="auto_crop_done">
         <item quantity="one">%2$d sayfadan %1$d tanesi kırpıldı. Kontrol etmek için bir sayfaya dokunun.</item>
         <item quantity="other">%2$d sayfadan %1$d tanesi kırpıldı. Kontrol etmek için bir sayfaya dokunun.</item>
     </plurals>
-    <string name="auto_crop_none">Belirgin kâğıt kenarları bulunamadı. Sayfalar olduğu gibi kalıyor.</string>
+    <string name="auto_crop_none">Belirgin kağıt kenarları bulunamadı. Sayfalar olduğu gibi kalıyor.</string>
 
     <!-- Bölme -->
     <plurals name="split_button">
@@ -241,8 +241,8 @@ sascha.becker@butterweich.media</string>
         <item quantity="one">%d PDF kaydedildi</item>
         <item quantity="other">%d PDF kaydedildi</item>
     </plurals>
-    <string name="part_share">%1$d. parçayı paylaş</string>
-    <string name="part_save">%1$d. parçayı kaydet</string>
+    <string name="part_share">%1$d numaralı parçayı paylaş</string>
+    <string name="part_save">%1$d numaralı parçayı kaydet</string>
     <string name="part_preview">Parça %1$d önizlemesi</string>
     <string name="result_in_library_many">PDF\'ler artık “PDF\'lerim” bölümünde de var – yalnızca bu cihazda.</string>
 </resources>

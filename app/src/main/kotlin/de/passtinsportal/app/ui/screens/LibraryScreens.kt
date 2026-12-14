@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package de.passtinsportal.app.ui.screens
 
 import android.graphics.Bitmap
@@ -5,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,6 +69,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
@@ -239,7 +244,12 @@ private fun LibraryItem(
             RenameEditor(entry, onConfirm = onRenameConfirm, onCancel = onRenameCancel)
             return@Card
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        // Bei großer Schrift rutschen Knöpfe in die nächste Zeile, statt „Guardar“ mitten im Wort zu trennen.
+        FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.End,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             TextButton(onClick = { onShare(entry) }, modifier = Modifier.semantics { contentDescription = shareLabel }) {
                 Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.size(6.dp))
@@ -347,7 +357,7 @@ fun InfoScreen(onBack: () -> Unit) {
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(stringResource(R.string.privacy_heading), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.privacy_heading), style = MaterialTheme.typography.headlineSmall.hyphenated(), modifier = Modifier.semantics { heading() })
             Section(R.string.privacy_short_heading, R.string.privacy_short)
             Section(R.string.privacy_data_heading, R.string.privacy_data)
             Section(R.string.privacy_storage_heading, R.string.privacy_storage)
@@ -358,13 +368,13 @@ fun InfoScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.privacy_date), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text(stringResource(R.string.about_heading), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-            Text("${stringResource(R.string.app_name)} · ${stringResource(R.string.about_version, version)}", style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.about_no_guarantee), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.about_heading), style = MaterialTheme.typography.headlineSmall.hyphenated(), modifier = Modifier.semantics { heading() })
+            Text("${stringResource(R.string.app_name)} · ${stringResource(R.string.about_version, version)}", style = MaterialTheme.typography.bodyLarge.hyphenated())
+            Text(stringResource(R.string.about_no_guarantee), style = MaterialTheme.typography.bodyMedium.hyphenated())
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text(stringResource(R.string.licenses_heading), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.licenses_intro), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.licenses_heading), style = MaterialTheme.typography.headlineSmall.hyphenated(), modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.licenses_intro), style = MaterialTheme.typography.bodyMedium.hyphenated())
             BulletList(OPEN_SOURCE_LIBRARIES)
             TextButton(onClick = { showLicense = !showLicense }) {
                 Text(stringResource(if (showLicense) R.string.licenses_hide else R.string.licenses_show))
@@ -377,11 +387,19 @@ fun InfoScreen(onBack: () -> Unit) {
     }
 }
 
+/**
+ * Silbentrennung nur im Datenschutz- und Infotext: Dort stehen lange Fachwörter wie
+ * „Datenschutzerklärung“ oder „Verwerkingsverantwoordelijke“. Bei 200 % Schrift sind sie
+ * breiter als die Zeile. Mit Trennung bricht Android sie an der weichen Trennstelle (U+00AD) oder an
+ * einer Silbe mit Bindestrich um, ohne Trennung an einer beliebigen Stelle.
+ */
+private fun TextStyle.hyphenated() = copy(hyphens = Hyphens.Auto)
+
 @Composable
 private fun Section(titleRes: Int, bodyRes: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(titleRes), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-        Text(stringResource(bodyRes), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(titleRes), style = MaterialTheme.typography.titleMedium.hyphenated(), modifier = Modifier.semantics { heading() })
+        Text(stringResource(bodyRes), style = MaterialTheme.typography.bodyLarge.hyphenated())
     }
 }
 

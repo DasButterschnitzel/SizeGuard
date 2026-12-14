@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -141,7 +141,9 @@ fun CropScreen(
                         color = if (!valid || loadFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Nebeneinander, solange beide Beschriftungen in den halben Knopf passen; sonst
+                    // untereinander (sonst bräche z. B. „Détection“ bei 200 % Schrift mitten im Wort um).
+                    ButtonsSideBySideOrStacked(Modifier.fillMaxWidth()) {
                         OutlinedButton(
                             onClick = {
                                 val b = bitmap ?: return@OutlinedButton
@@ -154,12 +156,12 @@ fun CropScreen(
                                 }
                             },
                             enabled = bitmap != null && !detecting,
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) { Text(stringResource(R.string.crop_detect), textAlign = TextAlign.Center) }
                         OutlinedButton(
                             onClick = { quad = Quad.FULL; status = null },
                             enabled = bitmap != null,
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) { Text(stringResource(R.string.crop_whole), textAlign = TextAlign.Center) }
                     }
                     PrimaryButton(

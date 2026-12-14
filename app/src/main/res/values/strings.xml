@@ -79,7 +79,7 @@
     <string name="limit_custom_label">Limit in MB</string>
     <!-- Unit after the input field -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Please enter a number between 0.1 and 100, for example 3.5.</string>
+    <string name="limit_custom_error">Please enter a number between %1$s and %2$s, for example %3$s.</string>
     <string name="file_name">File name</string>
     <string name="file_name_will_be">Will be saved as: %1$s</string>
     <string name="create_pdf">Create PDF</string>

@@ -51,6 +51,10 @@ class Texts(private val res: Resources, val locale: Locale) {
     /** Limit als Zahl ohne Einheit, für das Eingabefeld „eigenes Limit". */
     fun limitNumber(limit: SizeLimit): String = number(SizeFormat.limitParts(limit))
 
+    /** Fehlertext beim eigenen Limit, Beispielzahlen mit dem Dezimalzeichen der Sprache („3,5" / „3.5"). */
+    fun customLimitError(): String =
+        res.getString(R.string.limit_custom_error, "0${decimalSeparator}1", group(100), "3${decimalSeparator}5")
+
     /** Genaue Bytezahl mit Tausendertrennzeichen: „4.612.345 Bytes". */
     fun exactBytes(bytes: Long): String =
         res.getQuantityString(R.plurals.unit_bytes, quantity(bytes), group(bytes))

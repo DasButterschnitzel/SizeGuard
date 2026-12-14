@@ -82,7 +82,7 @@
     <string name="limit_custom_label">Límite en MB</string>
     <!-- Unidad detrás del campo de entrada -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Escribe un número entre 0,1 y 100 (por ejemplo, 3,5).</string>
+    <string name="limit_custom_error">Escribe un número entre %1$s y %2$s (por ejemplo, %3$s).</string>
     <string name="file_name">Nombre del archivo</string>
     <string name="file_name_will_be">Se guardará como: %1$s</string>
     <string name="create_pdf">Crear PDF</string>
@@ -140,7 +140,7 @@
     <string name="deleted">Eliminado: %1$s</string>
 
     <!-- Demasiado grande -->
-    <string name="too_large_title">Tamaño excesivo</string>
+    <string name="too_large_title">Archivo demasiado grande</string>
     <string name="too_large_text">Incluso con la calidad más baja que aún se lee bien, el PDF ocupa como mínimo %1$s. El máximo permitido es %2$s.</string>
     <string name="too_large_options">Qué puedes hacer:</string>
     <string name="too_large_option_limit">Si el portal permite más: crear con %1$s</string>
@@ -216,7 +216,7 @@ sascha.becker@butterweich.media</string>
     <string name="crop_apply">Aplicar</string>
     <string name="crop_load_failed">No se puede abrir esta foto para recortarla.</string>
     <string name="page_cropped">Recortada</string>
-    <string name="auto_crop_all">Recortar todas las páginas automáticamente</string>
+    <string name="auto_crop_all">Recorte automático de todas las páginas</string>
     <string name="auto_crop_running">Buscando los bordes del papel…</string>
     <plurals name="auto_crop_done">
         <item quantity="one">%1$d de %2$d página recortada. Toca una página para revisarla.</item>

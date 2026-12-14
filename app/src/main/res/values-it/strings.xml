@@ -82,7 +82,7 @@
     <string name="limit_custom_label">Limite in MB</string>
     <!-- Einheit hinter dem Eingabefeld -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Inserisci un numero tra 0,1 e 100, ad esempio 3,5.</string>
+    <string name="limit_custom_error">Inserisci un numero tra %1$s e %2$s, ad esempio %3$s.</string>
     <string name="file_name">Nome file</string>
     <string name="file_name_will_be">Verrà salvato come: %1$s</string>
     <string name="create_pdf">Crea PDF</string>
@@ -215,8 +215,8 @@ sascha.becker@butterweich.media</string>
     <string name="crop_apply">Applica</string>
     <string name="crop_load_failed">Impossibile aprire questa foto per ritagliarla.</string>
     <string name="page_cropped">Ritagliata</string>
-    <string name="auto_crop_all">Ritaglia automaticamente tutte le pagine</string>
-    <string name="auto_crop_running">Ricerca dei bordi del foglio…</string>
+    <string name="auto_crop_all">Ritaglio automatico di tutte le pagine</string>
+    <string name="auto_crop_running">Ricerca dei bordi dei fogli…</string>
     <plurals name="auto_crop_done">
         <item quantity="one">Pagina ritagliata: %1$d di %2$d. Tocca la pagina per controllarla.</item>
         <item quantity="other">Pagine ritagliate: %1$d di %2$d. Tocca una pagina per controllarla.</item>

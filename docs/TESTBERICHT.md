@@ -299,8 +299,42 @@ bewegte sich. Jetzt wird die Ecke beim Aufsetzen gegriffen, und der Abstand zwis
 | Vollständigkeit der Übersetzungen | `tools/check_strings.py` (Schlüssel, Platzhalter, Plurale nach CLDR, Apostrophe, Leerzeichen vor Einheiten) über alle 9 Übersetzungen | 0 Fehler (Runde 1: 4 Längenhinweise) |
 | Lint `MissingQuantity` | Form „many“ für es, fr, it, pt-BR ergänzt (greift bei genau 1 000 000) | behoben |
 
-**Nicht geprüft:** Bildschirme in es, fr, id, it, nl, pl, pt-BR und tr als Bild (Umbrüche, abgeschnittene Texte), 200 %
-Schrift und TalkBack in diesen Sprachen, Lektorat durch Muttersprachler. Siehe [UEBERSETZUNG.md](UEBERSETZUNG.md).
+| Beispielzahlen im Fehlertext „eigenes Limit“ | `LocalizationTest`: en „0.1 … 100 … 3.5“, de „0,1 … 3,5“, es-ES „3,5“, es-MX „3.5“ aus demselben Ordner `values-es` | ✅ |
+| **Länge bei 200 % Schrift, alle 10 Sprachen** | `LaengenTest` (neu, siehe unten): 13 Bildschirme × 10 Sprachen auf einem kleinen Handy (360 dp breit), automatisch ausgewertet, dazu 130 Kontrollbilder | **0 Befunde** (erster Lauf: 34) |
+
+**Längentest bei 200 % Schrift (`LaengenTest`, 14.12.2026).** Der Test zeigt jeden wichtigen Bildschirm in allen
+10 Sprachen bei doppelter Schriftgröße: Start, Seitenliste mit geöffnetem Menü, Zuschneiden (mit und ohne gefundene
+Kanten), Limit mit Fehlertext, Export, „Datei ist zu groß“ (zwei Varianten), Ergebnis, Aufteilen, „Meine PDFs“ und
+„Datenschutz & Info“. Er wertet jeden Text über Androids eigenes Text-Layout aus und meldet drei Fehlerarten:
+- **abgeschnitten**: Eine Zeile ist breiter als ihr Platz, oder der Text passt nicht in seine Zeilenzahl.
+- **verdeckt**: Ein Text in der Titelzeile wird vom umgebenden Element unten beschnitten.
+- **Wortumbruch**: Ein Wort bricht mitten im Wort um, ohne Trennstrich. Umbrüche an einer Silbe mit Trennstrich und
+  an weichen Trennstellen gelten als richtig. In E-Mail-Adressen ist der Umbruch an jeder Stelle erlaubt.
+
+Der erste Lauf fand 34 Befunde. Echte Fehler waren Wörter, die mitten im Wort umbrachen: in den zwei halben Knöpfen
+beim Zuschneiden (fr „Détectio|n auto“, tr „Kenarlar|ı bul“, es „Foto complet|a“), in den Knöpfen der Karten in
+„Meine PDFs“ (es „Guard|ar“, fr „Enregist|rer“, pl „Zapis|z“, pt „Sal|var“), im längsten Menüpunkt
+(„…automáticament|e“ in es, fr, it, pt-BR) und in langen Fachwörtern im Datenschutztext (de
+„Datenschutzerkläru|ng“, „Aufsichts|behörde“, nl „Verwerkingsverantwoo|rdelijke“). Die übrigen Befunde waren
+Fehlalarme der ersten Testfassung: Text hinter der unteren Leiste, der beim Scrollen voll lesbar ist.
+
+Behoben durch:
+- Knöpfe beim Zuschneiden stehen jetzt untereinander, sobald die Beschriftungen nebeneinander nicht in eine Zeile
+  passen (`ButtonsSideBySideOrStacked`). Bei normaler Schrift bleiben sie nebeneinander.
+- Die Knöpfe der Karten in „Meine PDFs“ rutschen bei Platzmangel in eine zweite Zeile (`FlowRow`).
+- Kürzerer Menüpunkt in es, fr, it, pt-BR (z. B. „Recorte automático de todas las páginas“).
+- Weiche Trennstellen (U+00AD) in langen deutschen und niederländischen Fachwörtern, dazu Silbentrennung nur auf
+  dem Bildschirm „Datenschutz & Info“. Ohne eingeschaltete Silbentrennung beachtet Android weiche Trennstellen nicht,
+  das hat der Test gezeigt.
+- Ein Versuch mit Silbentrennung für die ganze App wurde verworfen: Android trennt dann auch kurze Wörter wie
+  „Fo-tos“ oder „Hala-man 1“, das liest sich schlechter.
+
+Der Test stellt für jede Sprache die Systemsprache um, damit die Silbentrennung die Regeln der jeweiligen Sprache
+nutzt, wie auf dem Gerät. Grenzen: Robolectric nutzt Androids echte Textbibliothek (Minikin) und Schrift (Roboto),
+aber kein echtes Handy. Systemleisten, Herstellerschriften und Anzeigegröße („Display size“) fehlen.
+
+**Nicht geprüft:** TalkBack mit echter Sprachausgabe in den übersetzten Sprachen, Herstellerschriften (z. B. Samsung
+One UI) und die Kombination aus 200 % Schrift und vergrößerter Anzeige. Siehe [UEBERSETZUNG.md](UEBERSETZUNG.md).
 
 ## 6. Nicht gelaufen: offene Prüfungen
 
@@ -334,8 +368,10 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     - Gefühl, Vibration (`LongPress`, `SegmentTick`) und Auto-Scroll-Tempo auf echten Geräten;
     - ob Scrollen und langes Drücken sich in die Quere kommen.
 13. **„Meine PDFs“ über ein App-Update hinweg** und bei vollem Speicher.
-14. **Andere Sprachen als Deutsch und Englisch auf dem Bildschirm** (Umbrüche, Länge, 200 % Schrift, TalkBack-Ansagen)
-    und ein Lektorat durch Muttersprachler. Das gilt auch für Indonesisch.
+14. **Andere Sprachen als Deutsch und Englisch auf einem echten Gerät:** TalkBack-Ansagen mit echter Sprachausgabe,
+    Herstellerschriften und vergrößerte Anzeige. Länge und Umbrüche bei 200 % Schrift prüft jetzt `LaengenTest` für
+    alle 10 Sprachen (0 Befunde). Die Sprache hat ein unabhängiges KI-Lektorat geprüft (Vorgabe: nur KI, siehe
+    [UEBERSETZUNG.md](UEBERSETZUNG.md)).
 15. **Zuschneiden auf dem Gerät:**
     - Kantensuche mit echten Handyfotos: Tischmaserung, Schatten, Blitz, weißes Papier auf weißem Tisch. Getestet
       sind nur synthetische Fotos.

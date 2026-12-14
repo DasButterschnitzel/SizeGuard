@@ -76,7 +76,7 @@
     <string name="limit_custom_label">Batas dalam MB</string>
     <!-- Einheit hinter dem Eingabefeld -->
     <string name="unit_mb_label">MB</string>
-    <string name="limit_custom_error">Masukkan angka antara 0,1 dan 100, misalnya 3,5.</string>
+    <string name="limit_custom_error">Masukkan angka antara %1$s dan %2$s, misalnya %3$s.</string>
     <string name="file_name">Nama file</string>
     <string name="file_name_will_be">Akan disimpan sebagai: %1$s</string>
     <string name="create_pdf">Buat PDF</string>

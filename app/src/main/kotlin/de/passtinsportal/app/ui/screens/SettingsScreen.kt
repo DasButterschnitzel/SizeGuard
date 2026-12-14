@@ -125,7 +125,7 @@ fun SettingsScreen(
                     suffix = { Text(stringResource(R.string.unit_mb_label)) },
                     singleLine = true,
                     isError = customError,
-                    supportingText = { if (customError) Text(stringResource(R.string.limit_custom_error)) },
+                    supportingText = { if (customError) Text(texts.customLimitError()) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
                 )
