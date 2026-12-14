@@ -55,7 +55,11 @@ neu auf den Song getaktet: 46 Beats à 0,48 s = 22,08 s. Geprüft wurde jede Run
 | Ton-Synchronität | 9 – Song und Bild teilen dasselbe Raster, Schnitt schlaggenau, Geräusche auf die Tonart gestimmt. |
 
 ### Abnahme
-ABNAHME_PLATZHALTER
+Gemessen an `out/promo-intl/final.mp4`, kopiert nach `video/Sizeguard-Store-Video-INTL-16x9.mp4`:
+- ffprobe: 1920 × 1080, 60 fps, yuv420p, H.264, AAC 48 kHz, 22,08 s.
+- ebur128: −14,0 LUFS integriert, Spitze −1,7 dBFS.
+- `sync.py`: 24 von 27 Klängen innerhalb 20 ms, Median 7,8 ms.
+- Ein Bild aus der fertigen Datei (12,5 s) zeigt das Ergebnis sauber kodiert.
 
 ### Offen, falls jemand nachbessern will
 - Ohne Worte fehlt „ohne Abo“. Jedes getestete Piktogramm dafür war mehrdeutig.
