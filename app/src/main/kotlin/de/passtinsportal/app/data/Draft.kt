@@ -1,6 +1,7 @@
 package de.passtinsportal.app.data
 
 import de.passtinsportal.app.export.BitmapLoader
+import de.passtinsportal.core.ColorMode
 import de.passtinsportal.core.ImageFormat
 import de.passtinsportal.core.FileNames
 import de.passtinsportal.core.PageFormat
@@ -42,6 +43,7 @@ data class Draft(
     val limit: SizeLimit = SizeLimit.DEFAULT,
     val fileBaseName: String = FileNames.DEFAULT_BASE,
     val pageFormat: PageFormat = PageFormat.A4,
+    val colorMode: ColorMode = ColorMode.COLOR,
 )
 
 /** Speichert den Entwurf als kleine JSON-Datei neben den Fotokopien (nicht im Backup). */
@@ -75,6 +77,7 @@ class DraftStore(private val files: AppFiles) {
             put("limitBytes", draft.limit.limitBytes)
             put("name", draft.fileBaseName)
             put("pageFormat", draft.pageFormat.name)
+            put("colorMode", draft.colorMode.name)
             put("pages", JSONArray().apply {
                 draft.pages.forEach { p ->
                     put(JSONObject().apply {
@@ -102,7 +105,8 @@ class DraftStore(private val files: AppFiles) {
             }
             val limit = runCatching { SizeLimit(o.getLong("limitBytes")) }.getOrDefault(SizeLimit.DEFAULT)
             val format = PageFormat.parse(o.optString("pageFormat", ""), defaultFormat)
-            return Draft(pages, limit, o.optString("name", defaultName), format)
+            val color = ColorMode.parse(o.optString("colorMode", ""))
+            return Draft(pages, limit, o.optString("name", defaultName), format, color)
         }
     }
 }

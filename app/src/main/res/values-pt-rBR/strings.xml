@@ -175,7 +175,7 @@
     <string name="privacy_short_heading">Em resumo</string>
     <string name="privacy_short">O app processa suas fotos exclusivamente neste dispositivo. Ele não tem permissão de acesso à internet, não transmite nada para nós nem para terceiros, não usa serviços de análise nem de publicidade e não precisa de conta.</string>
     <string name="privacy_data_heading">Quais dados</string>
-    <string name="privacy_data">Somente as fotos que você escolhe ou envia para o app com “Compartilhar”. O app copia essas fotos para o armazenamento privado dele, para que seu rascunho seja mantido, e cria um PDF a partir delas no dispositivo. O app não inclui no PDF a localização nem os dados da câmera que estão nas fotos. O app não tem acesso ao restante da sua galeria.</string>
+    <string name="privacy_data">Somente as fotos e os PDFs que você escolhe ou envia para o app com “Compartilhar”, e as fotos que você tira com o app de câmera do seu celular. O app copia esses arquivos para o armazenamento privado dele, para que seu rascunho seja mantido, e cria um PDF a partir deles no dispositivo. As páginas de um PDF são salvas como imagens. O app não inclui no PDF a localização nem os dados da câmera que estão nas fotos. O app não tem acesso ao restante da sua galeria nem permissão para usar a câmera.</string>
     <string name="privacy_storage_heading">Onde os dados ficam e por quanto tempo</string>
     <string name="privacy_storage">Rascunho: até você escolher “Recomeçar”. PDFs prontos: em “Meus PDFs”, até você excluí-los lá. Tudo fica no armazenamento privado do app, fora dos backups do Android e da transferência para um novo dispositivo, e é excluído quando o app é desinstalado. O app não altera nem exclui suas fotos originais.</string>
     <string name="privacy_sharing_heading">Compartilhamento</string>
@@ -206,7 +206,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Recortar -->
     <string name="crop_page">Recortar página %1$d</string>
-    <string name="crop_action">Recortar</string>
     <string name="crop_hint">Arraste os quatro cantos até os cantos do papel. A página será endireitada.</string>
     <string name="crop_detected">Bordas do papel encontradas. Confira os cantos.</string>
     <string name="crop_not_detected">Nenhuma borda clara do papel encontrada. Arraste os cantos manualmente.</string>
@@ -252,4 +251,50 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Salvar parte %1$d</string>
     <string name="part_preview">Prévia da parte %1$d</string>
     <string name="result_in_library_many">Os PDFs agora também estão em “Meus PDFs” — só neste dispositivo.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Tirar foto</string>
+    <string name="shrink_pdf">Reduzir um PDF</string>
+    <string name="add_pdf">Adicionar PDF</string>
+    <string name="add_pages">Adicionar páginas</string>
+    <string name="pdf_page_name">%1$s, página %2$d</string>
+    <string name="import_reason_pdf_protected">Este PDF é protegido por senha. Use uma cópia sem senha.</string>
+    <string name="import_reason_pdf_too_many_pages">Este PDF tem mais de %1$d páginas. Divida-o primeiro.</string>
+    <string name="import_reason_heif_old_android">Esta versão do Android não abre fotos HEIC (só a partir do Android 9). Salve a imagem como JPEG.</string>
+    <string name="camera_unavailable">Nenhum app de câmera encontrado.</string>
+    <string name="pdf_picker_unavailable">Nenhum seletor de arquivos encontrado.</string>
+    <string name="combining">Colocando as páginas em uma folha…</string>
+    <string name="combine_with_next">Colocar as páginas %1$d e %2$d em uma folha</string>
+    <string name="combined_page_name">Duas fotos em uma folha</string>
+    <string name="pages_combined">As páginas %1$d e %2$d agora estão em uma folha</string>
+    <string name="combine_failed">Não foi possível colocar as páginas em uma folha. Tente novamente.</string>
+    <string name="color_mode_title">Cor</string>
+    <string name="color_mode_color">Colorido, como a foto</string>
+    <string name="color_mode_gray">Tons de cinza</string>
+    <string name="color_mode_document">Documento: papel branco, texto escuro</string>
+    <string name="color_mode_hint">O modo Documento deixa o papel branco e o texto escuro, por exemplo em fotos com pouca luz. Para documentos de identidade com foto, prefira colorido.</string>
+    <string name="selection_end">Encerrar seleção</string>
+    <string name="select_all">Selecionar tudo</string>
+    <string name="select_several">Selecionar vários</string>
+    <string name="share_selected">Compartilhar (%1$d)</string>
+    <string name="save_selected">Salvar (%1$d)</string>
+    <string name="library_select">Selecionar %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">%d página adicionada do PDF. O texto agora faz parte da imagem e não pode mais ser selecionado.</item>
+        <item quantity="many">%d páginas adicionadas do PDF. O texto agora faz parte das imagens e não pode mais ser selecionado.</item>
+        <item quantity="other">%d páginas adicionadas do PDF. O texto agora faz parte das imagens e não pode mais ser selecionado.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d selecionado</item>
+        <item quantity="many">%d selecionados</item>
+        <item quantity="other">%d selecionados</item>
+    </plurals>
+    <string name="combine_pick_start">Duas páginas em uma folha</string>
+    <string name="combine_pick_hint">Toque nas duas páginas que devem ficar em uma folha, por exemplo a frente e o verso de um cartão. A página que está mais acima na lista fica em cima ou à esquerda.</string>
+    <string name="combine_pick_confirm">Colocar em uma folha</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d de 2 páginas escolhidas</item>
+        <item quantity="many">%d de 2 páginas escolhidas</item>
+        <item quantity="other">%d de 2 páginas escolhidas</item>
+    </plurals>
 </resources>

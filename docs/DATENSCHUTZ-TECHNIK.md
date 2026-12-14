@@ -1,4 +1,4 @@
-# Datenschutz – technischer Stand des Builds 0.1.0
+# Datenschutz – technischer Stand des Builds 0.2.0
 
 Dieses Dokument beschreibt, was der Code **tatsächlich** tut. Grundlage sind Quelltext, Manifest und die gebauten APKs.
 
@@ -15,6 +15,7 @@ Geprüft am zusammengeführten Release-Manifest und mit `aapt2 dump permissions`
 |---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | **nicht vorhanden**. Explizit entfernt (`tools:node="remove"`), falls eine Bibliothek sie mitbringt |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ/WRITE_EXTERNAL_STORAGE` | **nicht vorhanden**. Kein pauschaler Galerie- oder Speicherzugriff |
+| `CAMERA` | **nicht vorhanden**, explizit entfernt. Fotos nimmt die Kamera-App des Systems auf (siehe unten). Dazu steht im Manifest `uses-feature android.hardware.camera` mit `required="false"`: Eine Kamera ist keine Voraussetzung |
 | `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | vorhanden. Interne Signatur-Berechtigung von AndroidX, kein Zugriff auf Nutzerdaten |
 
 Ein automatischer Test (`AppFlowTest`) bricht ab, sobald eine der verbotenen Berechtigungen im Manifest auftaucht.
@@ -30,11 +31,21 @@ Systemdienste außerhalb der App:
     `com.google.android.gms.metadata.ModuleDependencies` im Manifest.
   - Ohne diese Nachrüstung öffnet sich die Dokumentauswahl des Systems.
   - Die App bekommt nur die ausgewählten Bilder.
+- **Foto aufnehmen (ab 0.2.0):**
+  - Die App startet die Kamera-App des Systems (`ACTION_IMAGE_CAPTURE`) und gibt ihr **genau eine** Zieldatei über den
+    eigenen FileProvider frei (`cacheDir/kamera/IMG_<Zeit>.jpg`, nur Schreibzugriff für diesen Aufruf).
+  - Nach der Aufnahme kopiert die App das Foto wie jedes andere in den Entwurf und löscht die Datei im Kameraordner.
+    Bricht die Person ab, wird die leere Datei gelöscht.
+  - Was die Kamera-App selbst speichert, etwa eine zusätzliche Kopie in der Galerie oder den Aufnahmeort im Foto,
+    liegt außerhalb der App. **Auf Geräten nicht geprüft.**
+- **PDF auswählen (ab 0.2.0):** über die Dokumentauswahl des Systems (`ACTION_OPEN_DOCUMENT`, nur
+  `application/pdf`). Die App bekommt nur die ausgewählte Datei.
 - **Teilen an die App:**
-  - Die App steht im Teilen-Menü anderer Apps als „Zu PDF (Sizeguard)“ (auf Englisch „Create PDF (Sizeguard)“), aber nur für Bilder
-    (`ACTION_SEND` und `ACTION_SEND_MULTIPLE` mit `image/*`).
-  - Sie bekommt dabei nur die geteilten Bilder, mit einer vorübergehenden Leseberechtigung der teilenden App.
-  - Die Bilder werden wie bei der Fotoauswahl sofort in den Entwurf kopiert. Defekte Dateien werden einzeln gemeldet.
+  - Die App steht im Teilen-Menü anderer Apps als „Zu PDF (Sizeguard)“ (auf Englisch „Create PDF (Sizeguard)“), für
+    Bilder und PDFs (`ACTION_SEND` und `ACTION_SEND_MULTIPLE` mit `image/*` bzw. `application/pdf`).
+  - Sie bekommt dabei nur die geteilten Dateien, mit einer vorübergehenden Leseberechtigung der teilenden App.
+  - Die Dateien werden wie bei der Fotoauswahl sofort in den Entwurf übernommen. Defekte Dateien werden einzeln
+    gemeldet.
 - **Speichern und Teilen:**
   - Speichern läuft über den Systemdialog „Speichern unter“ (Storage Access Framework).
   - Teilen läuft über das Teilen-Menü des Systems.
@@ -46,6 +57,8 @@ Systemdienste außerhalb der App:
 |---|---|---|---|
 | Kopien der ausgewählten Fotos (unverändert, mit allen Metadaten des Originals) und Seitenliste `entwurf.json` | `noBackupFilesDir/entwurf` | nie | bei „Neu beginnen“ sofort. Einzelne Fotos, die zu keiner Seite mehr gehören (z. B. entfernt), beim nächsten App-Start, wenn sie älter als 10 Minuten sind |
 | Arbeitsdateien während des Exports | `cacheDir/arbeit` | nie | vom Export selbst, auch bei Abbruch und Fehler. Reste nach einem Absturz beim nächsten App-Start |
+| Arbeitskopie einer PDF beim Übernehmen (`import-<Zufall>.pdf`, höchstens 200 MB) | `cacheDir/arbeit` | nie | sofort nach dem Übernehmen, auch bei Fehler oder Passwortschutz. Die Seiten liegen danach als JPEG-Bilder im Entwurf |
+| Foto der Kamera-App, bis es übernommen ist | `cacheDir/kamera` | nie | sofort nach dem Übernehmen bzw. Abbruch. Reste (etwa wenn Android die App während der Aufnahme beendet hat) beim App-Start, wenn älter als 30 Minuten |
 | Fertige PDFs („Meine PDFs“) | `filesDir/ablage/<Zeit>-<Zufall>/<Name>.pdf` plus `info.json` (Seitenzahl, geprüftes Limit, Zeitpunkt) | nie | **nur durch die Person:** „Löschen“ bzw. „Alle löschen“ in „Meine PDFs“, oder Deinstallation. Halbfertige Exporte ohne `info.json` (Absturz) beim nächsten App-Start, wenn älter als 10 Minuten |
 | PDFs aus früheren Testbuilds (vor „Meine PDFs“) | `cacheDir/export` | nie | beim App-Start vollständig |
 | Miniaturen | nur im Arbeitsspeicher (Seiten max. 24 MB, „Meine PDFs“ max. 8 MB) | – | mit dem App-Prozess |
@@ -121,10 +134,14 @@ Netzwerkzugriff. Kopien lassen sich also technisch weitergeben. Das ist bewusst 
 > **Kurz:** Die App verarbeitet deine Fotos ausschließlich auf deinem Gerät. Sie hat keine Internet-Berechtigung,
 > überträgt nichts an uns oder Dritte, nutzt keine Analyse- oder Werbedienste und legt kein Konto an.
 >
-> **Welche Daten:** Nur die Fotos, die du selbst auswählst oder mit „Teilen“ an die App schickst. Die App kopiert
-> sie in ihren privaten Speicher, damit dein Entwurf erhalten bleibt. Daraus erstellt sie auf dem Gerät eine PDF.
-> Ort und Kameradaten aus den Fotos übernimmt sie nicht in die PDF. Auf deine übrige Galerie hat die App keinen
-> Zugriff.
+> **Welche Daten:** Nur die Fotos und PDFs, die du selbst auswählst oder mit „Teilen“ an die App schickst, und Fotos,
+> die du mit der Kamera-App deines Handys aufnimmst. Die App kopiert sie in ihren privaten Speicher, damit dein
+> Entwurf erhalten bleibt. Daraus erstellt sie auf dem Gerät eine PDF. Die Seiten einer PDF speichert sie dabei als
+> Bilder. Ort und Kameradaten aus den Fotos übernimmt sie nicht in die PDF. Auf deine übrige Galerie hat die App keinen
+> Zugriff, und sie hat keine Kamera-Berechtigung.
+>
+> *(Absatz in 0.2.0 an Kamera und PDF angepasst, in der App in allen 10 Sprachen. Der Entwurf auf der Website im
+> Lovable-Projekt hat noch den alten Absatz und muss vor dem Veröffentlichen angeglichen werden.)*
 >
 > **Speicherdauer:** Entwurf: bis du „Neu beginnen“ wählst. Fertige PDFs: in „Meine PDFs“, bis du sie dort löschst.
 > Alles liegt im privaten Speicher der App, ist von Android-Backups und der Übertragung auf ein neues Gerät

@@ -29,6 +29,7 @@ open class PasstInsPortalApp : Application() {
         thread(name = "aufraeumen", priority = Thread.MIN_PRIORITY) {
             try {
                 files.cleanWorkDir()
+                files.cleanCameraDir()
                 library.cleanIncomplete()
                 files.legacyExportDir.deleteRecursively()
                 val referenced = DraftStore(files).load().pages.map { it.fileName }.toSet()

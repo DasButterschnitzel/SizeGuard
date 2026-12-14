@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.BackHandler
@@ -70,6 +71,34 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
     val launchPicker = {
         pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
+    // „PDF verkleinern" / „PDF hinzufügen": Dateiauswahl des Systems, Lesezugriff nur auf die gewählte Datei.
+    val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> vm.onPdfPicked(uri) }
+    val launchPdfPicker = {
+        try { pickPdf.launch(arrayOf("application/pdf")) } catch (e: ActivityNotFoundException) { vm.onPdfPickerUnavailable() }
+    }
+    // Foto aufnehmen über die Kamera-App des Systems: keine Kamera-Berechtigung, die Kamera-App darf nur
+    // genau diese eine Datei schreiben. Der Pfad übersteht eine neu erzeugte Activity.
+    var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val file = cameraPath?.let(::File)
+        cameraPath = null
+        if (file != null) vm.onPhotoTaken(file, ok)
+    }
+    val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
+    val launchCamera: (() -> Unit)? = if (!hasCamera) null else {
+        {
+            val file = vm.newCameraFile()
+            cameraPath = file.path
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.dateien", file)
+            try {
+                takePicture.launch(uri)
+            } catch (e: ActivityNotFoundException) {
+                cameraPath = null
+                file.delete()
+                vm.onCameraUnavailable()
+            }
+        }
+    }
     // Welche Datei gerade über „Speichern unter" gesichert wird (übersteht eine neu erzeugte Activity).
     var savePath by rememberSaveable { mutableStateOf<String?>(null) }
     val saveDocument = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -123,6 +152,11 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
         }
     }
     val savedAllText = (state.message as? UiMessage.SavedAll)?.let { pluralStringResource(R.plurals.saved_all, it.count, it.count) }
+    val pdfImportedText = (state.message as? UiMessage.PdfImported)?.let { pluralStringResource(R.plurals.pdf_imported, it.pageCount, it.pageCount) }
+    val combinedText = (state.message as? UiMessage.PagesCombined)?.let { stringResource(R.string.pages_combined, it.first, it.second) }
+    val combineFailedText = stringResource(R.string.combine_failed)
+    val cameraUnavailableText = stringResource(R.string.camera_unavailable)
+    val pdfPickerUnavailableText = stringResource(R.string.pdf_picker_unavailable)
     LaunchedEffect(state.message) {
         val m = state.message ?: return@LaunchedEffect
         // Eigener Scope: consumeMessage() ändert den Schlüssel dieses Effekts und würde eine hier
@@ -140,6 +174,14 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
                 UiMessage.RenameFailed -> snackbar.showSnackbar(renameFailedText)
                 is UiMessage.AutoCropped -> snackbar.showSnackbar(autoCropText!!, duration = SnackbarDuration.Long)
                 is UiMessage.SavedAll -> snackbar.showSnackbar(savedAllText!!)
+                is UiMessage.PdfImported -> snackbar.showSnackbar(pdfImportedText!!, withDismissAction = true, duration = SnackbarDuration.Long)
+                is UiMessage.PagesCombined -> {
+                    val r = snackbar.showSnackbar(combinedText!!, actionLabel = undoText, duration = SnackbarDuration.Long)
+                    if (r == SnackbarResult.ActionPerformed) vm.undoCombine()
+                }
+                UiMessage.CombineFailed -> snackbar.showSnackbar(combineFailedText)
+                UiMessage.CameraUnavailable -> snackbar.showSnackbar(cameraUnavailableText)
+                UiMessage.PdfPickerUnavailable -> snackbar.showSnackbar(pdfPickerUnavailableText)
             }
         }
         vm.consumeMessage()
@@ -149,6 +191,8 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
         Screen.START -> StartScreen(
             importing = state.importing,
             onAddPhotos = launchPicker,
+            onTakePhoto = launchCamera,
+            onPickPdf = launchPdfPicker,
             libraryCount = state.library.size,
             onOpenLibrary = vm::openLibrary,
             onOpenInfo = vm::openInfo,
@@ -159,6 +203,11 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             loadThumbnail = { page -> withContext(Dispatchers.IO) { vm.thumbnails.load(page) } },
             snackbarHostState = snackbar,
             onAddPhotos = launchPicker,
+            onTakePhoto = launchCamera,
+            onPickPdf = launchPdfPicker,
+            onCombine = vm::combineWithNext,
+            onCombinePages = vm::combinePages,
+            combining = state.combining,
             onMove = vm::movePage,
             onRotate = vm::rotatePage,
             onRemove = vm::removePage,
@@ -190,6 +239,8 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             customError = state.customLimitError,
             fileBaseName = state.draft.fileBaseName,
             pageFormat = state.draft.pageFormat,
+            colorMode = state.draft.colorMode,
+            onColorMode = vm::selectColorMode,
             onBack = vm::goToPages,
             onPreset = vm::selectPreset,
             onCustom = vm::selectCustom,
@@ -235,6 +286,9 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             onView = { vm.openPreview(it) },
             onShare = { shareFile(it.file) },
             onSave = { saveFile(it.file) },
+            onShareMany = { list -> shareAll(context, list.map { it.file }) { vm.onShareFailed() } },
+            onSaveMany = { list -> saveAll(list.map { it.file }) },
+            onAddPages = vm::addPagesFromLibrary,
             onRename = vm::askRename,
             onDelete = vm::askDelete,
             onDeleteAll = vm::askDeleteAll,

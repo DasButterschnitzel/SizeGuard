@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bewusste Ausnahmen. Jede steht auch im Testbericht (Abschnitt „Weitere offene Punkte“, Lint). -->
+<lint>
+    <!-- targetSdk 36 ist Play-Pflicht seit 31.08.2026. Android 17 (API 37) ist hier nicht auf einem Gerät testbar;
+         die Anhebung folgt nach einem Gerätetest (Release-Checkliste). -->
+    <issue id="OldTargetApi">
+        <ignore path="build.gradle.kts" />
+    </issue>
+    <!-- Ohne den Ordner mipmap-anydpi-v26 schlug der Ressourcen-Build fehl. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+    <!-- Indonesisch: Ordner values-in (alter Android-Code), in locales_config.xml steht der heutige Code id.
+         Android setzt id und in gleich; Lint vergleicht nur die Buchstaben. Auf Android 13+ prüfen
+         (Einstellungen → Apps → Sizeguard → Sprache). -->
+    <issue id="UnusedTranslation">
+        <ignore path="src/main/AndroidManifest.xml" />
+    </issue>
+</lint>

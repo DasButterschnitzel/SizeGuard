@@ -174,7 +174,7 @@
     <string name="privacy_short_heading">En bref</string>
     <string name="privacy_short">L\'application traite vos photos exclusivement sur cet appareil. Elle n\'a pas l\'autorisation d\'accéder à Internet, ne transmet rien ni à nous ni à des tiers, n\'utilise aucun service d\'analyse ou de publicité et ne nécessite pas de compte.</string>
     <string name="privacy_data_heading">Quelles données</string>
-    <string name="privacy_data">Uniquement les photos que vous choisissez vous-même ou que vous envoyez à l\'application avec «\u00A0Partager\u00A0». L\'application les copie dans son espace de stockage privé afin de conserver votre brouillon, et en crée un PDF sur l\'appareil. Elle n\'inclut dans le PDF ni la localisation ni les données de l\'appareil photo contenues dans les photos. L\'application n\'a pas accès au reste de votre galerie.</string>
+    <string name="privacy_data">Uniquement les photos et les PDF que vous choisissez vous-même ou que vous envoyez à l\'application avec «\u00A0Partager\u00A0», ainsi que les photos que vous prenez avec l\'application appareil photo de votre téléphone. L\'application les copie dans son espace de stockage privé afin de conserver votre brouillon, et en crée un PDF sur l\'appareil. Elle enregistre les pages d\'un PDF sous forme d\'images. Elle n\'inclut dans le PDF ni la localisation ni les données de l\'appareil photo contenues dans les photos. L\'application n\'a pas accès au reste de votre galerie et n\'a pas l\'autorisation d\'utiliser l\'appareil photo.</string>
     <string name="privacy_storage_heading">Lieu et durée de conservation</string>
     <string name="privacy_storage">Brouillon\u00A0: jusqu\'à ce que vous choisissiez «\u00A0Recommencer\u00A0». PDF créés\u00A0: dans «\u00A0Mes PDF\u00A0», jusqu\'à ce que vous les y supprimiez. Tout est conservé dans l\'espace de stockage privé de l\'application, exclu des sauvegardes Android et du transfert vers un nouvel appareil, et supprimé lors de la désinstallation. L\'application ne modifie ni ne supprime vos photos d\'origine.</string>
     <string name="privacy_sharing_heading">Transmission</string>
@@ -205,7 +205,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Zuschneiden -->
     <string name="crop_page">Recadrer la page %1$d</string>
-    <string name="crop_action">Recadrer</string>
     <string name="crop_hint">Faites glisser les quatre coins sur ceux de la feuille. La page sera redressée.</string>
     <string name="crop_detected">Bords de la feuille détectés. Vérifiez les coins.</string>
     <string name="crop_not_detected">Impossible de détecter clairement les bords de la feuille. Faites glisser les coins vous-même.</string>
@@ -251,4 +250,50 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Enregistrer la partie %1$d</string>
     <string name="part_preview">Aperçu de la partie %1$d</string>
     <string name="result_in_library_many">Les PDF sont maintenant aussi dans «\u00A0Mes PDF\u00A0» – uniquement sur cet appareil.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Prendre une photo</string>
+    <string name="shrink_pdf">Réduire un PDF</string>
+    <string name="add_pdf">Ajouter un PDF</string>
+    <string name="add_pages">Ajouter des pages</string>
+    <string name="pdf_page_name">%1$s, page %2$d</string>
+    <string name="import_reason_pdf_protected">Ce PDF est protégé par un mot de passe. Utilisez une copie sans mot de passe.</string>
+    <string name="import_reason_pdf_too_many_pages">Ce PDF compte plus de %1$d pages. Divisez-le d\'abord.</string>
+    <string name="import_reason_heif_old_android">Cette version d\'Android ne peut pas ouvrir les photos HEIC (Android 9 ou ultérieur requis). Enregistrez l\'image au format JPEG.</string>
+    <string name="camera_unavailable">Aucune application d\'appareil photo trouvée.</string>
+    <string name="pdf_picker_unavailable">Aucun sélecteur de fichiers trouvé.</string>
+    <string name="combining">Placement des pages sur une feuille…</string>
+    <string name="combine_with_next">Placer les pages %1$d et %2$d sur une feuille</string>
+    <string name="combined_page_name">Deux photos sur une feuille</string>
+    <string name="pages_combined">Les pages %1$d et %2$d sont maintenant sur une feuille</string>
+    <string name="combine_failed">Impossible de placer les pages sur une feuille. Veuillez réessayer.</string>
+    <string name="color_mode_title">Couleur</string>
+    <string name="color_mode_color">En couleur, comme la photo</string>
+    <string name="color_mode_gray">Niveaux de gris</string>
+    <string name="color_mode_document">Document\u00A0: papier blanc, texte foncé</string>
+    <string name="color_mode_hint">Le mode Document rend le papier blanc et le texte foncé, par exemple pour des photos prises avec peu de lumière. Gardez la couleur pour une pièce d\'identité avec photo.</string>
+    <string name="selection_end">Terminer la sélection</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="select_several">Sélectionner plusieurs</string>
+    <string name="share_selected">Partager (%1$d)</string>
+    <string name="save_selected">Enregistrer (%1$d)</string>
+    <string name="library_select">Sélectionner %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">%d page ajoutée depuis le PDF. Son texte fait désormais partie de l\'image et ne peut plus être sélectionné.</item>
+        <item quantity="many">%d pages ajoutées depuis le PDF. Leur texte fait désormais partie des images et ne peut plus être sélectionné.</item>
+        <item quantity="other">%d pages ajoutées depuis le PDF. Leur texte fait désormais partie des images et ne peut plus être sélectionné.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d sélectionné</item>
+        <item quantity="many">%d sélectionnés</item>
+        <item quantity="other">%d sélectionnés</item>
+    </plurals>
+    <string name="combine_pick_start">Deux pages sur une feuille</string>
+    <string name="combine_pick_hint">Touchez les deux pages à placer sur une feuille, par exemple le recto et le verso d\'une carte. La page la plus haute dans la liste va en haut ou à gauche.</string>
+    <string name="combine_pick_confirm">Placer sur une feuille</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d page sur 2 choisie</item>
+        <item quantity="many">%d pages sur 2 choisies</item>
+        <item quantity="other">%d pages sur 2 choisies</item>
+    </plurals>
 </resources>

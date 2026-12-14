@@ -107,6 +107,47 @@ In Runde 3 wurden alle offenen Hinweise aus Runde 1 und 2 entschieden, insgesamt
 
 **[recht], bleibt offen** (alle Sprachen): Übersetzung von „Verantwortlicher“ und „Aufsichtsbehörde“ (DSGVO, in Brasilien LGPD, in der Türkei KVKK mit „Aydınlatma metni“, in Indonesien UU 27/2022), die Frage, ob „verantwortlich“ bei Drittanbietern im Rechtssinn gemeint ist, sowie die Platzhalter in eckigen Klammern. Die niederländische Formulierung „rechten voor internettoegang“ steht im Datenschutztext und gehört deshalb mit in diese Prüfung.
 
+## Runde 4 (14.12.2026, Version 0.2.0): Kamera, PDF, Farbmodus, zwei Seiten auf ein Blatt
+
+Die neuen Funktionen in 0.2.0 brachten **32 neue Texte**, davon 3 Mehrzahl-Texte (`pdf_imported`,
+`library_selected`, `combine_picked`). Dazu kommen 2 geänderte Texte:
+- `privacy_data` nennt jetzt auch PDFs, Fotos aus der Kamera-App, PDF-Seiten als Bilder und „keine Kamera-Berechtigung“.
+- `color_mode_hint` verspricht keine kleinere Datei mehr. Gemessen wurde „Dokument“ größer als „Farbe“, siehe Testbericht.
+
+Der unbenutzte Text `crop_action` ist aus allen 10 Sprachen entfernt. Der Ablauf war wie bisher: erst eine
+KI-Übersetzung, dann ein unabhängiges KI-Lektorat. Das Lektorat prüfte in zwei Durchgängen, zuerst alle neuen
+Texte und danach die vier Texte zum Auswahlmodus „Zwei Seiten auf ein Blatt“.
+
+**Geändert nach dem Lektorat:**
+
+| Sprache | Text | Änderung | Grund |
+|---|---|---|---|
+| tr | PDF-Texte | „PDF\'de“ / „PDF\'den“ | richtige Endung nach „PDF“ (gesprochen „pe-de-fe“) |
+| nl | `privacy_data` | „geen rechten voor de camera“ | Android nennt Berechtigungen „rechten“, wie in Runde 3 |
+| nl | `pdf_imported` | „maakt nu deel uit van“ | natürlicher |
+| de | `combining` | „Seiten werden auf ein Blatt gelegt …“ | gleiche Wortwahl wie die übrigen Texte |
+| en | HEIC-Hinweis, `color_mode_color`, `color_mode_hint`, `pdf_imported` | u. a. „In color, like the photo“, „can no longer be selected“ | klarer, und der Hinweis nennt den Modus beim Namen |
+| es, it, pt-BR, in | `color_mode_hint` | nennt den Modus „Dokument“ beim Namen | sonst unklar, welcher Modus gemeint ist |
+| es, in, pl | HEIC-Hinweis | Wortlaut | genauer |
+| pt-BR | `combine_failed` | „Tente novamente.“ | übliche Formulierung |
+| in | `selection_end` | „Akhiri pemilihan“ | übliche Formulierung |
+| pl | `pdf_imported` | „już“ ergänzt | „nicht mehr markierbar“ |
+| **pt-BR** | `combine_picked` (one) | „escolhida“ → „escolhidas“ | **Fehler:** CLDR zählt in pt-BR auch 0 zu „one“. Der Titel beginnt bei 0 und hätte „0 de 2 páginas escolhida“ gezeigt |
+| es | `combine_picked` (one) | „elegida“ → „elegidas“ | ein einzelnes Wort nach „páginas“ wirkt wie ein Tippfehler |
+| pl | `combine_pick_confirm` | „Połącz …“ → „Umieść na jednym arkuszu“ | gleiches Verb wie die übrigen Texte zum Blatt |
+| in | `combine_pick_start`, `combine_pick_hint`, `combine_pick_confirm` | „pada satu lembar“, „Tempatkan …“ | gleiche Wortwahl wie die übrigen Texte zum Blatt |
+
+**Bewusst so gelassen:** tr „2 sayfadan %d tanesi seçildi“ (bei 0 etwas ungewohnt, aber richtig; „%d / 2“ würde
+TalkBack als „bölü“, also „geteilt durch“, vorlesen). de „gewählt“ im Titel neben „ausgewählt“ in „Meine PDFs“ (kürzer
+für die Titelzeile). Das Wort für „Blatt“ ist in jeder Sprache in allen vier Texten gleich: sheet, hoja, folha,
+feuille, foglio, vel, arkusz, tek sayfada, lembar.
+
+`check_strings.py` meldet danach in allen 10 Ordnern 0 Fehler (202 Texte, 11 Mehrzahl-Texte). **Nicht geprüft:** `LaengenTest`
+zeigt die Seitenliste und die Limit-Seite nur im Anfangszustand. Ob die neuen Texte bei 200 % Schrift passen, prüft
+er nicht eigens: den Farbmodus weiter unten auf der Limit-Seite, den Auswahlmodus „Zwei Seiten auf ein Blatt“ und
+die Mehrfachauswahl in „Meine PDFs“. Die Knopfleiste im Auswahlmodus nutzt dieselbe Bauweise wie die übrigen Knopfleisten: Bei
+Platzmangel stehen die Knöpfe untereinander. Das ist für diese Leiste nicht eigens getestet.
+
 ## Was nicht geprüft ist
 
 - Keine Prüfung auf einem echten Gerät und kein TalkBack mit echter Sprachausgabe in den übersetzten Sprachen. Die 200-%-Schrift prüft `LaengenTest` in Robolectric mit Androids echter Textbibliothek, aber ohne Herstellerschriften und ohne vergrößerte Anzeige.

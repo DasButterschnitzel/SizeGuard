@@ -175,7 +175,7 @@
     <string name="privacy_short_heading">En resumen</string>
     <string name="privacy_short">La aplicación procesa tus fotos exclusivamente en este dispositivo. No tiene permiso de acceso a internet, no transmite nada ni a nosotros ni a terceros, no usa servicios de análisis ni de publicidad y no necesita ninguna cuenta.</string>
     <string name="privacy_data_heading">Qué datos</string>
-    <string name="privacy_data">Solo las fotos que eliges tú o que envías a la aplicación con “Compartir”. La aplicación las copia en su almacenamiento privado para que tu borrador se conserve y, a partir de ellas, crea un PDF en el dispositivo. No incluye en el PDF la ubicación ni los datos de la cámara que contienen las fotos. La aplicación no tiene acceso al resto de tu galería.</string>
+    <string name="privacy_data">Solo las fotos y los PDF que eliges tú o que envías a la aplicación con “Compartir”, y las fotos que tomas con la app de cámara de tu teléfono. La aplicación los copia en su almacenamiento privado para que tu borrador se conserve y, a partir de ellos, crea un PDF en el dispositivo. Las páginas de un PDF las guarda como imágenes. No incluye en el PDF la ubicación ni los datos de la cámara que contienen las fotos. La aplicación no tiene acceso al resto de tu galería ni permiso para usar la cámara.</string>
     <string name="privacy_storage_heading">Dónde se guardan los datos y cuánto tiempo</string>
     <string name="privacy_storage">Borrador: hasta que elijas “Empezar de nuevo”. PDF terminados: en “Mis PDF”, hasta que los elimines allí. Todo se guarda en el almacenamiento privado de la aplicación, queda excluido de las copias de seguridad de Android y de la transferencia a un dispositivo nuevo, y se elimina al desinstalar la aplicación. La aplicación no modifica ni elimina tus fotos originales.</string>
     <string name="privacy_sharing_heading">Transmisión de datos</string>
@@ -206,7 +206,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Recortar -->
     <string name="crop_page">Recortar página %1$d</string>
-    <string name="crop_action">Recortar</string>
     <string name="crop_hint">Arrastra las cuatro esquinas hasta las esquinas del papel. La página se enderezará.</string>
     <string name="crop_detected">Se encontraron los bordes del papel. Revisa las esquinas.</string>
     <string name="crop_not_detected">No se encontraron bordes claros del papel. Arrastra las esquinas manualmente.</string>
@@ -252,4 +251,50 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Guardar parte %1$d</string>
     <string name="part_preview">Vista previa de la parte %1$d</string>
     <string name="result_in_library_many">Ahora los PDF también están en “Mis PDF” (solo en este dispositivo).</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Tomar foto</string>
+    <string name="shrink_pdf">Reducir un PDF</string>
+    <string name="add_pdf">Agregar PDF</string>
+    <string name="add_pages">Agregar páginas</string>
+    <string name="pdf_page_name">%1$s, página %2$d</string>
+    <string name="import_reason_pdf_protected">Este PDF está protegido con contraseña. Usa una copia sin contraseña.</string>
+    <string name="import_reason_pdf_too_many_pages">Este PDF tiene más de %1$d páginas. Divídelo primero.</string>
+    <string name="import_reason_heif_old_android">Esta versión de Android no puede abrir fotos HEIC (solo a partir de Android 9). Guarda la imagen como JPEG.</string>
+    <string name="camera_unavailable">No se encontró ninguna app de cámara.</string>
+    <string name="pdf_picker_unavailable">No se encontró ningún selector de archivos.</string>
+    <string name="combining">Colocando las páginas en una hoja…</string>
+    <string name="combine_with_next">Poner las páginas %1$d y %2$d en una hoja</string>
+    <string name="combined_page_name">Dos fotos en una hoja</string>
+    <string name="pages_combined">Las páginas %1$d y %2$d ahora están en una hoja</string>
+    <string name="combine_failed">No se pudieron poner las páginas en una hoja. Inténtalo de nuevo.</string>
+    <string name="color_mode_title">Color</string>
+    <string name="color_mode_color">En color, como la foto</string>
+    <string name="color_mode_gray">Escala de grises</string>
+    <string name="color_mode_document">Documento: papel blanco, texto oscuro</string>
+    <string name="color_mode_hint">El modo Documento deja el papel blanco y el texto oscuro, por ejemplo en fotos con poca luz. Los documentos de identidad con foto, mejor en color.</string>
+    <string name="selection_end">Terminar selección</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="select_several">Seleccionar varios</string>
+    <string name="share_selected">Compartir (%1$d)</string>
+    <string name="save_selected">Guardar (%1$d)</string>
+    <string name="library_select">Seleccionar %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">Se agregó %d página del PDF. Su texto ahora forma parte de la imagen y ya no se puede seleccionar.</item>
+        <item quantity="many">Se agregaron %d páginas del PDF. Su texto ahora forma parte de las imágenes y ya no se puede seleccionar.</item>
+        <item quantity="other">Se agregaron %d páginas del PDF. Su texto ahora forma parte de las imágenes y ya no se puede seleccionar.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d seleccionado</item>
+        <item quantity="many">%d seleccionados</item>
+        <item quantity="other">%d seleccionados</item>
+    </plurals>
+    <string name="combine_pick_start">Dos páginas en una hoja</string>
+    <string name="combine_pick_hint">Toca las dos páginas que deben ir en una hoja, por ejemplo el anverso y el reverso de una tarjeta. La página que está más arriba en la lista va arriba o a la izquierda.</string>
+    <string name="combine_pick_confirm">Poner en una hoja</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d de 2 páginas elegidas</item>
+        <item quantity="many">%d de 2 páginas elegidas</item>
+        <item quantity="other">%d de 2 páginas elegidas</item>
+    </plurals>
 </resources>

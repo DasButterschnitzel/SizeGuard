@@ -166,7 +166,7 @@
     <string name="privacy_short_heading">Ringkasnya</string>
     <string name="privacy_short">Aplikasi ini memproses foto Anda hanya di perangkat ini. Aplikasi tidak memiliki izin internet, tidak mengirim apa pun kepada kami atau kepada pihak ketiga, tidak menggunakan layanan analisis atau iklan, dan tidak memerlukan akun.</string>
     <string name="privacy_data_heading">Data apa saja</string>
-    <string name="privacy_data">Hanya foto yang Anda pilih sendiri atau yang Anda kirim ke aplikasi melalui “Bagikan”. Aplikasi menyalin foto tersebut ke penyimpanan pribadinya agar draf Anda tetap tersimpan, lalu membuat PDF darinya di perangkat. Data lokasi dan data kamera dari foto tidak disalin ke dalam PDF. Aplikasi tidak memiliki akses ke bagian lain galeri Anda.</string>
+    <string name="privacy_data">Hanya foto dan PDF yang Anda pilih sendiri atau yang Anda kirim ke aplikasi melalui “Bagikan”, serta foto yang Anda ambil dengan aplikasi kamera ponsel Anda. Aplikasi menyalinnya ke penyimpanan pribadinya agar draf Anda tetap tersimpan, lalu membuat PDF darinya di perangkat. Halaman PDF disimpan sebagai gambar. Data lokasi dan data kamera dari foto tidak disalin ke dalam PDF. Aplikasi tidak memiliki akses ke bagian lain galeri Anda dan tidak memiliki izin kamera.</string>
     <string name="privacy_storage_heading">Tempat dan lama data disimpan</string>
     <string name="privacy_storage">Draf: sampai Anda memilih “Mulai dari awal”. PDF yang sudah jadi: di “PDF Saya”, sampai Anda menghapusnya di sana. Semuanya disimpan di penyimpanan pribadi aplikasi, tidak disertakan dalam cadangan Android maupun dalam transfer ke perangkat baru, dan dihapus saat aplikasi di-uninstal. Aplikasi tidak mengubah atau menghapus foto asli Anda.</string>
     <string name="privacy_sharing_heading">Berbagi data</string>
@@ -197,7 +197,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Zuschneiden -->
     <string name="crop_page">Pangkas halaman %1$d</string>
-    <string name="crop_action">Pangkas</string>
     <string name="crop_hint">Tarik keempat sudut ke sudut kertas. Halaman akan diluruskan sekaligus.</string>
     <string name="crop_detected">Tepi kertas ditemukan. Periksa sudut-sudutnya.</string>
     <string name="crop_not_detected">Tidak ditemukan tepi kertas yang jelas. Tarik sudut-sudutnya sendiri.</string>
@@ -235,4 +234,44 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Simpan bagian %1$d</string>
     <string name="part_preview">Pratinjau bagian %1$d</string>
     <string name="result_in_library_many">Semua PDF ini kini juga ada di “PDF Saya” – hanya di perangkat ini.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Ambil foto</string>
+    <string name="shrink_pdf">Perkecil PDF</string>
+    <string name="add_pdf">Tambahkan PDF</string>
+    <string name="add_pages">Tambahkan halaman</string>
+    <string name="pdf_page_name">%1$s, halaman %2$d</string>
+    <string name="import_reason_pdf_protected">PDF ini dilindungi kata sandi. Gunakan salinan tanpa kata sandi.</string>
+    <string name="import_reason_pdf_too_many_pages">PDF ini memiliki lebih dari %1$d halaman. Bagi terlebih dahulu.</string>
+    <string name="import_reason_heif_old_android">Versi Android ini tidak dapat membuka foto HEIC (perlu Android 9 atau yang lebih baru). Simpan gambar sebagai JPEG.</string>
+    <string name="camera_unavailable">Aplikasi kamera tidak ditemukan.</string>
+    <string name="pdf_picker_unavailable">Pemilih file tidak ditemukan.</string>
+    <string name="combining">Menempatkan halaman pada satu lembar…</string>
+    <string name="combine_with_next">Tempatkan halaman %1$d dan %2$d pada satu lembar</string>
+    <string name="combined_page_name">Dua foto pada satu lembar</string>
+    <string name="pages_combined">Halaman %1$d dan %2$d kini ada pada satu lembar</string>
+    <string name="combine_failed">Halaman tidak dapat ditempatkan pada satu lembar. Coba lagi.</string>
+    <string name="color_mode_title">Warna</string>
+    <string name="color_mode_color">Berwarna, seperti fotonya</string>
+    <string name="color_mode_gray">Skala abu-abu</string>
+    <string name="color_mode_document">Dokumen: kertas putih, teks gelap</string>
+    <string name="color_mode_hint">Mode Dokumen membuat kertas menjadi putih dan teks menjadi gelap, misalnya pada foto dengan cahaya kurang. Kartu identitas berfoto sebaiknya tetap berwarna.</string>
+    <string name="selection_end">Akhiri pemilihan</string>
+    <string name="select_all">Pilih semua</string>
+    <string name="select_several">Pilih beberapa</string>
+    <string name="share_selected">Bagikan (%1$d)</string>
+    <string name="save_selected">Simpan (%1$d)</string>
+    <string name="library_select">Pilih %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="other">%d halaman ditambahkan dari PDF. Teksnya kini menjadi bagian gambar dan tidak bisa dipilih lagi.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="other">%d dipilih</item>
+    </plurals>
+    <string name="combine_pick_start">Dua halaman pada satu lembar</string>
+    <string name="combine_pick_hint">Ketuk dua halaman yang ingin ditempatkan pada satu lembar, misalnya sisi depan dan belakang kartu. Halaman yang lebih atas di daftar akan berada di atas atau di kiri.</string>
+    <string name="combine_pick_confirm">Tempatkan pada satu lembar</string>
+    <plurals name="combine_picked">
+        <item quantity="other">%d dari 2 halaman dipilih</item>
+    </plurals>
 </resources>

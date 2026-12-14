@@ -9,8 +9,9 @@ import java.io.InputStream
 enum class ImageFormat(val label: String, val officiallySupported: Boolean) {
     JPEG("JPEG", true),
     PNG("PNG", true),
-    WEBP("WebP", false),
-    HEIF("HEIF/HEIC", false),
+    WEBP("WebP", true),
+    /** HEIF/HEIC (auch AVIF). Android dekodiert HEIF erst ab Version 9, AVIF ab Version 12. */
+    HEIF("HEIF/HEIC", true),
     GIF("GIF", false),
     BMP("BMP", false),
     UNKNOWN("unbekannt", false);
@@ -37,7 +38,7 @@ enum class ImageFormat(val label: String, val officiallySupported: Boolean) {
 enum class FileIntegrity { COMPLETE, TRUNCATED, MALFORMED, NOT_CHECKED }
 
 /**
- * Prüft, ob JPEG- und PNG-Dateien vollständig sind. Hintergrund: Android dekodiert eine
+ * Prüft, ob JPEG-, PNG-, WebP- und HEIF-Dateien vollständig sind. Hintergrund: Android dekodiert eine
  * abgeschnittene JPEG-Datei oft „erfolgreich" und füllt den Rest grau – so eine Seite
  * würde unbemerkt unvollständig in der PDF landen.
  */
@@ -47,6 +48,8 @@ object IntegrityCheck {
         when (format) {
             ImageFormat.JPEG -> checkJpeg(input)
             ImageFormat.PNG -> checkPng(input)
+            ImageFormat.WEBP -> checkWebp(input)
+            ImageFormat.HEIF -> checkHeif(input)
             else -> FileIntegrity.NOT_CHECKED
         }
     } catch (e: EOFException) {
@@ -112,6 +115,48 @@ object IntegrityCheck {
                     input.skipFully((length - 2).toLong())
                 }
             }
+        }
+    }
+
+    private fun InputStream.u32le(): Long {
+        val b0 = u8().toLong(); val b1 = u8().toLong(); val b2 = u8().toLong(); val b3 = u8().toLong()
+        return b0 or (b1 shl 8) or (b2 shl 16) or (b3 shl 24)
+    }
+
+    private fun InputStream.u32be(): Long = (u16().toLong() shl 16) or u16().toLong()
+
+    /** RIFF-Container: Die Länge im Kopf muss vollständig vorhanden sein. */
+    fun checkWebp(input: InputStream): FileIntegrity {
+        val riff = String(CharArray(4) { input.u8().toChar() })
+        val size = input.u32le()
+        val webp = String(CharArray(4) { input.u8().toChar() })
+        if (riff != "RIFF" || webp != "WEBP" || size < 12) return FileIntegrity.MALFORMED
+        input.skipFully(size - 4)
+        return FileIntegrity.COMPLETE
+    }
+
+    /**
+     * ISO-Boxen (HEIF/HEIC/AVIF): Die erste Box ist „ftyp", eine „meta"-Box muss vorkommen, und die
+     * letzte Box muss genau am Dateiende enden. Eine Box mit Länge 0 reicht bis zum Dateiende.
+     */
+    fun checkHeif(input: InputStream): FileIntegrity {
+        var first = true
+        var hasMeta = false
+        while (true) {
+            val b = input.read()
+            if (b < 0) return if (hasMeta) FileIntegrity.COMPLETE else FileIntegrity.TRUNCATED
+            val size32 = (b.toLong() shl 24) or (input.u8().toLong() shl 16) or (input.u16().toLong())
+            val type = String(CharArray(4) { input.u8().toChar() })
+            if (first && type != "ftyp") return FileIntegrity.MALFORMED
+            first = false
+            if (type == "meta") hasMeta = true
+            val (size, header) = when (size32) {
+                0L -> return if (hasMeta) FileIntegrity.COMPLETE else FileIntegrity.MALFORMED
+                1L -> input.u32be().shl(32).or(input.u32be()) to 16L
+                else -> size32 to 8L
+            }
+            if (size < header) return FileIntegrity.MALFORMED
+            input.skipFully(size - header)
         }
     }
 

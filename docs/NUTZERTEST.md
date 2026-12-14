@@ -21,9 +21,12 @@ Woran scheitern sie? Erst danach: Würden sie 2,99 € zahlen?
 **Nur synthetisches Material. Keine echten Ausweise, Bescheide oder Bewerbungsunterlagen, auch nicht die der
 Teilnehmenden.**
 
-1. Die 5 Druckvorlagen aus `testmaterial/druckvorlagen/` drucken:
+1. Die 5 Musterseiten aus `testmaterial/druckvorlagen/` drucken (`muster_seite_1.png` … `_5.png`):
    - Musterseiten mit Kleingedrucktem und Aufdruck „MUSTER“;
    - Seite 2 ist Querformat.
+   - Für die Zusatzaufgabe C4 zusätzlich `muster_karte_vorne.png` und `muster_karte_hinten.png` in Originalgröße
+     drucken (300 dpi, also 85,6 × 54 mm wie eine Bankkarte) und ausschneiden. Das ist eine erfundene Karte mit
+     „MUSTER“, **kein Ausweis**.
 2. Mit dem Testhandy fotografieren, wie es Menschen tun: auf dem Tisch, leicht schräg, normales Raumlicht.
    - Eine Seite seitlich gedreht fotografieren, damit die Seite in der App gedreht werden muss.
    - Eine Seite zweimal fotografieren (Dublette).
@@ -35,7 +38,7 @@ Teilnehmenden.**
      ```
 3. Die Test-APK installieren, frisch, ohne Entwurf:
    ```
-   adb install dist/Sizeguard-0.1.0-test.apk
+   adb install dist/Sizeguard-0.2.0-test.apk
    ```
    Vor jeder Sitzung: App-Daten löschen (Einstellungen → Apps → Sizeguard (Paket `media.butterweich.sizeguard.test`) → Speicher → Daten löschen).
    Eine ältere Test-APK mit dem Paket `de.passtinsportal.app.test` vorher deinstallieren. Sonst sind zwei
@@ -113,6 +116,27 @@ wieder schweigen. Höchstens 2 Minuten je Aufgabe.
 
 **C3 Seitenformat (nur fragen, nicht ausführen):** „Auf welchem Papierformat landen deine Fotos in der PDF? Kannst
 du das ändern?“
+
+**C4 Karte vorn und hinten (neu in 0.2.0):**
+
+> „Das Portal will die Vorder- und Rückseite dieser Karte auf einer Seite. Fotografiere sie mit der App.“
+
+- Vorher „Neu beginnen“. Die ausgeschnittene Musterkarte (siehe Vorbereitung) auf den Tisch legen.
+- Beobachten: Findet die Person „Foto aufnehmen“? Öffnet sich die Kamera-App, und kommt das Foto nach dem Auslösen
+  zurück in die App? Findet die Person „Zwei Seiten auf ein Blatt“ (Knopf unter der Seitenliste
+  und im Menü oben rechts), oder sucht sie an der Seitenkarte? Versteht sie, dass sie danach die zwei Seiten antippen
+  und „Auf ein Blatt legen“ drücken muss? Versteht sie, dass „Rückgängig“ die beiden Seiten zurückbringt?
+- Nachfrage: „Ist das Kleingedruckte auf der Rückseite in der PDF lesbar?“ (Prüfziffern vorlesen lassen.)
+
+**C5 PDF verkleinern (neu in 0.2.0):**
+
+> „Diese PDF ist für das Portal zu groß. Erlaubt sind 2 MB. Mach sie passend.“
+
+- Vorher eine große PDF aufs Handy legen. Zum Beispiel mit der App selbst aus den 10 bildlastigen Testfotos eine
+  PDF bei 10 MB erstellen und unter „Downloads“ speichern. Danach „Neu beginnen“.
+- Beobachten: Findet die Person „PDF verkleinern“ auf dem Startbildschirm (oder teilt sie die PDF aus der Dateien-App
+  an Sizeguard)? Liest sie den Hinweis, dass der Text danach Teil der Bilder ist? Was tut sie, wenn 2 MB nicht reicht?
+- Nachfrage: „Was ist mit der ursprünglichen PDF passiert?“ (Richtig: nichts, sie bleibt unverändert.)
 
 Hinweis für die Auswertung: Gesagte Zahlungsbereitschaft ist kein Kauf. Nur als Tendenz werten. Begründungen sind
 wichtiger als das Ja.

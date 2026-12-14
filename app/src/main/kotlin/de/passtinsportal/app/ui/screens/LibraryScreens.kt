@@ -3,7 +3,17 @@
 package de.passtinsportal.app.ui.screens
 
 import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,38 +103,98 @@ fun LibraryScreen(
     onRename: (SavedPdf) -> Unit,
     onDelete: (SavedPdf) -> Unit,
     onDeleteAll: () -> Unit,
+    onShareMany: (List<SavedPdf>) -> Unit = {},
+    onSaveMany: (List<SavedPdf>) -> Unit = {},
+    onAddPages: (SavedPdf) -> Unit = {},
     renamingId: String? = null,
     onRenameConfirm: (SavedPdf, String) -> Unit = { _, _ -> },
     onRenameCancel: () -> Unit = {},
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val texts = rememberTexts()
+    // Mehrfachauswahl zum gemeinsamen Teilen oder Speichern (übersteht Drehen).
+    var selecting by rememberSaveable { mutableStateOf(false) }
+    var selectedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val selected = entries.filter { it.id in selectedIds }
+    if (selecting && entries.isEmpty()) selecting = false
+    val endSelection = { selecting = false; selectedIds = emptyList() }
+    BackHandler(enabled = selecting) { endSelection() }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.library_title), Modifier.semantics { heading() }) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                actions = {
-                    if (entries.isNotEmpty()) {
-                        Box {
-                            IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
-                            }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.delete_all)) },
-                                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                                    onClick = { menuOpen = false; onDeleteAll() },
-                                )
+            if (selecting) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            pluralStringResource(R.plurals.library_selected, selected.size, selected.size),
+                            Modifier.semantics { heading() },
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = endSelection) {
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.selection_end))
+                        }
+                    },
+                    actions = {
+                        TextButton(onClick = { selectedIds = entries.map { it.id } }, enabled = selected.size < entries.size) {
+                            Text(stringResource(R.string.select_all))
+                        }
+                    },
+                )
+            } else {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.library_title), Modifier.semantics { heading() }) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
+                    },
+                    actions = {
+                        if (entries.isNotEmpty()) {
+                            Box {
+                                IconButton(onClick = { menuOpen = true }) {
+                                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+                                }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    if (entries.size > 1) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.select_several)) },
+                                            leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                                            onClick = { menuOpen = false; selecting = true },
+                                        )
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.delete_all)) },
+                                        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                                        onClick = { menuOpen = false; onDeleteAll() },
+                                    )
+                                }
                             }
                         }
+                    },
+                )
+            }
+        },
+        bottomBar = {
+            if (selecting) {
+                Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
+                    Box(Modifier.navigationBarsPadding().padding(16.dp)) {
+                        ButtonsSideBySideOrStacked {
+                            PrimaryButton(
+                                stringResource(R.string.share_selected, selected.size),
+                                onClick = { onShareMany(selected) },
+                                enabled = selected.isNotEmpty(),
+                                icon = rememberVectorPainter(Icons.Filled.Share),
+                            )
+                            SecondaryButton(
+                                stringResource(R.string.save_selected, selected.size),
+                                onClick = { onSaveMany(selected) },
+                                enabled = selected.isNotEmpty(),
+                                icon = painterResource(R.drawable.ic_save),
+                            )
+                        }
                     }
-                },
-            )
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -171,11 +241,20 @@ fun LibraryScreen(
                 }
             }
             items(entries, key = { it.id }) { entry ->
+                val isSelected = entry.id in selectedIds
+                val toggle = { selectedIds = if (isSelected) selectedIds - entry.id else selectedIds + entry.id }
                 LibraryItem(
                     entry, loadThumbnail, onView, onShare, onSave, onRename, onDelete,
                     renaming = entry.id == renamingId,
                     onRenameConfirm = { onRenameConfirm(entry, it) },
                     onRenameCancel = onRenameCancel,
+                    onAddPages = onAddPages,
+                    selecting = selecting,
+                    selected = isSelected,
+                    onToggle = toggle,
+                    onStartSelection = if (entries.size > 1) {
+                        { selecting = true; selectedIds = listOf(entry.id) }
+                    } else null,
                     modifier = Modifier.animateItem(),
                 )
             }
@@ -196,12 +275,18 @@ private fun LibraryItem(
     onRenameConfirm: (String) -> Unit,
     onRenameCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddPages: (SavedPdf) -> Unit = {},
+    selecting: Boolean = false,
+    selected: Boolean = false,
+    onToggle: () -> Unit = {},
+    onStartSelection: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val texts = rememberTexts()
     val viewLabel = stringResource(R.string.library_view, entry.name)
     val shareLabel = stringResource(R.string.library_share, entry.name)
     val saveLabel = stringResource(R.string.library_save, entry.name)
+    val selectLabel = stringResource(R.string.library_select, entry.name)
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -210,10 +295,23 @@ private fun LibraryItem(
     ) {
         Row(
             Modifier
-                .clickable(onClickLabel = viewLabel) { onView(entry) }
+                .then(
+                    if (selecting) {
+                        Modifier.toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle() })
+                    } else {
+                        Modifier.combinedClickable(
+                            onClickLabel = viewLabel,
+                            onLongClickLabel = if (onStartSelection != null) selectLabel else null,
+                            onLongClick = onStartSelection,
+                            onClick = { onView(entry) },
+                        )
+                    },
+                )
                 .padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (selecting) Checkbox(checked = selected, onCheckedChange = null)
             AsyncBitmap(
                 key = entry.file.path to entry.file.lastModified(),
                 load = { loadThumbnail(entry) },
@@ -239,6 +337,7 @@ private fun LibraryItem(
                 )
             }
         }
+        if (selecting) return@Card
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         if (renaming) {
             RenameEditor(entry, onConfirm = onRenameConfirm, onCancel = onRenameCancel)
@@ -266,6 +365,11 @@ private fun LibraryItem(
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_pages)) },
+                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        onClick = { menuOpen = false; onAddPages(entry) },
+                    )
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.rename)) },
                         leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                         onClick = { menuOpen = false; onRename(entry) },
@@ -289,7 +393,7 @@ private fun LibraryItem(
 private fun RenameEditor(entry: SavedPdf, onConfirm: (String) -> Unit, onCancel: () -> Unit) {
     var text by rememberSaveable(entry.id) { mutableStateOf(FileNames.baseName(entry.name)) }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(entry.id) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(entry.id) { runCatching { focus.requestFocus() }.onFailure { /* Feld noch nicht im Layout: dann eben ohne Fokus */ } }
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.rename_title), style = MaterialTheme.typography.titleSmall)
         OutlinedTextField(

@@ -62,7 +62,7 @@ class AndroidPipelineTest {
         val start = System.nanoTime()
         val result = PdfExporter(PdfInspect.verifier).export(source, SizeLimit.megabytes(5), File(tmp.root, "work"), File(tmp.root, "out/Unterlagen.pdf"))
         val ms = (System.nanoTime() - start) / 1_000_000
-        val ok = result as? ExportResult.Success ?: fail("Kein Erfolg: $result") as Nothing
+        val ok = result as? ExportResult.Success ?: throw AssertionError("Kein Erfolg: $result")
         assertEquals(ok.file.length(), ok.sizeBytes)
         assertTrue(ok.sizeBytes <= 4_900_000)
         assertEquals(3, PdfInspect.verifier.countPages(ok.file))

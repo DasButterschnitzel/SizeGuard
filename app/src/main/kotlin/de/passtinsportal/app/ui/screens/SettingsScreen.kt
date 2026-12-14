@@ -42,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
 import de.passtinsportal.app.ui.rememberTexts
+import de.passtinsportal.core.ColorMode
 import de.passtinsportal.core.FileNames
 import de.passtinsportal.core.PageFormat
 import de.passtinsportal.core.SizeLimit
@@ -63,6 +64,8 @@ fun SettingsScreen(
     onCreate: () -> Unit,
     pageFormat: PageFormat = PageFormat.A4,
     onPageFormat: (PageFormat) -> Unit = {},
+    colorMode: ColorMode = ColorMode.COLOR,
+    onColorMode: (ColorMode) -> Unit = {},
 ) {
     val effective = if (customSelected) SizeLimit.parseMegabytes(customText) else limit
     val texts = rememberTexts()
@@ -158,6 +161,32 @@ fun SettingsScreen(
             }
             Text(
                 stringResource(R.string.page_format_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text(
+                stringResource(R.string.color_mode_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            Column(Modifier.selectableGroup()) {
+                ColorMode.entries.forEach { mode ->
+                    OptionRow(
+                        text = stringResource(
+                            when (mode) {
+                                ColorMode.COLOR -> R.string.color_mode_color
+                                ColorMode.GRAY -> R.string.color_mode_gray
+                                ColorMode.DOCUMENT -> R.string.color_mode_document
+                            },
+                        ),
+                        selected = colorMode == mode,
+                        onClick = { onColorMode(mode) },
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.color_mode_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -6,6 +6,8 @@ Quellen und Ergebnisse für Werbebilder und das Promo-Video.
 - `screens/<sprache>/roh_*.png` – echte App-Bildschirme ohne Rahmen, erzeugt von `StoreScreenshotsTest` („Werbung - Rohbildschirm …“).
   Keine erfundenen Oberflächen: Werbung zeigt nur, was die App wirklich anzeigt.
 - `ads/` – Werbebilder (HTML-Vorlagen → PNG per Playwright). Der App-Name kommt immer aus `brand/brand.json`.
+- `store/` – **Feature-Grafik für Google Play** (1024 × 500, 24-Bit-PNG), DE und EN. Gerendert aus
+  `ads/src/landscape/feature-graphic-a.html`; die Bildmitte bleibt frei für den Startknopf des Videos.
 - `promo/` – Promo-Video (Canvas-Film, Bild für Bild gerendert). Die Musik und die Geräusche sind im Code erzeugt,
   es gibt also keine fremden Tonaufnahmen. Shotlist: `promo/docs/shotlist.md`, Prüfrunden: `promo/docs/critique.md`.
 - `promo-store/` – **Store-Marketing-Video** (eine Fassung für alle Sprachen, 35,5 s).
@@ -74,7 +76,7 @@ node $S/scripts/mix.mjs promo-store
 node $S/scripts/render.mjs --film promo-store --poster 34
 ```
 
-Neue Rohbildschirme für `promo-store` (aus `passt-ins-portal/`):
+Neue Rohbildschirme für `promo-store` (aus dem Wurzelordner des Repositorys):
 
 ```
 ./gradlew --offline -q :app:testDebugUnitTest --tests 'de.passtinsportal.app.WerbeRohbildschirmeEnTest'

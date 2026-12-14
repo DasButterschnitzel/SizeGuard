@@ -15,7 +15,7 @@ import java.io.IOException
 import java.util.UUID
 
 data class ImportProblem(val displayName: String?, val reason: Reason, val format: ImageFormat? = null) {
-    enum class Reason { DAMAGED, UNREADABLE, UNSUPPORTED, TOO_BIG, IO }
+    enum class Reason { DAMAGED, UNREADABLE, UNSUPPORTED, TOO_BIG, IO, PDF_PROTECTED, PDF_TOO_MANY_PAGES }
 }
 
 data class ImportResult(val pages: List<DraftPage>, val problems: List<ImportProblem>)
@@ -86,12 +86,7 @@ class ImageImporter(
         val info = BitmapLoader.info(tmp)
         if (info == null) {
             tmp.delete()
-            val reason = when {
-                format.officiallySupported -> ImportProblem.Reason.DAMAGED
-                format == ImageFormat.UNKNOWN -> ImportProblem.Reason.UNREADABLE
-                else -> ImportProblem.Reason.UNSUPPORTED
-            }
-            return ImportProblem(name, reason, format)
+            return ImportProblem(name, undecodableReason(format, android.os.Build.VERSION.SDK_INT), format)
         }
         // Probe: Bildinhalt muss sich tatsächlich dekodieren lassen (Miniatur fällt dabei ab).
         val thumb = try {
@@ -168,4 +163,18 @@ class Thumbnails(private val files: AppFiles) {
     companion object {
         const val LONG_EDGE = 480
     }
+}
+
+/**
+ * Why a file whose structure passed the integrity check still could not be decoded.
+ * HEIC/HEIF: Android can only decode it from version 9 (API 28). Before that the app says so plainly instead of
+ * calling the photo damaged. From version 9 on, a failed decode most likely means the device cannot decode this
+ * particular file (missing codec), not that it is broken, so it reads "could not be read as an image".
+ */
+internal fun undecodableReason(format: ImageFormat, sdkInt: Int): ImportProblem.Reason = when {
+    format == ImageFormat.HEIF && sdkInt < 28 -> ImportProblem.Reason.UNSUPPORTED
+    format == ImageFormat.HEIF -> ImportProblem.Reason.UNREADABLE
+    format.officiallySupported -> ImportProblem.Reason.DAMAGED
+    format == ImageFormat.UNKNOWN -> ImportProblem.Reason.UNREADABLE
+    else -> ImportProblem.Reason.UNSUPPORTED
 }

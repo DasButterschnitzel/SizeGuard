@@ -174,7 +174,7 @@
     <string name="privacy_short_heading">In breve</string>
     <string name="privacy_short">L\'app elabora le tue foto esclusivamente su questo dispositivo. Non ha l\'autorizzazione di accesso a Internet, non trasmette nulla a noi o a terzi, non usa servizi di analisi o pubblicitari e non richiede un account.</string>
     <string name="privacy_data_heading">Quali dati</string>
-    <string name="privacy_data">Solo le foto che scegli tu o che invii all\'app con “Condividi”. L\'app le copia nella propria memoria privata per conservare la tua bozza e ne crea un PDF sul dispositivo. Non include nel PDF la posizione né i dati della fotocamera contenuti nelle foto. L\'app non ha accesso al resto della tua galleria.</string>
+    <string name="privacy_data">Solo le foto e i PDF che scegli tu o che invii all\'app con “Condividi”, e le foto che scatti con l\'app fotocamera del tuo telefono. L\'app li copia nella propria memoria privata per conservare la tua bozza e ne crea un PDF sul dispositivo. Le pagine di un PDF vengono salvate come immagini. Non include nel PDF la posizione né i dati della fotocamera contenuti nelle foto. L\'app non ha accesso al resto della tua galleria né l\'autorizzazione a usare la fotocamera.</string>
     <string name="privacy_storage_heading">Dove restano i dati e per quanto tempo</string>
     <string name="privacy_storage">Bozza: finché non scegli “Ricomincia”. PDF creati: in “I miei PDF”, finché non li elimini da lì. Tutto si trova nella memoria privata dell\'app, è escluso dai backup di Android e dal trasferimento su un nuovo dispositivo e viene eliminato quando disinstalli l\'app. L\'app non modifica né elimina le tue foto originali.</string>
     <string name="privacy_sharing_heading">Trasmissione dei dati</string>
@@ -205,7 +205,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Zuschneiden -->
     <string name="crop_page">Ritaglia la pagina %1$d</string>
-    <string name="crop_action">Ritaglia</string>
     <string name="crop_hint">Trascina i quattro angoli sugli angoli del foglio. La pagina verrà raddrizzata.</string>
     <string name="crop_detected">Bordi del foglio rilevati. Controlla gli angoli.</string>
     <string name="crop_not_detected">Nessun bordo del foglio ben riconoscibile. Trascina tu gli angoli.</string>
@@ -251,4 +250,50 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Salva la parte %1$d</string>
     <string name="part_preview">Anteprima della parte %1$d</string>
     <string name="result_in_library_many">I PDF ora si trovano anche in “I miei PDF” – solo su questo dispositivo.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Scatta foto</string>
+    <string name="shrink_pdf">Riduci un PDF</string>
+    <string name="add_pdf">Aggiungi PDF</string>
+    <string name="add_pages">Aggiungi pagine</string>
+    <string name="pdf_page_name">%1$s, pagina %2$d</string>
+    <string name="import_reason_pdf_protected">Questo PDF è protetto da password. Usa una copia senza password.</string>
+    <string name="import_reason_pdf_too_many_pages">Questo PDF ha più di %1$d pagine. Dividilo prima.</string>
+    <string name="import_reason_heif_old_android">Questa versione di Android non può aprire foto HEIC (serve Android 9 o successivo). Salva l\'immagine come JPEG.</string>
+    <string name="camera_unavailable">Nessuna app fotocamera trovata.</string>
+    <string name="pdf_picker_unavailable">Nessun selettore di file trovato.</string>
+    <string name="combining">Le pagine vengono messe su un foglio…</string>
+    <string name="combine_with_next">Metti le pagine %1$d e %2$d su un foglio</string>
+    <string name="combined_page_name">Due foto su un foglio</string>
+    <string name="pages_combined">Le pagine %1$d e %2$d ora sono su un foglio</string>
+    <string name="combine_failed">Non è stato possibile mettere le pagine su un foglio. Riprova.</string>
+    <string name="color_mode_title">Colore</string>
+    <string name="color_mode_color">A colori, come la foto</string>
+    <string name="color_mode_gray">Scala di grigi</string>
+    <string name="color_mode_document">Documento: carta bianca, testo scuro</string>
+    <string name="color_mode_hint">La modalità Documento rende la carta bianca e il testo scuro, ad esempio nelle foto con poca luce. Per documenti d\'identità con foto, meglio a colori.</string>
+    <string name="selection_end">Termina selezione</string>
+    <string name="select_all">Seleziona tutto</string>
+    <string name="select_several">Seleziona più file</string>
+    <string name="share_selected">Condividi (%1$d)</string>
+    <string name="save_selected">Salva (%1$d)</string>
+    <string name="library_select">Seleziona %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">%d pagina aggiunta dal PDF. Il testo ora fa parte dell\'immagine e non si può più selezionare.</item>
+        <item quantity="many">%d pagine aggiunte dal PDF. Il testo ora fa parte delle immagini e non si può più selezionare.</item>
+        <item quantity="other">%d pagine aggiunte dal PDF. Il testo ora fa parte delle immagini e non si può più selezionare.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d selezionato</item>
+        <item quantity="many">%d selezionati</item>
+        <item quantity="other">%d selezionati</item>
+    </plurals>
+    <string name="combine_pick_start">Due pagine su un foglio</string>
+    <string name="combine_pick_hint">Tocca le due pagine da mettere su un foglio, ad esempio il fronte e il retro di una tessera. La pagina più in alto nell\'elenco va sopra o a sinistra.</string>
+    <string name="combine_pick_confirm">Metti su un foglio</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d pagina su 2 scelta</item>
+        <item quantity="many">%d pagine su 2 scelte</item>
+        <item quantity="other">%d pagine su 2 scelte</item>
+    </plurals>
 </resources>

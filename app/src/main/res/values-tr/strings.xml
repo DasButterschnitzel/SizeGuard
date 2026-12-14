@@ -171,7 +171,7 @@
     <string name="privacy_short_heading">Kısaca</string>
     <string name="privacy_short">Uygulama fotoğraflarınızı yalnızca bu cihazda işler. İnternet izni yoktur, bize veya üçüncü taraflara hiçbir şey aktarmaz, analiz ya da reklam hizmetleri kullanmaz ve hesap gerektirmez.</string>
     <string name="privacy_data_heading">Hangi veriler</string>
-    <string name="privacy_data">Yalnızca kendi seçtiğiniz veya “Paylaş” ile uygulamaya gönderdiğiniz fotoğraflar. Uygulama, taslağınızın korunması için bunları kendi özel depolama alanına kopyalar ve cihazda bunlardan bir PDF oluşturur. Fotoğraflardaki konum ve kamera verilerini PDF\'ye aktarmaz. Uygulamanın galerinizin geri kalanına erişimi yoktur.</string>
+    <string name="privacy_data">Yalnızca kendi seçtiğiniz veya “Paylaş” ile uygulamaya gönderdiğiniz fotoğraflar ve PDF\'ler ile telefonunuzun kamera uygulamasıyla çektiğiniz fotoğraflar. Uygulama, taslağınızın korunması için bunları kendi özel depolama alanına kopyalar ve cihazda bunlardan bir PDF oluşturur. Bir PDF\'nin sayfalarını görüntü olarak kaydeder. Fotoğraflardaki konum ve kamera verilerini PDF\'ye aktarmaz. Uygulamanın galerinizin geri kalanına erişimi ve kamera izni yoktur.</string>
     <string name="privacy_storage_heading">Veriler nerede ve ne kadar süre saklanır</string>
     <string name="privacy_storage">Taslak: “Yeniden başla” seçeneğine dokunana kadar. Hazır PDF\'ler: “PDF\'lerim” bölümünde, siz oradan silene kadar. Her şey uygulamanın özel depolama alanında bulunur, Android yedeklemelerinin ve yeni bir cihaza aktarımın dışında tutulur ve uygulama kaldırıldığında silinir. Uygulama orijinal fotoğraflarınızı değiştirmez veya silmez.</string>
     <string name="privacy_sharing_heading">Veri paylaşımı</string>
@@ -202,7 +202,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Kırpma -->
     <string name="crop_page">%1$d numaralı sayfayı kırp</string>
-    <string name="crop_action">Kırp</string>
     <string name="crop_hint">Dört köşeyi kağıdın köşelerine sürükleyin. Bu sırada sayfanın eğikliği de düzeltilir.</string>
     <!-- “kağıt” Android ve Google uygulamalarındaki gibi şapkasız yazılır (“Kağıt boyutu”). Lint yalnızca TDK yazımını (“kâğıt”) tanıdığı için uyarı kapatıldı. -->
     <string name="crop_detected" tools:ignore="Typos">Kağıt kenarları bulundu. Köşeleri kontrol edin.</string>
@@ -246,4 +245,47 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">%1$d numaralı parçayı kaydet</string>
     <string name="part_preview">Parça %1$d önizlemesi</string>
     <string name="result_in_library_many">PDF\'ler artık “PDF\'lerim” bölümünde de var – yalnızca bu cihazda.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Fotoğraf çek</string>
+    <string name="shrink_pdf">PDF küçült</string>
+    <string name="add_pdf">PDF ekle</string>
+    <string name="add_pages">Sayfa ekle</string>
+    <string name="pdf_page_name">%1$s, sayfa %2$d</string>
+    <string name="import_reason_pdf_protected">Bu PDF parola ile korunuyor. Lütfen parolasız bir kopya kullanın.</string>
+    <string name="import_reason_pdf_too_many_pages">Bu PDF\'de %1$d sayfadan fazla var. Lütfen önce bölün.</string>
+    <string name="import_reason_heif_old_android">Bu Android sürümü HEIC fotoğrafları açamaz (Android 9 ve sonrası gerekir). Lütfen görüntüyü JPEG olarak kaydedin.</string>
+    <string name="camera_unavailable">Kamera uygulaması bulunamadı.</string>
+    <string name="pdf_picker_unavailable">Dosya seçici bulunamadı.</string>
+    <string name="combining">Sayfalar tek sayfada birleştiriliyor…</string>
+    <string name="combine_with_next">%1$d ve %2$d numaralı sayfaları tek sayfada birleştir</string>
+    <string name="combined_page_name">Tek sayfada iki fotoğraf</string>
+    <string name="pages_combined">%1$d ve %2$d numaralı sayfalar artık tek sayfada</string>
+    <string name="combine_failed">Sayfalar tek sayfada birleştirilemedi. Lütfen tekrar deneyin.</string>
+    <string name="color_mode_title">Renk</string>
+    <string name="color_mode_color">Renkli, fotoğraftaki gibi</string>
+    <string name="color_mode_gray">Gri tonlamalı</string>
+    <string name="color_mode_document" tools:ignore="Typos">Belge: beyaz kağıt, koyu yazı</string>
+    <string name="color_mode_hint" tools:ignore="Typos">Belge modu kağıdı beyaz, yazıyı koyu yapar; örneğin az ışıkta çekilen fotoğraflarda. Fotoğraflı kimlik belgelerini renkli bırakın.</string>
+    <string name="selection_end">Seçimi bitir</string>
+    <string name="select_all">Tümünü seç</string>
+    <string name="select_several">Birden fazla seç</string>
+    <string name="share_selected">Paylaş (%1$d)</string>
+    <string name="save_selected">Kaydet (%1$d)</string>
+    <string name="library_select">%1$s dosyasını seç</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">PDF\'den %d sayfa eklendi. Metin artık görüntünün parçası ve seçilemez.</item>
+        <item quantity="other">PDF\'den %d sayfa eklendi. Metin artık görüntülerin parçası ve seçilemez.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d seçildi</item>
+        <item quantity="other">%d seçildi</item>
+    </plurals>
+    <string name="combine_pick_start">İki sayfayı tek sayfada birleştir</string>
+    <string name="combine_pick_hint">Tek sayfada birleştirilecek iki sayfaya dokunun; örneğin bir kartın ön ve arka yüzü. Listede daha yukarıda olan sayfa üste veya sola gelir.</string>
+    <string name="combine_pick_confirm">Tek sayfada birleştir</string>
+    <plurals name="combine_picked">
+        <item quantity="one">2 sayfadan %d tanesi seçildi</item>
+        <item quantity="other">2 sayfadan %d tanesi seçildi</item>
+    </plurals>
 </resources>

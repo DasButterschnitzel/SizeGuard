@@ -170,7 +170,7 @@
     <string name="privacy_short_heading">Kurz gesagt</string>
     <string name="privacy_short">Die App verarbeitet deine Fotos ausschließlich auf diesem Gerät. Sie hat keine Internet-Berechtigung, überträgt nichts an uns oder an Dritte, nutzt keine Analyse- oder Werbedienste und braucht kein Konto.</string>
     <string name="privacy_data_heading">Welche Daten</string>
-    <string name="privacy_data">Nur die Fotos, die du selbst auswählst oder mit „Teilen“ an die App schickst. Die App kopiert sie in ihren privaten Speicher, damit dein Entwurf erhalten bleibt, und erstellt daraus auf dem Gerät eine PDF. Ort und Kameradaten aus den Fotos übernimmt sie nicht in die PDF. Auf deine übrige Galerie hat die App keinen Zugriff.</string>
+    <string name="privacy_data">Nur die Fotos und PDFs, die du selbst auswählst oder mit „Teilen“ an die App schickst, und Fotos, die du mit der Kamera-App deines Handys aufnimmst. Die App kopiert sie in ihren privaten Speicher, damit dein Entwurf erhalten bleibt, und erstellt daraus auf dem Gerät eine PDF. Die Seiten einer PDF speichert sie dabei als Bilder. Ort und Kameradaten aus den Fotos übernimmt sie nicht in die PDF. Auf deine übrige Galerie hat die App keinen Zugriff, und sie hat keine Kamera-Berechtigung.</string>
     <string name="privacy_storage_heading">Wo die Daten liegen und wie lange</string>
     <string name="privacy_storage">Entwurf: bis du „Neu beginnen“ wählst. Fertige PDFs: in „Meine PDFs“, bis du sie dort löschst. Alles liegt im privaten Speicher der App, ist von Android-Backups und der Übertragung auf ein neues Gerät ausgeschlossen und wird beim Deinstallieren gelöscht. Deine Originalfotos verändert oder löscht die App nicht.</string>
     <string name="privacy_sharing_heading">Weitergabe</string>
@@ -201,7 +201,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Zuschneiden -->
     <string name="crop_page">Seite %1$d zuschneiden</string>
-    <string name="crop_action">Zuschneiden</string>
     <string name="crop_hint">Ziehe die vier Ecken auf die Ecken des Papiers. Die Seite wird dabei gerade gerückt.</string>
     <string name="crop_detected">Papierkanten gefunden. Prüfe die Ecken.</string>
     <string name="crop_not_detected">Keine klaren Papierkanten gefunden. Ziehe die Ecken selbst.</string>
@@ -243,4 +242,47 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Teil %1$d speichern</string>
     <string name="part_preview">Vorschau von Teil %1$d</string>
     <string name="result_in_library_many">Die PDFs liegen jetzt auch in „Meine PDFs“ – nur auf diesem Gerät.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Foto aufnehmen</string>
+    <string name="shrink_pdf">PDF verkleinern</string>
+    <string name="add_pdf">PDF hinzufügen</string>
+    <string name="add_pages">Seiten ergänzen</string>
+    <string name="pdf_page_name">%1$s, Seite %2$d</string>
+    <string name="import_reason_pdf_protected">Diese PDF ist mit einem Passwort geschützt. Bitte eine Kopie ohne Passwort verwenden.</string>
+    <string name="import_reason_pdf_too_many_pages">Diese PDF hat mehr als %1$d Seiten. Bitte zuerst aufteilen.</string>
+    <string name="import_reason_heif_old_android">Diese Android-Version kann HEIC-Fotos nicht öffnen (erst ab Android 9). Bitte das Bild als JPEG speichern.</string>
+    <string name="camera_unavailable">Keine Kamera-App gefunden.</string>
+    <string name="pdf_picker_unavailable">Keine Dateiauswahl gefunden.</string>
+    <string name="combining">Seiten werden auf ein Blatt gelegt …</string>
+    <string name="combine_with_next">Seiten %1$d und %2$d auf ein Blatt legen</string>
+    <string name="combined_page_name">Zwei Fotos auf einem Blatt</string>
+    <string name="pages_combined">Seiten %1$d und %2$d liegen jetzt auf einem Blatt</string>
+    <string name="combine_failed">Die Seiten konnten nicht auf ein Blatt gelegt werden. Bitte noch einmal versuchen.</string>
+    <string name="color_mode_title">Farbe</string>
+    <string name="color_mode_color">Farbig, wie das Foto</string>
+    <string name="color_mode_gray">Graustufen</string>
+    <string name="color_mode_document">Dokument: weißes Papier, dunkle Schrift</string>
+    <string name="color_mode_hint">Dokument macht das Papier weiß und die Schrift dunkel, etwa bei Fotos mit schlechtem Licht. Ausweise mit Foto besser farbig lassen.</string>
+    <string name="selection_end">Auswahl beenden</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="select_several">Mehrere auswählen</string>
+    <string name="share_selected">Teilen (%1$d)</string>
+    <string name="save_selected">Speichern (%1$d)</string>
+    <string name="library_select">%1$s auswählen</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">%d Seite aus der PDF übernommen. Ihr Text ist jetzt Teil des Bildes und lässt sich nicht mehr markieren.</item>
+        <item quantity="other">%d Seiten aus der PDF übernommen. Ihr Text ist jetzt Teil der Bilder und lässt sich nicht mehr markieren.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d ausgewählt</item>
+        <item quantity="other">%d ausgewählt</item>
+    </plurals>
+    <string name="combine_pick_start">Zwei Seiten auf ein Blatt</string>
+    <string name="combine_pick_hint">Tippe die zwei Seiten an, die auf ein Blatt sollen, etwa Vorder- und Rückseite einer Karte. Die Seite, die in der Liste weiter oben steht, kommt nach oben bzw. links.</string>
+    <string name="combine_pick_confirm">Auf ein Blatt legen</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d von 2 Seiten gewählt</item>
+        <item quantity="other">%d von 2 Seiten gewählt</item>
+    </plurals>
 </resources>

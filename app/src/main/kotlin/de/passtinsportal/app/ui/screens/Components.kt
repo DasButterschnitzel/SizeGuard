@@ -59,9 +59,10 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Composable
-fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Painter? = null) {
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Painter? = null, enabled: Boolean = true) {
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
         shape = RoundedCornerShape(14.dp),
     ) {
@@ -138,12 +139,19 @@ fun importReasonText(p: ImportProblem): String = when (p.reason) {
     ImportProblem.Reason.UNSUPPORTED -> p.format.let { f ->
         if (f == null || f == de.passtinsportal.core.ImageFormat.UNKNOWN) {
             androidx.compose.ui.res.stringResource(R.string.import_reason_unknown_format)
+        } else if (f == de.passtinsportal.core.ImageFormat.HEIF) {
+            // HEIC kann Android erst ab Version 9 öffnen (AVIF ab 12); auf älteren Geräten ein klarer Hinweis.
+            androidx.compose.ui.res.stringResource(R.string.import_reason_heif_old_android)
         } else {
             androidx.compose.ui.res.stringResource(R.string.import_reason_unsupported, f.label)
         }
     }
     ImportProblem.Reason.TOO_BIG -> androidx.compose.ui.res.stringResource(R.string.import_reason_too_big)
     ImportProblem.Reason.IO -> androidx.compose.ui.res.stringResource(R.string.import_reason_io)
+    ImportProblem.Reason.PDF_PROTECTED -> androidx.compose.ui.res.stringResource(R.string.import_reason_pdf_protected)
+    ImportProblem.Reason.PDF_TOO_MANY_PAGES -> androidx.compose.ui.res.stringResource(
+        R.string.import_reason_pdf_too_many_pages, de.passtinsportal.app.data.PdfImporter.MAX_PAGES,
+    )
 }
 
 /**

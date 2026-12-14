@@ -2,6 +2,13 @@ package de.passtinsportal.app.ui.screens
 
 import de.passtinsportal.core.ImageFormat
 import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,6 +99,8 @@ import kotlinx.coroutines.flow.collectLatest
 fun StartScreen(
     importing: Boolean,
     onAddPhotos: () -> Unit,
+    onTakePhoto: (() -> Unit)? = null,
+    onPickPdf: () -> Unit = {},
     libraryCount: Int = 0,
     onOpenLibrary: () -> Unit = {},
     onOpenInfo: () -> Unit = {},
@@ -132,6 +141,18 @@ fun StartScreen(
                     onClick = onAddPhotos,
                     icon = painterResource(R.drawable.ic_photo),
                 )
+                if (onTakePhoto != null) {
+                    SecondaryButton(
+                        stringResource(R.string.take_photo),
+                        onClick = onTakePhoto,
+                        icon = painterResource(R.drawable.ic_camera),
+                    )
+                }
+                SecondaryButton(
+                    stringResource(R.string.shrink_pdf),
+                    onClick = onPickPdf,
+                    icon = painterResource(R.drawable.ic_pdf),
+                )
             }
             if (libraryCount > 0) {
                 SecondaryButton(
@@ -150,7 +171,7 @@ fun StartScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PagesScreen(
     pages: List<DraftPage>,
@@ -159,6 +180,11 @@ fun PagesScreen(
     snackbarHostState: SnackbarHostState,
     onAddPhotos: () -> Unit,
     onMove: (index: Int, delta: Int) -> Unit,
+    onTakePhoto: (() -> Unit)? = null,
+    onPickPdf: () -> Unit = {},
+    onCombine: (Int) -> Unit = {},
+    onCombinePages: (Int, Int) -> Unit = { _, _ -> },
+    combining: Boolean = false,
     onRotate: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onStartOver: () -> Unit,
@@ -198,10 +224,24 @@ fun PagesScreen(
         }
     }
     var menuOpen by remember { mutableStateOf(false) }
+    // „Zwei Seiten auf ein Blatt“: erst zwei Seiten antippen, dann bestätigen. Die Seiten müssen nicht nebeneinander liegen.
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var pickedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val pickedNow = pickedIds.filter { id -> pages.any { it.id == id } }
+    if (picking && (pages.size < 2 || importing || combining)) {
+        picking = false
+        pickedIds = emptyList()
+    }
+    BackHandler(enabled = picking) { picking = false; pickedIds = emptyList() }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(pagesText(pages.size), modifier = Modifier.semantics { heading() }) },
+                title = {
+                    Text(
+                        if (picking) pluralStringResource(R.plurals.combine_picked, pickedNow.size, pickedNow.size) else pagesText(pages.size),
+                        modifier = Modifier.semantics { heading() },
+                    )
+                },
                 actions = {
                     IconButton(onClick = onOpenLibrary) {
                         Icon(painterResource(R.drawable.ic_folder), contentDescription = stringResource(R.string.library_title))
@@ -216,6 +256,12 @@ fun PagesScreen(
                                 leadingIcon = { Icon(painterResource(R.drawable.ic_crop), contentDescription = null) },
                                 enabled = pages.isNotEmpty() && !autoCropping && !importing,
                                 onClick = { menuOpen = false; onAutoCropAll() },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.combine_pick_start)) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_combine), contentDescription = null) },
+                                enabled = pages.size >= 2 && !combining && !importing,
+                                onClick = { menuOpen = false; pickedIds = emptyList(); picking = true },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.start_over)) },
@@ -234,7 +280,24 @@ fun PagesScreen(
         bottomBar = {
             Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Box(Modifier.navigationBarsPadding().padding(16.dp)) {
-                    PrimaryButton(stringResource(R.string.next), onClick = onNext, enabled = pages.isNotEmpty() && !importing)
+                    if (picking) {
+                        ButtonsSideBySideOrStacked {
+                            PrimaryButton(
+                                stringResource(R.string.combine_pick_confirm),
+                                onClick = {
+                                    val idx = pickedNow.map { id -> pages.indexOfFirst { it.id == id } }.sorted()
+                                    picking = false
+                                    pickedIds = emptyList()
+                                    if (idx.size == 2) onCombinePages(idx[0], idx[1])
+                                },
+                                enabled = pickedNow.size == 2,
+                                icon = painterResource(R.drawable.ic_combine),
+                            )
+                            SecondaryButton(stringResource(R.string.cancel), onClick = { picking = false; pickedIds = emptyList() })
+                        }
+                    } else {
+                        PrimaryButton(stringResource(R.string.next), onClick = onNext, enabled = pages.isNotEmpty() && !importing)
+                    }
                 }
             }
         },
@@ -248,7 +311,7 @@ fun PagesScreen(
             if (pages.size > 1) {
                 item(key = "hinweis") {
                     Text(
-                        stringResource(R.string.drag_hint),
+                        stringResource(if (picking) R.string.combine_pick_hint else R.string.drag_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp),
@@ -269,6 +332,16 @@ fun PagesScreen(
                     onRotate = onRotate,
                     onRemove = onRemove,
                     onCrop = onCrop,
+                    onCombine = if (combining || picking) null else onCombine,
+                    picking = picking,
+                    picked = page.id in pickedNow,
+                    onPick = {
+                        pickedIds = when {
+                            page.id in pickedNow -> pickedNow - page.id
+                            pickedNow.size >= 2 -> pickedNow.drop(1) + page.id
+                            else -> pickedNow + page.id
+                        }
+                    },
                     dragging = dragging,
                     handleModifier = Modifier.pointerInput(page.id) {
                         detectDragGestures(
@@ -281,7 +354,8 @@ fun PagesScreen(
                     modifier = (if (dragging) Modifier else Modifier.animateItem())
                         .zIndex(if (dragging) 1f else 0f)
                         .graphicsLayer { translationY = drag.translationOf(page.id) }
-                        .pointerInput(page.id) {
+                        .pointerInput(page.id, picking) {
+                            if (picking) return@pointerInput
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { startDrag() },
                                 onDrag = { change, amount -> change.consume(); drag.drag(amount.y) },
@@ -292,20 +366,49 @@ fun PagesScreen(
                 )
             }
             item {
-                if (importing || autoCropping) {
+                if (importing || autoCropping || combining) {
                     Column(Modifier.fillMaxWidth().padding(8.dp)) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                         Text(
-                            stringResource(if (importing) R.string.importing else R.string.auto_crop_running),
+                            stringResource(
+                                when {
+                                    importing -> R.string.importing
+                                    combining -> R.string.combining
+                                    else -> R.string.auto_crop_running
+                                },
+                            ),
                             Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
                 } else {
-                    SecondaryButton(
-                        stringResource(R.string.add_more_photos),
-                        onClick = onAddPhotos,
-                        icon = rememberVectorPainterAdd(),
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        SecondaryButton(
+                            stringResource(R.string.add_more_photos),
+                            onClick = onAddPhotos,
+                            icon = rememberVectorPainterAdd(),
+                        )
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                            if (onTakePhoto != null) {
+                                TextButton(onClick = onTakePhoto) {
+                                    Icon(painterResource(R.drawable.ic_camera), contentDescription = null, modifier = Modifier.size(20.dp))
+                                    Spacer(Modifier.size(8.dp))
+                                    Text(stringResource(R.string.take_photo))
+                                }
+                            }
+                            TextButton(onClick = onPickPdf) {
+                                Icon(painterResource(R.drawable.ic_pdf), contentDescription = null, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.size(8.dp))
+                                Text(stringResource(R.string.add_pdf))
+                            }
+                            if (pages.size >= 2 && !picking) {
+                                TextButton(onClick = { pickedIds = emptyList(); picking = true }) {
+                                    Icon(painterResource(R.drawable.ic_combine), contentDescription = null, modifier = Modifier.size(20.dp))
+                                    Spacer(Modifier.size(8.dp))
+                                    Text(stringResource(R.string.combine_pick_start))
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -327,6 +430,10 @@ fun PageRow(
     onRemove: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onCrop: (Int) -> Unit = {},
+    onCombine: ((Int) -> Unit)? = null,
+    picking: Boolean = false,
+    picked: Boolean = false,
+    onPick: () -> Unit = {},
     dragging: Boolean = false,
     handleModifier: Modifier = Modifier,
 ) {
@@ -340,23 +447,28 @@ fun PageRow(
     val rotateLabel = stringResource(R.string.rotate_page, number)
     val removeLabel = stringResource(R.string.remove_page, number)
     val cropLabel = stringResource(R.string.crop_page, number)
+    val combineLabel = stringResource(R.string.combine_with_next, number, number + 1)
+    val canCombine = onCombine != null && index < count - 1
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (picking) Modifier.toggleable(value = picked, role = Role.Checkbox, onValueChange = { onPick() }) else Modifier)
             .semantics {
                 contentDescription = description
-                customActions = buildList {
+                if (!picking) customActions = buildList {
                     if (index > 0) add(CustomAccessibilityAction(upLabel) { onMove(index, -1); true })
                     if (index < count - 1) add(CustomAccessibilityAction(downLabel) { onMove(index, 1); true })
                     add(CustomAccessibilityAction(cropLabel) { onCrop(index); true })
                     add(CustomAccessibilityAction(rotateLabel) { onRotate(index); true })
+                    if (canCombine) add(CustomAccessibilityAction(combineLabel) { onCombine(index); true })
                     add(CustomAccessibilityAction(removeLabel) { onRemove(index); true })
                 }
             },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (dragging) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+            containerColor = if (dragging || picked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
         ),
+        border = if (picked) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
         elevation = CardDefaults.cardElevation(defaultElevation = if (dragging) 10.dp else 1.dp),
     ) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -367,7 +479,7 @@ fun PageRow(
                 Modifier
                     .width(100.dp)
                     .aspectRatio(0.707f)
-                    .clickable(onClickLabel = cropLabel) { onCrop(index) }
+                    .then(if (picking) Modifier else Modifier.clickable(onClickLabel = cropLabel) { onCrop(index) })
                     .testTag("zuschnitt_$number"),
                 contentAlignment = Alignment.Center,
             ) {
@@ -399,8 +511,12 @@ fun PageRow(
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    // Ziehgriff: sofort ziehen (ohne langes Drücken). Für TalkBack gibt es die Aktionen „nach oben/unten".
-                    Box(
+                    if (picking) {
+                        // Die ganze Karte ist der Schalter; das Kästchen zeigt nur den Zustand.
+                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            Checkbox(checked = picked, onCheckedChange = null)
+                        }
+                    } else Box(
                         handleModifier
                             .size(48.dp)
                             .testTag("ziehgriff_$number"),
@@ -436,7 +552,7 @@ fun PageRow(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
-                FlowRow {
+                if (!picking) FlowRow {
                     IconButton(onClick = { onMove(index, -1) }, enabled = index > 0) {
                         Icon(Icons.Filled.KeyboardArrowUp, contentDescription = upLabel)
                     }
@@ -446,6 +562,8 @@ fun PageRow(
                     IconButton(onClick = { onRotate(index) }) {
                         Icon(painterResource(R.drawable.ic_rotate_right), contentDescription = rotateLabel)
                     }
+                    // „Zwei Seiten auf ein Blatt“ steht bewusst nicht hier: Ein fünfter 48-dp-Knopf passt auf 360 dp nicht in die
+                    // Zeile. Es gibt ihn am Listenende und im Menü, für TalkBack zusätzlich als Aktion an der Karte.
                     IconButton(onClick = { onRemove(index) }) {
                         Icon(Icons.Filled.Delete, contentDescription = removeLabel, modifier = Modifier.size(22.dp))
                     }

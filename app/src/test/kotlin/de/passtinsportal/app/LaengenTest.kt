@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -184,7 +184,8 @@ class LaengenTest {
             .fetchSemanticsNodes()
         for (node in nodes) {
             val results = mutableListOf<TextLayoutResult>()
-            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+            val filled = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results) ?: false
+            if (!filled) continue
             for (r in results) {
                 val text = r.layoutInput.text.text
                 if (text.isBlank()) continue

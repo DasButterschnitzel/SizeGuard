@@ -33,8 +33,9 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Fotos, die eine andere App über „Teilen" schickt (Galerie, Dateien …). Die App erhält dabei
-     * nur Lesezugriff auf genau diese Bilder – kein Galeriezugriff. Import wie bei der Fotoauswahl.
+     * Fotos oder PDFs, die eine andere App über „Teilen" schickt (Galerie, Dateien, Mail …). Die App erhält
+     * dabei nur Lesezugriff auf genau diese Dateien – kein Galeriezugriff. PDFs erkennt der Import an den
+     * ersten Bytes und übernimmt ihre Seiten als Bilder.
      */
     fun handleIncoming(intent: Intent?) {
         val uris = sharedImageUris(intent ?: return)

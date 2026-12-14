@@ -14,6 +14,9 @@ import de.passtinsportal.app.data.DraftPage
 import de.passtinsportal.app.data.DraftStore
 import de.passtinsportal.app.data.ImageImporter
 import de.passtinsportal.app.data.ImportProblem
+import de.passtinsportal.app.data.ImportResult
+import de.passtinsportal.app.data.PageCombiner
+import de.passtinsportal.app.data.PdfImporter
 import de.passtinsportal.app.data.SavedPdf
 import de.passtinsportal.app.R
 import de.passtinsportal.app.export.AndroidPageSource
@@ -21,6 +24,7 @@ import de.passtinsportal.app.export.BitmapLoader
 import de.passtinsportal.app.export.EdgeDetection
 import de.passtinsportal.app.export.PageInput
 import de.passtinsportal.app.export.PageRenderer
+import de.passtinsportal.core.ColorMode
 import de.passtinsportal.core.ExportProgress
 import de.passtinsportal.core.ExportResult
 import de.passtinsportal.core.FileNames
@@ -59,7 +63,19 @@ sealed interface UiMessage {
     /** „Alle automatisch zuschneiden": bei [cropped] von [total] Seiten wurde ein Blatt erkannt. */
     data class AutoCropped(val cropped: Int, val total: Int) : UiMessage
     data class SavedAll(val count: Int) : UiMessage
+    /** Seiten aus einer PDF übernommen (als Bilder). */
+    data class PdfImported(val pageCount: Int) : UiMessage
+    /** Seiten [first] und [first]+1 liegen jetzt auf einem Blatt. */
+    /** Seitennummern (1-basiert) vor dem Zusammenlegen. */
+    data class PagesCombined(val first: Int, val second: Int) : UiMessage
+    data object CombineFailed : UiMessage
+    data object CameraUnavailable : UiMessage
+    data object PdfPickerUnavailable : UiMessage
 }
+
+/** Für „Rückgängig" nach dem Zusammenfügen zweier Seiten. */
+/** [secondIndex]: Position der zweiten Seite vor dem Zusammenlegen, damit „Rückgängig“ sie dorthin zurücklegt. */
+data class CombineUndo(val first: DraftPage, val second: DraftPage, val combinedId: String, val secondIndex: Int)
 
 data class UiState(
     val draft: Draft = Draft(),
@@ -90,6 +106,9 @@ data class UiState(
     val exportPart: Pair<Int, Int>? = null,
     /** „Alle automatisch zuschneiden" läuft. */
     val autoCropping: Boolean = false,
+    /** Zwei Seiten werden gerade auf ein Blatt gelegt. */
+    val combining: Boolean = false,
+    val lastCombined: CombineUndo? = null,
 ) {
     val pages: List<DraftPage> get() = draft.pages
     val fileName: String get() = FileNames.sanitize(draft.fileBaseName, defaultFileBase)
@@ -108,6 +127,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val thumbnails = app.thumbnails
     private val importer = ImageImporter(application.contentResolver, files, thumbnails)
     private val pdfBackend = app.pdfBackend
+    private val pdfImporter = PdfImporter(application.contentResolver, files, pdfBackend, thumbnails)
+    private val combiner = PageCombiner(files)
     private val exporter = PdfExporter(verifier = pdfBackend.verifier)
 
     private val _state = MutableStateFlow(initialState())
@@ -160,20 +181,135 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---------- Fotos ----------
 
-    fun onPhotosPicked(uris: List<Uri>) {
+    fun onPhotosPicked(uris: List<Uri>) = importAll(uris)
+
+    /**
+     * Übernimmt Fotos und PDFs in der gegebenen Reihenfolge. PDFs werden an ihren ersten Bytes erkannt
+     * (nicht am Dateinamen) und Seite für Seite als Bilder übernommen. [after] läuft danach auf einem
+     * Hintergrund-Thread, etwa um ein Kamerafoto zu löschen.
+     */
+    private fun importAll(uris: List<Uri>, after: () -> Unit = {}) {
         if (uris.isEmpty()) return
         _state.update { it.copy(importing = true) }
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { importer.import(uris) }
+            val (result, pdfPages) = withContext(Dispatchers.IO) {
+                val pages = mutableListOf<DraftPage>()
+                val problems = mutableListOf<ImportProblem>()
+                var fromPdf = 0
+                for (uri in uris) {
+                    val r = if (isPdf(uri)) pdfImporter.import(uri, ::pdfPageName).also { fromPdf += it.pages.size } else importer.import(listOf(uri))
+                    pages += r.pages
+                    problems += r.problems
+                }
+                try { after() } catch (e: Exception) { }
+                ImportResult(pages, problems) to fromPdf
+            }
             updateDraft { it.copy(pages = it.pages + result.pages) }
             _state.update {
                 it.copy(
                     importing = false,
                     importProblems = result.problems,
                     screen = if (it.draft.pages.isEmpty()) Screen.START else Screen.PAGES,
+                    message = if (pdfPages > 0) UiMessage.PdfImported(pdfPages) else it.message,
                 )
             }
         }
+    }
+
+    private fun isPdf(uri: Uri): Boolean = try {
+        app.contentResolver.openInputStream(uri)?.use { input ->
+            val head = ByteArray(1100)
+            val n = input.read(head)
+            n > 0 && PdfImporter.isPdf(head.copyOf(n))
+        } ?: false
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun pdfPageName(fileName: String, page: Int): String = app.resources.getString(R.string.pdf_page_name, fileName, page)
+
+    /** Eine PDF aus der Dateiauswahl des Systems („PDF verkleinern"). */
+    fun onPdfPicked(uri: Uri?) {
+        if (uri != null) importAll(listOf(uri))
+    }
+
+    // ---------- Kamera ----------
+
+    /** Neue Datei für ein Kamerafoto. Die Kamera-App erhält Schreibzugriff nur auf genau diese Datei. */
+    fun newCameraFile(): File {
+        files.cameraDir.mkdirs()
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.ROOT).format(java.util.Date())
+        return File(files.cameraDir, "IMG_$stamp.jpg")
+    }
+
+    /** Ergebnis der Kamera: Foto übernehmen und die Datei im Cache danach löschen. */
+    fun onPhotoTaken(file: File, success: Boolean) {
+        if (!success || !file.exists() || file.length() == 0L) {
+            file.delete()
+            return
+        }
+        importAll(listOf(Uri.fromFile(file))) { file.delete() }
+    }
+
+    fun onCameraUnavailable() = _state.update { it.copy(message = UiMessage.CameraUnavailable) }
+    fun onPdfPickerUnavailable() = _state.update { it.copy(message = UiMessage.PdfPickerUnavailable) }
+
+    // ---------- Zwei Seiten auf ein Blatt ----------
+
+    /** Legt Seite [index] und die folgende auf ein Blatt (TalkBack-Aktion an der Seitenkarte). */
+    fun combineWithNext(index: Int) = combinePages(index, index + 1)
+
+    /**
+     * Legt zwei Seiten auf ein Blatt, z. B. Vorder- und Rückseite einer Karte. Sie müssen nicht nebeneinander liegen.
+     * Die frühere Seite der Liste kommt nach oben bzw. links, das Blatt nimmt ihren Platz ein, die andere Seite
+     * verschwindet aus der Liste. „Rückgängig“ stellt beide an ihren alten Plätzen wieder her.
+     */
+    fun combinePages(a: Int, b: Int) {
+        val s = _state.value
+        if (s.combining || s.importing || a == b || a !in s.pages.indices || b !in s.pages.indices) return
+        val (i, j) = if (a < b) a to b else b to a
+        val first = s.pages[i]
+        val second = s.pages[j]
+        _state.update { it.copy(combining = true) }
+        viewModelScope.launch {
+            val name = app.resources.getString(R.string.combined_page_name)
+            val combined = withContext(Dispatchers.Default) { combiner.combine(first, second, name) }
+            val now = _state.value.pages
+            // Während des Zusammenlegens darf sich nichts verschoben haben, sonst lieber nichts ändern.
+            if (combined == null || now.getOrNull(i)?.id != first.id || now.getOrNull(j)?.id != second.id) {
+                combined?.let { withContext(Dispatchers.IO) { files.draftFile(it.fileName).delete() } }
+                _state.update { it.copy(combining = false, message = UiMessage.CombineFailed) }
+                return@launch
+            }
+            updateDraft { d ->
+                d.copy(pages = d.pages.toMutableList().apply { this[i] = combined; removeAt(j) })
+            }
+            _state.update {
+                it.copy(
+                    combining = false,
+                    lastCombined = CombineUndo(first, second, combined.id, j),
+                    message = UiMessage.PagesCombined(i + 1, j + 1),
+                )
+            }
+        }
+    }
+
+    fun undoCombine() {
+        val undo = _state.value.lastCombined ?: return
+        updateDraft { d ->
+            val k = d.pages.indexOfFirst { it.id == undo.combinedId }
+            if (k < 0) {
+                d
+            } else {
+                d.copy(
+                    pages = d.pages.toMutableList().apply {
+                        this[k] = undo.first
+                        add(undo.secondIndex.coerceIn(k + 1, size), undo.second)
+                    },
+                )
+            }
+        }
+        _state.update { it.copy(lastCombined = null) }
     }
 
     /** Fotos, die eine andere App mit „Teilen" geschickt hat: wie ausgewählte Fotos anhängen. */
@@ -388,6 +524,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectPageFormat(format: PageFormat) = updateDraft { it.copy(pageFormat = format) }
 
+    fun selectColorMode(mode: ColorMode) = updateDraft { it.copy(colorMode = mode) }
+
     // ---------- Export ----------
 
     fun createPdf() {
@@ -440,7 +578,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun pageInputs(s: UiState) = s.pages.map { PageInput(files.draftFile(it.fileName), it.rotation, it.crop) }
+    private fun pageInputs(s: UiState) = s.pages.map { PageInput(files.draftFile(it.fileName), it.rotation, it.crop, s.draft.colorMode) }
 
     /** Dateiname eines Teils: „Unterlagen (Teil 1 von 2).pdf". */
     private fun partFileName(s: UiState, part: Int, parts: Int): String {
@@ -590,6 +728,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val list = withContext(Dispatchers.IO) { library.list() }
             _state.update { it.copy(library = list) }
+        }
+    }
+
+    /**
+     * „Seiten ergänzen": Die Seiten einer fertigen PDF kommen ans Ende des Entwurfs. War der Entwurf leer,
+     * übernimmt er auch den Dateinamen. Danach lassen sich Seiten hinzufügen, umsortieren und neu erstellen.
+     */
+    fun addPagesFromLibrary(entry: SavedPdf) {
+        if (_state.value.importing || _state.value.screen == Screen.EXPORTING) return
+        closeRenderer()
+        _state.update {
+            it.copy(
+                importing = true, backStack = emptyList(), preview = null,
+                screen = if (it.pages.isEmpty()) Screen.START else Screen.PAGES,
+            )
+        }
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { pdfImporter.importFile(entry.file, entry.name, ::pdfPageName) }
+            val wasEmpty = _state.value.pages.isEmpty()
+            updateDraft { d ->
+                d.copy(
+                    pages = d.pages + r.pages,
+                    fileBaseName = if (wasEmpty && r.pages.isNotEmpty()) FileNames.baseName(entry.name) else d.fileBaseName,
+                )
+            }
+            _state.update {
+                it.copy(
+                    importing = false,
+                    importProblems = r.problems,
+                    screen = if (it.draft.pages.isEmpty()) Screen.START else Screen.PAGES,
+                    message = if (r.pages.isNotEmpty()) UiMessage.PdfImported(r.pages.size) else it.message,
+                )
+            }
         }
     }
 

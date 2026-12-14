@@ -48,7 +48,7 @@ class PdfExporterTest {
         val start = System.nanoTime()
         val result = run(src, SizeLimit.megabytes(5))
         val ms = (System.nanoTime() - start) / 1_000_000
-        val ok = result as? ExportResult.Success ?: fail("Kein Erfolg: $result") as Nothing
+        val ok = result as? ExportResult.Success ?: throw AssertionError("Kein Erfolg: $result")
 
         // Größe: echte Bytes der Datei
         assertEquals(ok.file.length(), ok.sizeBytes)
@@ -110,7 +110,7 @@ class PdfExporterTest {
                 is ExportResult.TooLarge -> {
                     assertTrue(result.minimumBytes > SizeLimit.megabytes(mb).targetBytes)
                     assertTrue(result.suggestedLimitMb > mb)
-                    val groups = result.splitSuggestion ?: fail("Aufteilung erwartet") as Nothing
+                    val groups = result.splitSuggestion ?: throw AssertionError("Aufteilung erwartet")
                     assertEquals((0 until 10).toList(), groups.flatten())
                     assertFalse(tmp.root.resolve("out/bild_$mb.pdf").exists()) // kein falscher Erfolg
                     reportLine("10 bildlastige Seiten → $mb MB", inputBytes(*names),
@@ -126,14 +126,14 @@ class PdfExporterTest {
     fun `zu gross fuer eine Datei - automatisch auf mehrere PDFs aufgeteilt, jede unter dem Limit`() = runBlocking {
         val names = TestDataSet.bildlastig.toTypedArray()
         val limit = SizeLimit.megabytes(1)
-        val tooLarge = run(source(*names), limit, "zu_gross.pdf") as? ExportResult.TooLarge ?: fail("Erwartet TooLarge") as Nothing
-        val parts = tooLarge.splitSuggestion ?: fail("Aufteilung erwartet") as Nothing
+        val tooLarge = run(source(*names), limit, "zu_gross.pdf") as? ExportResult.TooLarge ?: throw AssertionError("Erwartet TooLarge")
+        val parts = tooLarge.splitSuggestion ?: throw AssertionError("Aufteilung erwartet")
         assertTrue(parts.size >= 2)
         val outputs = parts.indices.map { tmp.root.resolve("out/teil_${it + 1}.pdf") }
         val start = System.nanoTime()
         val split = exporter.exportSplit(source(*names), limit, parts, tmp.root.resolve("work"), outputs)
         val ms = (System.nanoTime() - start) / 1_000_000
-        val ok = split as? ExportResult.SplitSuccess ?: fail("Kein Erfolg: $split") as Nothing
+        val ok = split as? ExportResult.SplitSuccess ?: throw AssertionError("Kein Erfolg: $split")
         assertEquals(parts.size, ok.parts.size)
         assertEquals(10, ok.pageCount)
         ok.parts.forEachIndexed { i, part ->
@@ -159,7 +159,7 @@ class PdfExporterTest {
         val src = Java2dPageSource(names.map { Java2dPageSource.Page(TestDataSet.bytes(it)) })
         val outputs = listOf(tmp.root.resolve("out/a.pdf"), tmp.root.resolve("out/b.pdf"))
         val result = exporter.exportSplit(src, SizeLimit.megabytes(5), listOf(0..0, 1..2), tmp.root.resolve("work"), outputs)
-        val failed = result as? ExportResult.Failed ?: fail("Erwartet Fehler, war $result") as Nothing
+        val failed = result as? ExportResult.Failed ?: throw AssertionError("Erwartet Fehler, war $result")
         assertEquals(ExportError.PageUnreadable(1), failed.error) // Seitennummer bezogen auf alle Seiten
         assertFalse(outputs[0].exists())
         assertFalse(outputs[1].exists())
@@ -168,7 +168,7 @@ class PdfExporterTest {
     @Test
     fun `Seitenformat wie das Foto - Seite ohne Rand im Seitenverhaeltnis des Bildes`() = runBlocking {
         val r = exporter.export(source("foto2_kontoauszug_quer.jpg"), SizeLimit.megabytes(5), tmp.root.resolve("work"),
-            tmp.root.resolve("out/fit.pdf"), PageFormat.FIT) as? ExportResult.Success ?: fail("Kein Erfolg") as Nothing
+            tmp.root.resolve("out/fit.pdf"), PageFormat.FIT) as? ExportResult.Success ?: throw AssertionError("Kein Erfolg")
         val (pw, ph) = PdfInspect.pageSizes(r.file)[0]
         val (iw, ih) = r.pagePixels[0]
         assertEquals(iw.toFloat() / ih, pw / ph, 0.002f)
@@ -181,7 +181,7 @@ class PdfExporterTest {
         val start = System.nanoTime()
         val result = run(source(*names), SizeLimit(100_000))
         val ms = (System.nanoTime() - start) / 1_000_000
-        val tooLarge = result as? ExportResult.TooLarge ?: fail("Erwartet TooLarge, war $result") as Nothing
+        val tooLarge = result as? ExportResult.TooLarge ?: throw AssertionError("Erwartet TooLarge, war $result")
         assertTrue(tooLarge.minimumBytes > 95_904)
         assertEquals(null, tooLarge.splitSuggestion)
         assertEquals(0, tooLarge.oversizedPage)

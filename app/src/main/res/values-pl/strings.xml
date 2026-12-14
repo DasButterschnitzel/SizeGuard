@@ -179,7 +179,7 @@
     <string name="privacy_short_heading">W skrócie</string>
     <string name="privacy_short">Aplikacja przetwarza Twoje zdjęcia wyłącznie na tym urządzeniu. Nie ma uprawnienia dostępu do internetu, niczego nie przesyła ani nam, ani osobom trzecim, nie korzysta z usług analitycznych ani reklamowych i nie wymaga konta.</string>
     <string name="privacy_data_heading">Jakie dane</string>
-    <string name="privacy_data">Tylko zdjęcia, które samodzielnie wybierzesz lub wyślesz do aplikacji za pomocą opcji „Udostępnij”. Aplikacja kopiuje je do swojej prywatnej pamięci, aby zachować Twoją wersję roboczą, i tworzy z nich plik PDF na urządzeniu. Nie przenosi do pliku PDF danych o lokalizacji ani danych aparatu zapisanych w zdjęciach. Aplikacja nie ma dostępu do reszty Twojej galerii.</string>
+    <string name="privacy_data">Tylko zdjęcia i pliki PDF, które samodzielnie wybierzesz lub wyślesz do aplikacji za pomocą opcji „Udostępnij”, oraz zdjęcia zrobione aplikacją aparatu w telefonie. Aplikacja kopiuje je do swojej prywatnej pamięci, aby zachować Twoją wersję roboczą, i tworzy z nich plik PDF na urządzeniu. Strony pliku PDF zapisuje przy tym jako obrazy. Nie przenosi do pliku PDF danych o lokalizacji ani danych aparatu zapisanych w zdjęciach. Aplikacja nie ma dostępu do reszty Twojej galerii ani uprawnienia do aparatu.</string>
     <string name="privacy_storage_heading">Gdzie i jak długo są przechowywane dane</string>
     <string name="privacy_storage">Wersja robocza: dopóki nie wybierzesz opcji „Zacznij od nowa”. Gotowe pliki PDF: w sekcji „Moje pliki PDF”, dopóki ich tam nie usuniesz. Wszystko jest przechowywane w prywatnej pamięci aplikacji, jest wyłączone z kopii zapasowych Androida i z przenoszenia na nowe urządzenie oraz zostaje usunięte po odinstalowaniu aplikacji. Aplikacja nie zmienia ani nie usuwa Twoich oryginalnych zdjęć.</string>
     <string name="privacy_sharing_heading">Przekazywanie danych</string>
@@ -210,7 +210,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Przycinanie -->
     <string name="crop_page">Przytnij stronę %1$d</string>
-    <string name="crop_action">Przytnij</string>
     <string name="crop_hint">Przeciągnij cztery narożniki na rogi kartki. Strona zostanie przy tym wyprostowana.</string>
     <string name="crop_detected">Znaleziono krawędzie kartki. Sprawdź narożniki.</string>
     <string name="crop_not_detected">Nie znaleziono wyraźnych krawędzi kartki. Przeciągnij narożniki samodzielnie.</string>
@@ -261,4 +260,53 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Zapisz część %1$d</string>
     <string name="part_preview">Podgląd części %1$d</string>
     <string name="result_in_library_many">Pliki PDF są teraz także w sekcji „Moje pliki PDF” – tylko na tym urządzeniu.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Zrób zdjęcie</string>
+    <string name="shrink_pdf">Zmniejsz plik PDF</string>
+    <string name="add_pdf">Dodaj plik PDF</string>
+    <string name="add_pages">Dodaj strony</string>
+    <string name="pdf_page_name">%1$s, strona %2$d</string>
+    <string name="import_reason_pdf_protected">Ten plik PDF jest chroniony hasłem. Użyj kopii bez hasła.</string>
+    <string name="import_reason_pdf_too_many_pages">Ten plik PDF ma więcej niż %1$d stron. Najpierw go podziel.</string>
+    <string name="import_reason_heif_old_android">Ta wersja Androida nie otwiera zdjęć HEIC (wymagany Android 9 lub nowszy). Zapisz zdjęcie jako JPEG.</string>
+    <string name="camera_unavailable">Nie znaleziono aplikacji aparatu.</string>
+    <string name="pdf_picker_unavailable">Nie znaleziono aplikacji do wyboru plików.</string>
+    <string name="combining">Umieszczanie stron na jednym arkuszu…</string>
+    <string name="combine_with_next">Umieść strony %1$d i %2$d na jednym arkuszu</string>
+    <string name="combined_page_name">Dwa zdjęcia na jednym arkuszu</string>
+    <string name="pages_combined">Strony %1$d i %2$d są teraz na jednym arkuszu</string>
+    <string name="combine_failed">Nie udało się umieścić stron na jednym arkuszu. Spróbuj ponownie.</string>
+    <string name="color_mode_title">Kolor</string>
+    <string name="color_mode_color">W kolorze, jak na zdjęciu</string>
+    <string name="color_mode_gray">Odcienie szarości</string>
+    <string name="color_mode_document">Dokument: białe tło, ciemny tekst</string>
+    <string name="color_mode_hint">Tryb Dokument rozjaśnia papier do bieli i przyciemnia tekst, np. na zdjęciach przy słabym świetle. Dokumenty tożsamości ze zdjęciem lepiej zostawić w kolorze.</string>
+    <string name="selection_end">Zakończ wybieranie</string>
+    <string name="select_all">Zaznacz wszystko</string>
+    <string name="select_several">Wybierz kilka</string>
+    <string name="share_selected">Udostępnij (%1$d)</string>
+    <string name="save_selected">Zapisz (%1$d)</string>
+    <string name="library_select">Wybierz %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">Dodano %d stronę z pliku PDF. Jej tekst jest teraz częścią obrazu i nie da się go już zaznaczyć.</item>
+        <item quantity="few">Dodano %d strony z pliku PDF. Ich tekst jest teraz częścią obrazów i nie da się go już zaznaczyć.</item>
+        <item quantity="many">Dodano %d stron z pliku PDF. Ich tekst jest teraz częścią obrazów i nie da się go już zaznaczyć.</item>
+        <item quantity="other">Dodano %d strony z pliku PDF. Ich tekst jest teraz częścią obrazów i nie da się go już zaznaczyć.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">Wybrano %d</item>
+        <item quantity="few">Wybrano %d</item>
+        <item quantity="many">Wybrano %d</item>
+        <item quantity="other">Wybrano %d</item>
+    </plurals>
+    <string name="combine_pick_start">Dwie strony na jednym arkuszu</string>
+    <string name="combine_pick_hint">Dotknij dwóch stron, które mają trafić na jeden arkusz, np. przodu i tyłu karty. Strona, która jest wyżej na liście, trafi na górę lub na lewo.</string>
+    <string name="combine_pick_confirm">Umieść na jednym arkuszu</string>
+    <plurals name="combine_picked">
+        <item quantity="one">Wybrano %d z 2 stron</item>
+        <item quantity="few">Wybrano %d z 2 stron</item>
+        <item quantity="many">Wybrano %d z 2 stron</item>
+        <item quantity="other">Wybrano %d z 2 stron</item>
+    </plurals>
 </resources>

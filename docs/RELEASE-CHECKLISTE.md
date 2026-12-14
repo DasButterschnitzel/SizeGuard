@@ -137,21 +137,21 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 
 - [ ] **Upload-Schlüssel erzeugen** (lokal, **nie ins Repo**; `*.jks`, `*.keystore` sind in `.gitignore`):
   ```
-  keytool -genkeypair -v -keystore ~/sicher/passt-ins-portal-upload.jks -alias upload \
+  keytool -genkeypair -v -keystore ~/sicher/sizeguard-upload.jks -alias upload \
           -keyalg RSA -keysize 4096 -validity 10000
   ```
   - Schlüssel und Passwort getrennt sichern.
   - Bei Verlust ist ein Zurücksetzen über Google möglich, weil die App-Signatur bei Google liegt.
 - [ ] Release-Bundle signiert bauen:
   ```
-  export PIP_KEYSTORE_FILE=~/sicher/passt-ins-portal-upload.jks
+  export PIP_KEYSTORE_FILE=~/sicher/sizeguard-upload.jks
   export PIP_KEYSTORE_PASSWORD=…  PIP_KEY_ALIAS=upload  PIP_KEY_PASSWORD=…
   ./gradlew :app:bundleRelease
   jarsigner -verify app/build/outputs/bundle/release/app-release.aab
   ```
   Ohne diese Variablen entsteht ein **unsigniertes** AAB. So ist es im Repo vorbereitet:
-  `app-release.aab` (in `dist/` als `Sizeguard-0.1.0-release-unsigned.aab`), 3.728.907 Bytes, unsigniert, **nicht hochgeladen**.
-- [ ] `versionCode` (derzeit 1) bei jedem Upload erhöhen und `versionName` (0.1.0) pflegen.
+  `app-release.aab` (in `dist/` als `Sizeguard-0.2.0-release-unsigned.aab`), 3.938.661 Bytes (Build vom 14.12.2026, 15:07 UTC), unsigniert, **nicht hochgeladen**.
+- [ ] `versionCode` (derzeit 2) bei jedem Upload erhöhen und `versionName` (0.2.0) pflegen.
 - [ ] R8-Build vor dem Upload **auf Geräten testen**:
   - Die QA-Variante (`assembleQa`) entspricht dem Release, ist aber mit dem Debug-Schlüssel signiert.
   - Sie ist gebaut, aber **nie ausgeführt** worden.
@@ -167,8 +167,9 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   „Meine PDFs“, Werbebilder und Video. Einheitlich überall.
 - [x] Hi-Res-Icon 512 × 512, 32-Bit-PNG (RGBA): `marketing/brand/play-icon-512.png`, nach dem Logo der
   Auftraggeberin bzw. des Auftraggebers. Alternative Prompts für Nano Banana: [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
-- [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda. Sie ist zugleich das Titelbild des
-  Store-Videos.
+- [x] Feature-Grafik 1024 × 500, 24-Bit-PNG: `marketing/store/feature-graphic-de.png` (deutscher Eintrag) und
+  `feature-graphic-en.png` (alle anderen Sprachen). Sie ist zugleich das Titelbild des Store-Videos, deshalb bleibt
+  die Bildmitte frei. Details: [STORE-TEXTE.md](STORE-TEXTE.md#icon-und-feature-grafik).
 - [x] **Store-Video, eins für alle Sprachen:** `marketing/video/Sizeguard-Store-Video-16x9.mp4`.
   - Technik: 1920 × 1080, 35,5 s, 60 fps, H.264/AAC, −14 LUFS.
   - Inhalt: die App in Benutzung auf echten Bildschirmen, dazu Anwendungsfälle und Vorteile. Die kurzen Zeilen sind
@@ -203,9 +204,19 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   - ein aktuelles Pixel- oder Samsung-Gerät mit Android 15/16, Gestennavigation und dunklem Design;
   - ein Tablet oder Faltgerät;
   - Flugmodus-Durchlauf: importieren, erstellen, lokal speichern;
-  - echte Handyfotos, auch HEIC. Entscheiden: HEIC offiziell unterstützen oder abweisen;
+  - echte Handyfotos, auch HEIC (ab Android 9) und WebP. HEIC erst nach diesem Test in den Store-Texten nennen;
+  - **neu in 0.2.0:**
+    - „Foto aufnehmen“ mit der Kamera-App des Geräts, auch wenn Android die App währenddessen beendet; Gerät ohne
+      Kamera (Knopf fehlt);
+    - „PDF verkleinern“ mit echten PDFs (Behörde, Bank, Scanner-App), einer passwortgeschützten PDF und einer PDF mit
+      100 Seiten; PDF per „Teilen“ aus Mail und Dateien;
+    - „Zwei Seiten auf ein Blatt“ mit Vorder- und Rückseite einer eigenen Karte, auch mit zwei Seiten, die nicht
+      nebeneinander liegen; Auswahlmodus mit TalkBack;
+    - Farbmodus „Dokument“ mit Schatten und farbigem Papier;
+    - in „Meine PDFs“ mehrere auswählen und zusammen teilen bzw. speichern;
   - Teilen an Mail und Messenger, Speichern in „Dateien“ und auf Google Drive;
-  - TalkBack-Durchlauf und 200 % Schrift;
+  - TalkBack-Durchlauf und 200 % Schrift, dabei besonders die Texte, die `LaengenTest` nicht abdeckt: Farbmodus,
+    Auswahlmodus „Zwei Seiten auf ein Blatt“, Mehrfachauswahl in „Meine PDFs“ (z. B. auf Türkisch und Französisch);
   - 10 bildlastige Fotos auf dem schwächsten Gerät: Dauer, Abbruch, Hintergrund.
 - [ ] Nutzertest mit 5 Personen: [NUTZERTEST.md](NUTZERTEST.md). Erkenntnisse vor dem Release einarbeiten.
 
@@ -221,4 +232,6 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   - Teilen aus Galerie, Google Fotos und Dateien-App in die App: ein und mehrere Bilder, auch während die App offen
     ist;
   - „Meine PDFs“ nach Neustart und App-Update.
-- [ ] Lint-Warnungen prüfen (letzter Lint-Lauf: 0 Fehler, 10 Warnungen; siehe Testbericht).
+- [x] Lint: 0 Fehler, 0 Warnungen (14.12.2026). Drei bewusste Ausnahmen stehen mit Begründung in `app/lint.xml`
+  (targetSdk 36, Ordner `mipmap-anydpi-v26`, Indonesisch `id`/`in`).
+- [ ] Auf Android 13+ prüfen: Erscheint Indonesisch unter Einstellungen → Apps → Sizeguard → Sprache?
