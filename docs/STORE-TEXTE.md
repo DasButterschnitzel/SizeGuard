@@ -91,6 +91,13 @@ Nicht verwenden:
 **Preisangabe:** In der Play Console einmalig **2,99 €** bzw. **US$ 2.99** (in der EU Bruttopreis inkl. MwSt., Google führt die Umsatzsteuer ab
 **[prüfen]**). Im Beschreibungstext keinen Preis nennen, denn der Preis kann sich ändern.
 
+## Store-Video
+
+Für alle Sprachen gibt es ein Video: `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4` (20 s, 16:9). Es enthält
+keine Sätze, deshalb braucht keine Sprache eine eigene Fassung. Im Store-Eintrag der Standardsprache wird es als
+YouTube-Link eingetragen. Übersetzte Einträge ohne eigenes Video übernehmen es. Das Hochladen und die Anforderungen
+stehen in der [Release-Checkliste](RELEASE-CHECKLISTE.md#e-store-eintrag), Abschnitt E.
+
 ## Screenshot-Motive
 
 Format 1080 × 1920 (9:16), PNG. Erzeugt durch `StoreScreenshotsTest`, also echte Compose-Oberfläche mit

@@ -4,6 +4,8 @@ out/
 promo/audio/sfx.wav
 promo/audio/mix.wav
 promo/audio/stems/
+promo-intl/audio/sfx.wav
+promo-intl/audio/mix.wav
 node_modules/
 ads/out/**/_test_probe.png
 *.log

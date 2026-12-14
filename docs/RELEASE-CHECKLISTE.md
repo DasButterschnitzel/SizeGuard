@@ -105,7 +105,8 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   und UKIPO mit Bot-Schranke). Die Shopify-App „SizeGuard“ war nicht überprüfbar. Danach entscheidet eine Anwältin oder
   ein Anwalt über die Anmeldung (Vorschlag der Recherche: Unionsmarke, Klassen 9 und 42). **[recht]**
 - [ ] Ausweichname, falls „Sizeguard“ doch blockiert ist: Slimpage. Dann `app_name`, Teilen-Label,
-  `marketing/brand/brand.json`, Video (`BRAND` in `marketing/promo/film.js`) und Store-Texte ändern.
+  `marketing/brand/brand.json`, Videos (`BRAND` in `marketing/promo/film.js` und `marketing/promo-intl/film.js`) und
+  Store-Texte ändern.
 - [x] **`applicationId` = `media.butterweich.sizeguard`** (umgekehrte Domain der Firma butterweich.media, dort liegen
   Website und E-Mail). Vom Inhaber bestätigt am 14.12.2026. Nach dem ersten Upload nicht mehr änderbar.
 - [ ] **Datenschutzerklärung im Netz veröffentlichen.** Vorbereitet als Entwurf „Sizeguard Datenschutz (App)“ im
@@ -150,7 +151,19 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   „Meine PDFs“, Werbebilder und Video. Einheitlich überall.
 - [x] Hi-Res-Icon 512 × 512, 32-Bit-PNG (RGBA): `marketing/brand/play-icon-512.png`, nach dem Logo der
   Auftraggeberin bzw. des Auftraggebers. Alternative Prompts für Nano Banana: [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
-- [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda.
+- [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda. Sie ist zugleich das Titelbild des
+  Store-Videos.
+- [x] **Store-Video, eins für alle Sprachen:** `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4`. 1920 × 1080,
+  20 s, 60 fps, H.264/AAC, −14 LUFS. Es kommt ohne Sätze aus (Zahlen, Symbole, Piktogramme, englische
+  App-Oberfläche) und zeigt keinen Preis. Das Video gehört nicht ins AAB. Im Store-Eintrag steht nur ein YouTube-Link.
+- [ ] **Video auf YouTube hochladen (Freigabe der Inhaberin bzw. des Inhabers nötig, noch nicht geschehen):**
+  - Sichtbarkeit „Öffentlich“ oder „Nicht gelistet“, nicht „Privat“;
+  - Monetarisierung bzw. Werbung aus, Einbetten erlaubt;
+  - als normales Video im Querformat, nicht als Short.
+- [ ] Die URL in der Play Console im Store-Eintrag der **Standardsprache** eintragen. Übersetzte Einträge ohne eigenes
+  Video übernehmen es. Deshalb bei den Übersetzungen nichts eintragen.
+- Herkunft der Video-Anforderungen: Sie stammen aus Drittquellen. Die offizielle Hilfeseite von Google war von hier aus
+  nicht erreichbar. Vor dem Upload in der Play Console gegenprüfen. **[prüfen]**
 - [ ] Kontakt-E-Mail für den Store-Eintrag.
 
 ## F. Pflicht-Testrunde vor der Produktion
