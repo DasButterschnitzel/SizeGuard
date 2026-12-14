@@ -110,9 +110,9 @@ Werte vom 13.12.2026. „DS“ = Angaben zur Datensicherheit bei Google Play (Se
 | Kompression wirkungslos oder Pixelbrei | 195 MB → 194,5 MB ([pdfcompressor DE](https://play.google.com/store/apps/details?id=com.pdfconverter.pdfcompressor&hl=de&gl=DE)); „lauter Pixel“ ([Smallpdf DE](https://play.google.com/store/apps/details?id=com.smallpdf.app.android&hl=de&gl=DE)); 9,9 → 9,1 MB bei Adobe ([Thread](https://community.adobe.com/t5/adobe-scan-discussions/reduce-file-size-in-adobe-scan/m-p/13716223/highlight/true)) | **heute:** Bytes werden gemessen, Untergrenze für Lesbarkeit, ehrliche Absage |
 | Bewertung erzwungen oder zu früh | ohne 5 Sterne kein Komprimieren ([pdfcompressor DE](https://play.google.com/store/apps/details?id=com.pdfconverter.pdfcompressor&hl=de&gl=DE)); „bevor man einmal durch den Prozess ist“ ([Simple Design DE](https://play.google.com/store/apps/details?id=imagetopdf.pdfconverter.jpgtopdf.pdfeditor&hl=de&gl=DE)) | **heute:** keine Bewertungsbitte; das soll so bleiben |
 | Reihenfolge geht verloren | Die App ändert die Bildreihenfolge selbst ([SoulApps US](https://play.google.com/store/apps/details?id=com.convertly.imagetopdf&hl=en&gl=US)) | **heute:** stabile Reihenfolge, Ziehen, Pfeile, TalkBack, Rückgängig |
-| Seiten später ergänzen, nur ein PDF teilbar | ([Simple Design US](https://play.google.com/store/apps/details?id=imagetopdf.pdfconverter.jpgtopdf.pdfeditor&hl=en&gl=US)) | **geplant:** Entwurf zu einer fertigen PDF wieder öffnen; mehrere PDFs zusammen teilen |
+| Seiten später ergänzen, nur ein PDF teilbar | ([Simple Design US](https://play.google.com/store/apps/details?id=imagetopdf.pdfconverter.jpgtopdf.pdfeditor&hl=en&gl=US)) | **heute (0.2.0):** „Seiten ergänzen“ öffnet eine fertige PDF wieder als Entwurf; mehrere PDFs zusammen teilen oder speichern |
 | Wasserzeichen | „PDF is created with watermark“ ([Photos PDF](https://itunes.apple.com/lookup?id=1210034113&country=us)); bei CamScanner trotz Premium ([Sikayetvar](https://www.sikayetvar.com/en/camscanner-us/camscanner-added-the-scanned-by-camscanner-watermark-to-my-documents-even-though-i-paid-for-the-premium-version-can-it-be-removed-q-34003)) | **heute:** kein Wasserzeichen |
-| Ausweis-Layout, Dateinamen | Ausweis vorn und hinten auf einer Seite; keine automatischen Namen wie „(1) (2)“ ([TAPUNIVERSE US](https://play.google.com/store/apps/details?id=com.tapuniverse.phototopdf&hl=en&gl=US)) | **heute:** Dateiname frei wählbar. **Geplant:** Ausweis-Layout (Prio 3) |
+| Ausweis-Layout, Dateinamen | Ausweis vorn und hinten auf einer Seite; keine automatischen Namen wie „(1) (2)“ ([TAPUNIVERSE US](https://play.google.com/store/apps/details?id=com.tapuniverse.phototopdf&hl=en&gl=US)) | **heute:** Dateiname frei wählbar; seit 0.2.0 „Zwei Fotos auf ein Blatt“ für Vorder- und Rückseite |
 | Bordmittel liefern riesige Scans | „Apple Notes on IOS 18 – HUGE scan file sizes“ ([Apple Community](https://discussions.apple.com/thread/255913646)) | Kernfunktion |
 | Strenge Portal-Limits, oft nur eine Datei pro Feld | IRCC (Kanada): 4 bzw. 5 MB, bei mehreren Dateien im selben Feld bleibt nur die letzte ([IRCC](https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1123)). UCF 3 MB ([UCF](https://www.ucf.edu/question/what-should-i-do-if-my-document-is-larger-than-the-maximum-size-limit-60-mb/)). Jobcenter Rottal-Inn 7,5 MB ([PDF](https://www.rottal-inn.de/fileadmin/rottal-inn/Dateien/Jobcenter/Klickanleitung_Unterlagen_nachreichen_-_Erstantrag.pdf)). BA 9 MB ([PDF](https://www.arbeitsagentur.de/datei/anleitung-zum-hochladen-von-umfangreichen-dokumenten_ba036005.pdf)). StepStone 3 MB ([StepStone](https://www.stepstone.de/magazin/artikel/bewerbungsunterlagen-pdf)) | Kernfunktion. Ein-Datei-Portale sind der Grund, warum wir **eine** sortierte PDF liefern |
 
@@ -154,22 +154,25 @@ Werte vom 13.12.2026. „DS“ = Angaben zur Datensicherheit bei Google Play (Se
 
 Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben, ist belegt.
 
-| Prio | Was | Warum | Aufwand | Offline |
-|---|---|---|---|---|
-| 0 (Blocker) | **Test auf echten Geräten und im Emulator**: ganzer Ablauf, EXIF-Entfernung, Flugmodus, 200 % Schrift, TalkBack in allen Sprachen von Welle 1 | Laut README nur JVM- und Robolectric-Tests. Ohne Gerätetest kein Verkauf | M | ja |
-| 1 | **Zuschneiden pro Seite mit 4-Ecken-Entzerrung** (von Hand) | EveryBit, Simple Design und PDFyes haben es ([EveryBit](https://play.google.com/store/apps/details?id=com.premium.image2pdf&hl=en&gl=US), [PDFyes](https://itunes.apple.com/lookup?id=6833131521&country=us)). Weniger Rand ergibt weniger Bytes. Voraussetzung für KB-Ziele | M | ja |
-| 1 | **Automatisch auf mehrere PDFs aufteilen** („Teil 1 von 2“, jeder Teil geprüft) | PDFyes kann es. Der Planer berechnet die Gruppen heute schon, die App schlägt sie aber nur vor | M | ja |
-| 1 | **Seitenformat A4 / US Letter / an Foto anpassen**, Standard je nach Region | Heute nur A4 (GROESSENLOGIK §8). Englisch-Märkte USA/Kanada sind Welle 1. Konkurrenten haben Seitenformate ([Convenient & Easy](https://play.google.com/store/apps/details?id=pdf.converter.imagetopdf.jpgtopdf&hl=en&gl=US)) | S | ja |
-| 1 | **Foto aufnehmen** über die System-Kamera (ohne eigene Kamera-Berechtigung, zu prüfen) | Alle Scanner bieten eine Kamera. Der schnellste Weg ohne neue Berechtigung (Einschätzung) | S | ja |
-| 2 | **Vorhandene PDF unter das Limit bringen** (gescannte PDFs neu rastern) | große Nachfrage: SmartApps38 10 Mio.+, pdfcompressor 5 Mio.+ ([Play](https://play.google.com/store/apps/details?id=smartapps38.pdf.compressor.compress.file.pdf&hl=en&gl=US)); gleiche Kernlogik | L | ja |
-| 2 | **Graustufen- und Dokumentfilter** | Clear Scan, EveryBit und CamScanner haben ihn. Kleinere Dateien bei gleicher Lesbarkeit sind eine **Hypothese, ungetestet** | M | ja |
-| 2 | **KB-Ziele und Ausweis-Modus** (100/200/500 KB, Untergrenze relativ zur Dokumentgröße nach dem Zuschnitt) | Formularportale: SSCASN PDF ≤ 1000 KB, KTP ≤ 200 KB ([pajakku](https://pajakku.com/artikel/dokumen-pdf-cpns-gagal-diunggah-di-sscasn-ini-solusinya)); Passport Seva 1 MB ([FAQ](https://www.passportindia.gov.in/AppOnlineProject/online/faqAppeal)). Mit fester 2000-px-Grenze kommt bei mehreren Seiten oft eine Absage (Einschätzung) | M | ja |
-| 2 | Mehrere PDFs zusammen teilen; Seiten zu einer fertigen PDF ergänzen | Beschwerde bei Simple Design | M | ja |
-| 2 | HEIC/HEIF und WebP importieren | **nicht recherchiert.** Heute nur JPEG/PNG, andere Formate werden abgelehnt (Einschätzung: Handykameras speichern teils HEIF) | S | ja |
-| 3 | Ausweis vorn und hinten auf einer Seite | EveryBit hat es, Nutzer wünschen es bei TAPUNIVERSE | M | ja |
-| 3 | PDF mit Passwort | Convenient & Easy, EveryBit, CamScanner | M | ja |
-| 3 | Automatische Kantenerkennung, eigene Implementierung | Standard bei Scannern, aber viel Aufwand | L | ja |
-| 3 | OCR / durchsuchbare PDF | Adobe, Drive, PDFyes. Für den Zweck „hochladen“ nachrangig | L | ja |
+**Stand 0.2.0 (14.12.2026):** Spalte „Stand“. „In 0.2.0“ heißt: eingebaut und automatisch getestet, aber nicht auf
+einem Gerät (Prio 0 bleibt offen). Messwerte und Grenzen stehen im Testbericht, Abschnitt „Neue Funktionen“.
+
+| Prio | Was | Warum | Aufwand | Offline | Stand |
+|---|---|---|---|---|---|
+| 0 (Blocker) | **Test auf echten Geräten und im Emulator**: ganzer Ablauf, EXIF-Entfernung, Flugmodus, 200 % Schrift, TalkBack in allen Sprachen von Welle 1 | Laut README nur JVM- und Robolectric-Tests. Ohne Gerätetest kein Verkauf | M | ja | offen |
+| 1 | **Zuschneiden pro Seite mit 4-Ecken-Entzerrung** (von Hand) | EveryBit, Simple Design und PDFyes haben es ([EveryBit](https://play.google.com/store/apps/details?id=com.premium.image2pdf&hl=en&gl=US), [PDFyes](https://itunes.apple.com/lookup?id=6833131521&country=us)). Weniger Rand ergibt weniger Bytes. Voraussetzung für KB-Ziele | M | ja | in 0.1.0 |
+| 1 | **Automatisch auf mehrere PDFs aufteilen** („Teil 1 von 2“, jeder Teil geprüft) | PDFyes kann es. Der Planer berechnet die Gruppen heute schon, die App schlägt sie aber nur vor | M | ja | in 0.1.0 |
+| 1 | **Seitenformat A4 / US Letter / an Foto anpassen**, Standard je nach Region | Heute nur A4 (GROESSENLOGIK §8). Englisch-Märkte USA/Kanada sind Welle 1. Konkurrenten haben Seitenformate ([Convenient & Easy](https://play.google.com/store/apps/details?id=pdf.converter.imagetopdf.jpgtopdf&hl=en&gl=US)) | S | ja | in 0.1.0 |
+| 1 | **Foto aufnehmen** über die System-Kamera (ohne eigene Kamera-Berechtigung, zu prüfen) | Alle Scanner bieten eine Kamera. Der schnellste Weg ohne neue Berechtigung (Einschätzung) | S | ja | in 0.2.0. Ohne Kamera-Berechtigung, über `ACTION_IMAGE_CAPTURE` |
+| 2 | **Vorhandene PDF unter das Limit bringen** (gescannte PDFs neu rastern) | große Nachfrage: SmartApps38 10 Mio.+, pdfcompressor 5 Mio.+ ([Play](https://play.google.com/store/apps/details?id=smartapps38.pdf.compressor.compress.file.pdf&hl=en&gl=US)); gleiche Kernlogik | L | ja | in 0.2.0. Reine Text-PDFs werden dabei größer (gemessen); die App sagt beim Übernehmen, dass der Text danach Bild ist |
+| 2 | **Graustufen- und Dokumentfilter** | Clear Scan, EveryBit und CamScanner haben ihn. Kleinere Dateien bei gleicher Lesbarkeit sind eine **Hypothese, ungetestet** | M | ja | in 0.2.0. **Hypothese widerlegt** für das Testfoto: Graustufen −2 %, „Dokument“ +13 %. Der Filter dient der Lesbarkeit |
+| 2 | **KB-Ziele und Ausweis-Modus** (100/200/500 KB, Untergrenze relativ zur Dokumentgröße nach dem Zuschnitt) | Formularportale: SSCASN PDF ≤ 1000 KB, KTP ≤ 200 KB ([pajakku](https://pajakku.com/artikel/dokumen-pdf-cpns-gagal-diunggah-di-sscasn-ini-solusinya)); Passport Seva 1 MB ([FAQ](https://www.passportindia.gov.in/AppOnlineProject/online/faqAppeal)). Mit fester 2000-px-Grenze kommt bei mehreren Seiten oft eine Absage (Einschätzung) | M | ja | teilweise: KB-Ziele gehen schon als eigenes Limit (0,2 MB = 200 KB). Die Untergrenze relativ zur Dokumentgröße bleibt **bewusst offen**: Die App kennt die echte Papiergröße nicht, und die feste Untergrenze ist die Ehrlichkeitsregel |
+| 2 | Mehrere PDFs zusammen teilen; Seiten zu einer fertigen PDF ergänzen | Beschwerde bei Simple Design | M | ja | in 0.2.0 |
+| 2 | HEIC/HEIF und WebP importieren | **nicht recherchiert.** Heute nur JPEG/PNG, andere Formate werden abgelehnt (Einschätzung: Handykameras speichern teils HEIF) | S | ja | in 0.2.0. WebP getestet, HEIC nur Dateistruktur (Dekodieren erst ab Android 9, nicht getestet) |
+| 3 | Ausweis vorn und hinten auf einer Seite | EveryBit hat es, Nutzer wünschen es bei TAPUNIVERSE | M | ja | in 0.2.0 als „Zwei Fotos auf ein Blatt“ |
+| 3 | PDF mit Passwort | Convenient & Easy, EveryBit, CamScanner | M | ja | bewusst nicht: Ob Portale verschlüsselte PDFs annehmen, ist ungewiss; Aufwand im eigenen PDF-Schreiber |
+| 3 | Automatische Kantenerkennung, eigene Implementierung | Standard bei Scannern, aber viel Aufwand | L | ja | in 0.1.0 (Vorschlag beim Zuschneiden) |
+| 3 | OCR / durchsuchbare PDF | Adobe, Drive, PDFyes. Für den Zweck „hochladen“ nachrangig | L | ja | offen |
 
 ### Nicht machen
 
@@ -520,6 +523,9 @@ Was niemand belegen konnte und vor bzw. nach dem Start zu klären ist:
 | Verantwortlicher | Data controller | Rechtsbegriff im Datenschutztext (DSGVO). In BR nach LGPD („Controlador“), in TR nach KVKK. Von Juristen im Zielland prüfen lassen, nicht frei umschreiben. |
 
 ## Anhang: Funktionsprioritäten (Liste)
+
+Ursprüngliche Liste aus der Recherche. Was davon in 0.1.0 und 0.2.0 eingebaut ist, steht in der Spalte „Stand“ der
+Tabelle „Was heute fehlt, priorisiert“ weiter oben.
 
 | Prio | Funktion | Warum | Aufwand | offline |
 |---|---|---|---|---|

@@ -20,8 +20,15 @@ object PdfBoxBackend : PdfBackend {
     override val verifier: PdfVerifier get() = PdfInspect.verifier
 
     override fun openRenderer(file: File): PageRenderer = object : PageRenderer {
-        private val doc: PDDocument = Loader.loadPDF(file)
+        // Wie der System-Renderer: Passwortschutz meldet sich als SecurityException.
+        private val doc: PDDocument = try {
+            Loader.loadPDF(file)
+        } catch (e: org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException) {
+            throw SecurityException("Passwort erforderlich", e)
+        }
         private val renderer = PDFRenderer(doc)
+
+        override val pageCount: Int get() = doc.numberOfPages
 
         override fun render(index: Int, longEdgePx: Int): Bitmap {
             val box = doc.getPage(index).mediaBox

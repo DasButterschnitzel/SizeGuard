@@ -15,7 +15,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -298,6 +298,7 @@ class AppFlowTest {
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
             Manifest.permission.READ_MEDIA_IMAGES,
             Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+            Manifest.permission.CAMERA,
         )
         assertEquals("Verbotene Berechtigungen: ${requested intersect forbidden}", emptySet<String>(), requested intersect forbidden)
         assertEquals(0, activity.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
@@ -430,7 +431,7 @@ class AppFlowTest {
         waitForText("Datenschutz\u00ADerklärung")
         compose.onNodeWithText("Kurz gesagt").assertExists()
         compose.onNodeWithText("keine Internet-Berechtigung", substring = true).assertExists()
-        compose.onNodeWithText("Version 0.1.0", substring = true).assertExists()
+        compose.onNodeWithText("Version 1.0.0", substring = true).assertExists()
         compose.onNodeWithText("Apache License 2.0", substring = true).assertExists()
         clickButton("Lizenztext anzeigen")
         waitForText("Version 2.0, January 2004")

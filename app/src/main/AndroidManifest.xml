@@ -3,13 +3,19 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Bewusst KEINE Berechtigungen: kein Internet, kein Galerie-Zugriff (System-Fotoauswahl),
-         kein Speicherzugriff (Speichern über den System-Dialog). Falls eine Bibliothek eine
+         kein Speicherzugriff (Speichern über den System-Dialog), keine Kamera-Berechtigung (Fotos nimmt
+         die Kamera-App des Systems auf und schreibt sie in genau eine freigegebene Datei). Falls eine Bibliothek eine
          dieser Berechtigungen einschleust, wird sie hier entfernt. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <!-- Eine Kamera ist nicht nötig (ohne Kamera fehlt nur „Foto aufnehmen“). Ohne diese Angabe würde Play wegen der
+         oben genannten Kamera-Berechtigung annehmen, die App brauche eine Kamera, und sie z. B. auf Chromebooks ausblenden. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application
         android:name=".PasstInsPortalApp"
@@ -36,16 +42,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- „Teilen" aus Galerie oder Dateien: ein oder mehrere Bilder -->
+            <!-- „Teilen" aus Galerie, Dateien oder Mail: ein oder mehrere Bilder oder PDFs -->
             <intent-filter android:label="@string/share_target_label">
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="application/pdf" />
             </intent-filter>
         </activity>
 
-        <!-- Teilen fertiger PDFs: nur der Ordner von „Meine PDFs" ist freigegeben. -->
+        <!-- Freigaben je genau einer Datei: fertige PDFs aus „Meine PDFs" (Lesen, beim Teilen) und das eine Foto,
+             das die Kamera-App gerade aufnimmt (Schreiben). Pfade in res/xml/file_paths.xml. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.dateien"

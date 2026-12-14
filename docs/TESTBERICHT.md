@@ -1,4 +1,4 @@
-# Testbericht „Sizeguard“ (Arbeitstitel „Passt ins Portal“) 0.1.0
+# Testbericht „Sizeguard“ (Arbeitstitel „Passt ins Portal“) 1.0.0
 
 Stand: 14.12.2026. Alle Zahlen stammen aus tatsächlich gelaufenen Tests. Was **nicht** gelaufen ist, steht
 ausdrücklich in Abschnitt 6.
@@ -19,17 +19,29 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 129 von 129 bestanden. Davon laufen 50 im Kern (JVM) und 79 in der App
+**Ergebnis aller automatischen Tests:** 162 von 162 bestanden. Davon laufen 58 im Kern (JVM) und 104 in der App
 (Robolectric). Die Zahlen stammen aus den JUnit-Ergebnisdateien: 0 Fehler, 0 übersprungen.
 
-- Letzter Lauf: 14.12.2026, 12:39 UTC, Befehl `./gradlew --offline :core:test --rerun :app:testDebugUnitTest --rerun`,
-  Dauer 3:26 min, Exit-Code 0. In diesem Lauf liefen nur die Tests, kein Lint und kein Build der APKs.
-- Gegenüber dem Lauf davor (125 Tests) kamen 4 Tests in `WerbeRohbildschirmeEnTest` dazu. Sie erzeugen echte
-  Bildschirme für das Store-Video: Zuschneiden mit gefundenen Ecken, „zu groß“ und „aufgeteilt“ aus einem echten
-  Export bei 1 MB sowie eine PDF-Seite in hoher Auflösung.
-- Am App-Code selbst hat sich seit dem Bau der APKs nichts geändert, nur diese Testdatei.
-- Der Lauf davor (125 Tests) lief zusammen mit Lint, Debug-APK, Test-APK und Release-Bundle in einem Durchgang,
-  Exit-Code 0.
+- Letzter Lauf (Version 1.0.0, Runde 8): 14.12.2026, 16:37–16:41 UTC.
+  - Befehl: `./gradlew --offline :app:lintDebug :core:test --rerun :app:testDebugUnitTest --rerun :app:assembleDebug
+    :app:assembleQa :app:bundleRelease`.
+  - Dauer 3:31 min, Exit-Code 0, Lint „No issues found“, `LaengenTest` „keine Befunde“.
+  - Lint, alle Tests und das Release-Bundle liefen in diesem Durchgang. Debug- und Test-APK hat Gradle unverändert
+    aus dem Lauf davor übernommen (16:30–16:36 UTC, ebenfalls grün, gleicher Code). Zwischen beiden Läufen änderte
+    sich nur die Bundle-Einstellung für Sprachen, und die betrifft die APKs nicht. Die Dateien in `dist/` stammen aus
+    diesen beiden Läufen.
+- Gegenüber dem ersten 1.0.0-Stand (157 Tests) kamen 5 Tests dazu: 1 im Kern (`FileNamesTest`) und 4 in der App
+  (`DateinameSpracheTest`), siehe „Dateiname je Sprache (Runde 8)“.
+- Der erste 1.0.0-Stand hatte gegenüber 0.2.0 (147 Tests) 10 App-Tests mehr (`SupportTest`), siehe „Problem melden
+  und Politur (Runde 7)“.
+- Davor gab es in Runde 7 zwei vollständige Läufe:
+  - Einer wurde abgebrochen, weil beim Gegenlesen zwei Fehler auffielen.
+  - Einer war grün, Lint meldete aber 2 neue Hinweise (`UsableSpace`, `UseKtx`) im Support-Code. Beide sind
+    erledigt: `toUri()`, und eine begründete Ausnahme für den freien Speicher, der nur im Bericht steht.
+- Version 0.2.0 hatte gegenüber 0.1.0 (129 Tests) 18 Tests mehr: 7 im Kern und 11 in der App, siehe „Neue
+  Funktionen (Runde 6)“.
+- Vor diesem Lauf gab es in Runde 6 Teilläufe mit Fehlschlägen. Sie stehen in „Fehler, die diese Runde gefunden hat“
+  und beim angepassten `ScreensTest`.
 
 - Runde 5 (14.12.2026) brachte 2 neue App-Tests: `LaengenTest` (200 % Schrift in allen 10 Sprachen) und die
   Beispielzahlen im Fehlertext nach Region. Im ersten Durchgang schlug 1 Test fehl: `AppFlowTest` suchte
@@ -228,7 +240,7 @@ Was die Oberflächentests unter Robolectric konkret prüfen (`AppFlowTest`, `Scr
   - Zwei geteilte Bilder ergeben 2 Seiten, ein weiteres 3.
   - Eine defekte Datei wird einzeln gemeldet.
   - Ein `VIEW`-Intent wird ignoriert.
-- **Datenschutz & Info:** erreichbar vom Startbildschirm. Datenschutzerklärung, Version 0.1.0 und
+- **Datenschutz & Info:** erreichbar vom Startbildschirm. Datenschutzerklärung, Version 0.2.0 und
   Apache-2.0-Lizenztext lassen sich aufklappen, alles ohne Internet.
 - **Ort- und Kameradaten:**
   - Ein Testfoto bekommt GPS, Hersteller, Modell und Aufnahmezeit.
@@ -299,11 +311,195 @@ bewegte sich. Jetzt wird die Ecke beim Aufsetzen gegriffen, und der Abstand zwis
 **Angepasster Test:** `ScreensTest` erwartete vier TalkBack-Aktionen auf der Seitenkarte. Jetzt sind es fünf, neu ist
 „Seite n zuschneiden“. Die Erwartung im Test wurde entsprechend ergänzt.
 
+### Neue Funktionen (Runde 6, 14.12.2026, Version 0.2.0)
+
+18 neue Tests: 7 im Kern (`NeueFunktionenKernTest`), 10 Abläufe über die echte `MainActivity`
+(`NeueFunktionenFlowTest`) und 1 App-Test zu den Importgründen (`ImportGruendeTest`). Alle Testdateien sind
+synthetisch: Musterkarten in Farbe, eine selbst erzeugte Vektor-PDF mit Text und das Testfoto
+`foto2_kontoauszug_quer.jpg`. Es gibt keine echten Ausweise und keine echten Unterlagen.
+
+| Geprüft | Wie | Ergebnis |
+|---|---|---|
+| **Foto aufnehmen:** Die App startet `ACTION_IMAGE_CAPTURE` mit genau einer Zieladresse über den eigenen FileProvider. Das Foto kommt als Seite in den Entwurf, und der Kamera-Zwischenordner ist danach leer. Bei Abbruch entsteht keine Seite und keine Datei. | `NeueFunktionenFlowTest` (die Kamera-App wird simuliert: Sie schreibt die Bytes über die freigegebene Adresse) | ✅ |
+| **Keine Kamera-Berechtigung** im fertigen Manifest | `AppFlowTest` (Liste verbotener Berechtigungen um `CAMERA` ergänzt) | ✅ |
+| **PDF verkleinern:** Die Dateiauswahl startet mit Typ `application/pdf`. Aus 3 PDF-Seiten werden 3 Seiten im Entwurf („Bescheid.pdf, Seite n“, A4 mit 3000 px an der langen Kante). Die Arbeitskopie der PDF ist danach gelöscht. Neu erstellt bei 2 MB entstehen 3 Seiten unter dem Limit. | `NeueFunktionenFlowTest` | ✅ |
+| **Passwortgeschützte PDF** wird mit dem Grund „mit einem Passwort geschützt“ abgelehnt, es entsteht keine Seite | `NeueFunktionenFlowTest` | ✅ nur mit PDFBox als Ersatz für `PdfRenderer`, siehe Abschnitt 6 |
+| **PDF per „Teilen“** aus einer anderen App (`ACTION_SEND`, `application/pdf`) | `NeueFunktionenFlowTest` | ✅ |
+| **Zwei Fotos auf ein Blatt:** „Zwei Seiten auf ein Blatt“ unter der Liste startet die Auswahl, zwei Seiten antippen, „Auf ein Blatt legen“. Zwei Karten im Querformat liegen danach übereinander (Vorderseite oben), mit weißem Rand. „Rückgängig“ stellt beide Originalseiten wieder her. | `NeueFunktionenFlowTest` (Pixel geprüft), `NeueFunktionenKernTest` (Anordnung quer/hochkant) | ✅ |
+| **Zwei Seiten, die nicht nebeneinander liegen:** Aus drei Seiten werden zuerst Seite 3, dann Seite 1 gewählt. Die weiter oben stehende Seite 1 kommt nach oben, das Blatt steht an der Stelle von Seite 1, Seite 2 bleibt dazwischen erhalten. „Rückgängig“ legt alle drei Seiten in der alten Reihenfolge zurück. „Auf ein Blatt legen“ ist erst mit zwei gewählten Seiten aktiv; die Zurück-Taste beendet die Auswahl ohne Änderung. | `NeueFunktionenFlowTest` | ✅ |
+| **Farbmodus:** Bei Graustufen und „Dokument“ hat die fertige PDF-Seite keine Farbe mehr (größter Kanalabstand ≤ 6). Die Kontrastanpassung für „Dokument“ bleibt bei leeren oder einfarbigen Blättern maßvoll. | `NeueFunktionenFlowTest`, `NeueFunktionenKernTest` | ✅ |
+| **WebP** wird erkannt, auf Vollständigkeit geprüft und ohne Warnhinweis übernommen | `NeueFunktionenKernTest`, `NeueFunktionenFlowTest` (echte WebP-Datei aus Androids Kodierer) | ✅ |
+| **HEIC/HEIF:** nur die Prüfung der Dateistruktur (Boxen, abgeschnittene Dateien) und die Wahl der Meldung. Unter Android 9 kommt der Versionshinweis, ab Android 9 bei einem Fehler „lässt sich nicht als Bild lesen“ statt „beschädigt“. | `NeueFunktionenKernTest`, `ImportGruendeTest` | ✅ **Kein HEIC dekodiert**, siehe Abschnitt 6 |
+| **Meine PDFs, mehrere auswählen:** Langes Drücken startet die Auswahl, „Teilen (2)“ schickt `ACTION_SEND_MULTIPLE` mit 2 Dateien. „Seiten ergänzen“ holt die Seiten einer fertigen PDF in den leeren Entwurf und übernimmt den Dateinamen. | `NeueFunktionenFlowTest` | ✅ |
+
+**Gemessen (Robolectric, synthetische Daten, 14.12.2026):**
+
+| Fall | Ergebnis |
+|---|---|
+| `foto2_kontoauszug_quer.jpg`, 5 MB, A4, **Farbe** | **783.071 B** |
+| dasselbe, **Graustufen** | **765.657 B** (−2,2 %) |
+| dasselbe, **Dokument** | **881.397 B** (+12,6 %) |
+| Vektor-PDF mit 3 Textseiten, **1.293 B** → „PDF verkleinern“, 2 MB | **160.646 B**, Stufen [0, 0, 0] |
+
+Was das ehrlich bedeutet:
+
+- **Graustufen** spart bei diesem Foto nur wenig. Vermutlich speichert der JPEG-Kodierer die Farbe ohnehin mit
+  geringerer Auflösung als die Helligkeit (nicht eigens geprüft).
+- **„Dokument“** wurde **größer**, weil der stärkere Kontrast mehr Kanten erzeugt. Der Modus ist für die Lesbarkeit
+  gedacht, nicht zum Sparen. Der Hinweistext in der App verspricht deshalb keine kleinere Datei; er wurde in allen
+  10 Sprachen entsprechend umformuliert.
+- **„PDF verkleinern“** hilft bei PDFs aus Fotos oder Scans. Eine PDF, die nur aus Text besteht, wird dabei
+  **deutlich größer**, im Test 124-mal so groß, weil jede Seite zu einem Bild wird. Der Text lässt sich danach nicht
+  mehr markieren. Das sagt die App beim Übernehmen.
+- **Lesbarkeit von Graustufen und „Dokument“ ist nicht mit OCR gemessen** (`tools/lesbarkeit.py` lief nur für die
+  Qualitätsstufen in Farbe). Geprüft ist nur, dass keine Farbe übrig bleibt. Ob „Dokument“ bei schlechtem Licht
+  wirklich besser lesbar ist, zeigt erst ein Test mit echten Fotos.
+- **„Seiten ergänzen“** rendert die Seiten einer fertigen PDF neu. Jede weitere Runde kodiert die Bilder noch einmal,
+  die Qualität nimmt also leicht ab. Das ist nicht gemessen.
+
+**Fehler, die diese Runde gefunden hat (behoben):**
+
+1. **HEIC galt als „beschädigt“.** Seit HEIC als unterstütztes Format zählt, landete ein nicht dekodierbares HEIC-Foto
+   im Zweig „beschädigt oder unvollständig“. Der Hinweis „erst ab Android 9“ kam nie an. Die Meldung wird jetzt nach
+   Android-Version gewählt (`ImportGruendeTest`).
+2. **Lint: `PermissionImpliesUnsupportedChromeOsHardware`.** Die Zeile, die die Kamera-Berechtigung entfernt, brauchte
+   die Angabe „Kamera nicht nötig“. Sonst würde Play die App auf Geräten ohne Kamera ausblenden. Ergänzt.
+3. **Testauswahl:** Der Auswahltest in „Meine PDFs“ suchte das lange Drücken über eine Beschreibung, die am
+   anklickbaren Eintrag nicht hängt. Er sucht jetzt den Eintrag mit dem Dateinamen.
+4. **Ein fünfter Knopf passte nicht auf die Seitenkarte.** Der erste Entwurf hatte an jeder Seitenkarte einen eigenen
+   Knopf „mit der nächsten Seite auf ein Blatt legen“. Auf einem 360 dp breiten Handy sind neben der Miniatur nur
+   etwa 196 dp frei, fünf Knöpfe mit 48 dp brauchen 240 dp. Der Löschen-Knopf rutschte dadurch in eine eigene Zeile
+   (sichtbar in den Store-Bildern). Der Knopf ist wieder entfernt. Stattdessen gibt es einen Auswahlmodus: „Zwei
+   Seiten auf ein Blatt“ unter der Liste oder im Menü, dann zwei beliebige Seiten antippen. Das geht jetzt auch mit
+   Seiten, die nicht nebeneinander liegen. Die Seitenkarte hat wieder vier Knöpfe in einer Zeile.
+
+**Angepasster Test:** `ScreensTest` erwartete fünf TalkBack-Aktionen auf der Seitenkarte. Jetzt sind es sechs, neu
+ist „Seiten n und n+1 auf ein Blatt legen“. Diese Aktion fehlt auf der letzten Seite. Wer TalkBack nutzt, kann so
+benachbarte Seiten ohne den Auswahlmodus zusammenlegen. Während der Auswahl hat die Seitenkarte keine
+TalkBack-Aktionen; sie ist dann ein Kontrollkästchen („ausgewählt“/„nicht ausgewählt“). Die Prüfung der
+Tippflächen (mindestens 48 dp) läuft wieder über die vier sichtbaren Knöpfe.
+
+### Problem melden und Politur (Runde 7, 14.12.2026, Version 1.0.0)
+
+10 neue App-Tests in `SupportTest`. Dazu kommen 4 neue Bildschirme im `LaengenTest`: Auswahlmodus der Seitenliste,
+Mehrfachauswahl in „Meine PDFs“, „Datenschutz & Info“ mit Hilfe-Bereich und „Problem melden“. Die Mail-App und der
+Absturz sind simuliert: Robolectric fängt den gestarteten Intent ab, der Absturz ist ein geworfener Fehler im
+Handler.
+
+| Geprüft | Wie | Ergebnis |
+|---|---|---|
+| Die Support-Adresse wird richtig zusammengesetzt. Sie steht im Quelltext nicht am Stück | `SupportTest` | ✅ |
+| **Schwärzen:** `content://`- und `file://`-Adressen, Pfade unter `/storage` und `/data`, E-Mail-Adressen und Dateinamen von Bildern und PDFs verschwinden. Klassen- und Methodennamen im Stacktrace bleiben lesbar | `SupportTest` | ✅ |
+| Protokoll: höchstens 40 Einträge, die ältesten fallen weg, jeder mit Zeit seit dem App-Start | `SupportTest` | ✅ |
+| Absturz: Der Bericht wird gespeichert, danach läuft der bisherige Handler von Android weiter. Bei mehrfachem App-Start wird der Handler nicht verkettet | `SupportTest` | ✅ |
+| Nach einem Absturz fragt die App beim nächsten Start. „Ansehen“ zeigt den Bericht, „E-Mail schreiben“ startet `ACTION_SEND` mit Empfänger, Betreff „…: Absturz“ und Bericht im Text, der Selektor ist `mailto:`. Danach ist der Bericht in der App gelöscht | `SupportTest` | ✅ |
+| „Nicht senden“ löscht den Bericht | `SupportTest` | ✅ |
+| „Problem melden“ aus „Datenschutz & Info“: Ist der Haken abgewählt, enthält die E-Mail keine technischen Angaben | `SupportTest` | ✅ |
+| Ohne Mail-App: Der Dialog zeigt die Adresse, „Kopieren“ legt Adresse, Betreff und Text in die Zwischenablage | `SupportTest` | ✅ |
+| Die Datenschutzerklärung in der App nennt „Problem melden“ | `SupportTest` | ✅ |
+| Weiterhin **keine** `INTERNET`-Berechtigung im fertigen Manifest | `AppFlowTest` und `aapt2` (Abschnitt 7) | ✅ |
+
+**Fehler, die diese Runde gefunden hat (behoben):**
+
+1. **„Meine PDFs“, Mehrfachauswahl bei 200 % Schrift.** Der neue Bildschirm im `LaengenTest` fand 42 Befunde in allen
+   10 Sprachen:
+   - Der Knopf „Alle auswählen“ in der Titelzeile ließ dem Titel kaum Platz. „2 sélectionnés“ brach Buchstabe für
+     Buchstabe um.
+   - Das Kontrollkästchen als eigene Spalte machte den Dateinamen so schmal, dass „Unterlagen.pd|f“ mitten im Wort
+     brach und „Unterlagen (Teil 1 von 2).pdf“ abgeschnitten wurde.
+
+   Die Lösung: „Alle auswählen“ steht jetzt in der Liste unter der Zusammenfassung. Das Häkchen sitzt auf der
+   Miniatur, und gewählte Karten sind farbig hinterlegt. Danach: 0 Befunde. Der Fehler steckte schon in 0.2.0, er
+   war dort nur nicht getestet.
+2. **Zwei Lücken in der Signaturprüfung von `tools/release.sh`:**
+   - `jarsigner -verify` endet auch bei einer unsignierten Datei ohne Fehler. Das Skript hätte so ein unsigniertes
+     Bundle durchgelassen.
+   - `jarsigner -certs` zeigt den Unterzeichner nur zusammen mit `-verbose`. Die Prüfung auf den Debug-Schlüssel
+     hätte deshalb nie angeschlagen. Das zeigte die Ausgabe des Probelaufs.
+
+   Jetzt verlangt das Skript „jar verified“ und liest den Unterzeichner mit `keytool -printcert`. Geprüft an drei
+   Dateien: Das Bundle mit dem Wegwerf-Schlüssel wird angenommen, das unsignierte und das Debug-signierte abgelehnt.
+3. **Signatur-Trenner in der E-Mail.** Vor den technischen Angaben stand „-- “. Das ist der übliche Trenner für eine
+   E-Mail-Signatur, und manche Mail-Apps blenden alles darunter aus oder lassen es beim Antworten weg. Jetzt steht
+   dort „----------“. `SupportTest` prüft, dass keine Zeile „-- “ mehr vorkommt. Gefunden beim Gegenlesen des Codes.
+4. **Dialog „keine Mail-App“ nach dem Drehen.** Der vorbereitete Text lag nur im Speicher der Oberfläche. Nach dem
+   Drehen hätte „Kopieren“ nur Adresse und Betreff kopiert. Jetzt übersteht er das Drehen (`rememberSaveable`).
+   Gefunden beim Gegenlesen, **nicht durch einen Test belegt**.
+
+**Release-Werkzeuge, Probelauf am 14.12.2026:**
+
+- `tools/release.sh` lief mit einem Wegwerf-Schlüssel (`CN=Wegwerf Testschluessel`, 2 Tage gültig, nur im
+  Scratchpad, nie im Repository):
+  - Lint, alle Tests und das signierte AAB in 4:23 min, Exit-Code 0, „jar verified“;
+  - AAB 4.087.513 Bytes, `mapping-1.0.0.txt` 36,5 MB.
+  - Das Ergebnis wurde danach gelöscht. Ohne Schlüssel bricht das Skript sofort mit einem Hinweis ab (Exit-Code 1).
+- Das AAB enthält die R8-Zuordnung zusätzlich selbst (`BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map`).
+- `tools/retrace.sh` übersetzte einen von Hand gebauten Stacktrace mit der echten Zuordnung dieses Builds
+  (`at es.a(SourceFile:5)` → `PdfLibrary.cleanIncomplete…(PdfLibrary.java:92)`), Dauer 2,5 s. Der Absturz selbst war
+  nicht echt.
+
+**Nicht getestet:**
+
+- echte Mail-Apps;
+- ein echter Absturz auf einem Gerät;
+- `tools/retrace.sh` mit dem Bericht eines echten Absturzes;
+
+Siehe Abschnitt 6.
+
+### Dateiname je Sprache (Runde 8, 14.12.2026, Version 1.0.0)
+
+Anlass: In allen Längentest-Bildern stand „Unterlagen.pdf“, auch auf Englisch oder Französisch.
+
+- **Ursache 1, im Test:** Die Testdaten im `LaengenTest` hatten den deutschen Namen fest eingetragen. Die App selbst
+  schlägt in jeder Sprache ihren eigenen Namen vor (`default_file_name`, geprüft in `LocalizationTest`).
+- **Ursache 2, echter Fehler in der App:** Ein Entwurf speichert seinen Namen. Wer auf Deutsch begann und dann die
+  Sprache umstellte, behielt „Unterlagen.pdf“. Der Fehler steckte schon in 0.1.0.
+
+Behoben:
+
+- Ein gespeicherter Name, der der Vorschlag irgendeiner App-Sprache ist („Unterlagen“, „Documents“, „Belgeler“ …),
+  wird beim Start und beim Sprachwechsel zum Vorschlag der aktuellen Sprache. Selbst gewählte Namen bleiben.
+  „Neu beginnen“ nimmt den Vorschlag der aktuellen Sprache.
+- Der `LaengenTest` baut die Dateinamen je Sprache wie die App aus `default_file_name` und `part_file_name`.
+
+| Geprüft | Wie | Ergebnis |
+|---|---|---|
+| Regel: Vorschlag einer anderen Sprache → Vorschlag der aktuellen Sprache; eigener Name, auch mit „Unterlagen“ darin, bleibt | `FileNamesTest` (Kern) | ✅ |
+| Entwurf „Unterlagen“ gespeichert, App startet auf Englisch → „Documents.pdf“, auch im Eingabefeld | `DateinameSpracheTest` mit echter `MainActivity` | ✅ |
+| Entwurf „Mietvertrag 2026“ bleibt auf Englisch unverändert, auch in der gespeicherten Datei | `DateinameSpracheTest` | ✅ |
+| Sprachwechsel bei laufender App (de → es → tr, Activity wird neu aufgebaut, ViewModel bleibt): „Unterlagen“ → „Documentos“, gespeichert; „Nebenkosten“ bleibt; „Neu beginnen“ → „Belgeler.pdf“ | `DateinameSpracheTest` | ✅ |
+| Sprachliste im Code = `locales_config.xml` | `DateinameSpracheTest` | ✅ |
+| Gegenprobe: Mit abgeschalteter Regel schlagen genau die zwei Sprachwechsel-Tests fehl („expected Documents.pdf but was Unterlagen.pdf“) | Lauf mit absichtlich kaputter Regel, danach zurückgesetzt | ✅ Tests erkennen den Fehler |
+
+**Fehler, die diese Runde gefunden hat (behoben):**
+
+1. **Dateiname in „Meine PDFs“ abgeschnitten.** Mit den echten Namen fand der `LaengenTest` 4 Befunde in fr und id.
+   Der Dateiname war auf 2 Zeilen begrenzt, und bei 200 % Schrift fiel genau „sur 2).pdf“ bzw. „dari 2).pdf“ weg,
+   also die Angabe, welcher Teil es ist. Der Name steht jetzt in voller Länge. Danach: 0 Befunde.
+2. **Sprache pro App im Play-Build.** Lint meldete beim ersten Lauf dieser Runde einen neuen Hinweis
+   (`AppBundleLocaleChanges`). Ein App-Bundle wird von Play normalerweise nach Sprachen aufgeteilt, und aufs Handy
+   kommen nur die Gerätesprachen. Stellt jemand auf einem deutschen Handy Sizeguard unter Android 13+ auf
+   Indonesisch, fehlten dann die indonesischen Texte. Die Android-Dokumentation nennt dafür zwei Wege:
+   Sprach-Aufteilung abschalten oder Sprachen über Play Core nachladen.
+   Gewählt: `bundle { language { enableSplit = false } }`. Alle 10 Sprachen stecken jetzt im Basis-APK, das Play
+   ausliefert. Das Bundle selbst ist fast gleich groß (+4 Bytes), denn es enthielt schon immer alle Sprachen; erst
+   Play teilt beim Ausliefern auf. Obergrenze für den Mehrbedarf: Die ganze Ressourcentabelle mit allen Sprachen
+   (`base/resources.pb`) ist im Bundle gepackt 84.287 Bytes groß. Den echten Download aus Play misst erst der
+   geschlossene Test. Geprüft in der `BundleConfig.pb` des Bundles: Sprache ist als „nicht aufteilen“ eingetragen.
+   Vorher stand dort nichts, also galt die Aufteilung nach Sprache. Lint danach: „No issues found“. Der Fehler
+   steckte seit 0.1.0 im Bundle; die APKs in `dist/` waren nie betroffen, sie enthalten immer alle Sprachen.
+
+**Nicht getestet:** Den Sprachwechsel stellt Robolectric mit einer neuen Konfiguration und einem Neuaufbau der
+Activity nach. Ob ein echtes Android 13+ beim Umstellen der App-Sprache genau so vorgeht, ist auf keinem Gerät
+geprüft (Abschnitt 6, Punkt 27). Ob die Sprachen aus einem über Play installierten Bundle vollständig ankommen,
+lässt sich erst im geschlossenen Test prüfen (Punkt 28).
+
 ### Mehrsprachigkeit (10 Sprachen)
 
 | Geprüft | Wie | Ergebnis |
 |---|---|---|
 | Alle 10 Sprachen laden ihre eigenen Texte | `LocalizationTest`: Dateiname je Sprache, Rückfall auf Englisch (z. B. Russisch) | ✅ |
+| Ein bestehender Entwurf übernimmt den Dateinamen der neuen Sprache, eigene Namen bleiben | `DateinameSpracheTest`, siehe Runde 8 | ✅ |
 | Indonesisch: Das Gerät meldet `id`, Android sucht im Ordner `values-in` | `LocalizationTest`: „4,7 MB · di bawah 5 MB · 7 halaman“, „4.731.531 byte“, „1 halaman“ wie „7 halaman“ | ✅ |
 | Zahlen-, Listen- und Pluralformate | `LocalizationTest`: en „4.7 MB · under 5 MB · 7 pages“, de „4,7 MB · unter 5 MB · 7 Seiten“, fr „4,7 Mo · moins de 5 Mo“, pl 1 strona / 2 strony / 5 stron / 22 strony | ✅ |
 | Englische Oberfläche als Bild | `WerbeRohbildschirmeEnTest`: 7 Bildschirme mit englischen Texten; prüft „Sizeguard“ und „4.7 MB“ (Punkt als Dezimaltrenner) | ✅, Sichtprüfung der Bilder |
@@ -364,11 +560,11 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
    - Teilen an Mail- und Messenger-Apps.
 5. **Tempo und Speicher auf günstigen Geräten,** etwa 2–3 GB RAM: 10 bildlastige Seiten, 50-MP-Fotos, Abbruch mitten
    im Export, App im Hintergrund während des Exports.
-6. **HEIC- und WebP-Fotos.**
-   - Nur JPEG und PNG gelten als unterstützt und wurden getestet.
-   - Andere Formate werden importiert, wenn das System sie dekodieren kann. Die App kennzeichnet sie dann mit „bitte in
-     der Vorschau prüfen“ und bewirbt sie nirgends.
-   - Viele Handys liefern HEIC. Das muss auf Geräten geprüft werden.
+6. **HEIC- und WebP-Fotos von echten Handys.**
+   - WebP ist mit einer Datei aus Androids eigenem Kodierer getestet, HEIC gar nicht dekodiert: Robolectric hat keinen
+     HEVC-Dekodierer, und es gibt keine HEIC-Testdatei aus einer echten Kamera.
+   - Auf Geräten prüfen: HEIC von Samsung, Pixel und iPhone (per Teilen), ein HEIC unter Android 8 (Meldung „erst
+     ab Android 9“), AVIF.
 7. **Darstellung auf echten Geräten:** Edge-to-Edge mit echter Statusleiste und Gestennavigation (Robolectric hat keine
    Systemleisten), dunkles Design, Tablets und Faltgeräte, Tastatur über dem Limit-Feld.
 8. **TalkBack** mit echter Sprachausgabe. Getestet sind nur die Semantik-Einträge.
@@ -395,6 +591,31 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     - „Alle teilen“ mit echten Mail- und Messenger-Apps. Manche Apps nehmen nur eine Datei an.
     - Dauer bei vielen Seiten: Jeder Teil wird einzeln exportiert.
 17. **Seitenformat „Wie das Foto“** in verschiedenen PDF-Apps und Portalen. Manche Portale erwarten vielleicht A4.
+18. **Foto aufnehmen mit echten Kamera-Apps** (Google Kamera, Samsung, Xiaomi und andere): Kommt das Foto an, auch
+    wenn Android die App während der Aufnahme beendet? Legt die Kamera-App zusätzlich eine Kopie in der Galerie ab?
+    Wie verhält sich die App ohne Kamera (Tablet, Chromebook)? Der Knopf soll dort fehlen.
+19. **PDF verkleinern mit `PdfRenderer` auf dem Gerät:** In den Tests rendert PDFBox die Seiten, weil Robolectric
+    `PdfRenderer` nicht ausführen kann. Offen sind echte PDFs (Bank, Behörde, Scanner-Apps), große PDFs mit 100
+    Seiten, verschlüsselte PDFs (wirft `PdfRenderer` dort wirklich `SecurityException`?) und PDFs mit Formularfeldern.
+20. **PDF per „Teilen“ aus Mail-, Messenger- und Datei-Apps.**
+21. **Zwei Fotos auf ein Blatt** mit echten Ausweisfotos (eigene Ausweise der testenden Person, nicht im Repository)
+    und auf Geräten mit wenig Arbeitsspeicher.
+22. **Farbmodus mit echten Handyfotos:** Sichtprüfung von „Dokument“ bei Schatten, Farbstempeln und farbigem Papier.
+23. **Mehrere PDFs zusammen teilen** an echte Apps. Manche Apps nehmen nur eine Datei an.
+24. **„Problem melden“ mit echten Mail-Apps** (Gmail, Outlook, Samsung E-Mail, K-9/Thunderbird):
+    - Übernimmt jede App Empfänger, Betreff und Text?
+    - Was passiert, wenn mehrere Mail-Apps installiert sind?
+    - Kommt die E-Mail im Postfach an, mit lesbaren Umlauten?
+25. **Echter Absturz auf einem Gerät:** Wird der Bericht geschrieben, bevor Android die App beendet? Kommt die Frage
+    beim nächsten Start?
+26. **`tools/retrace.sh`** mit dem Bericht eines echten Absturzes aus dem R8-Build. Geprüft ist nur ein von Hand
+    gebauter Stacktrace (Runde 7).
+27. **Sprache umstellen auf einem echten Gerät** (Android 13+: Einstellungen → Apps → Sizeguard → Sprache, und die
+    Systemsprache): Wechselt der vorgeschlagene Dateiname eines angefangenen Entwurfs mit, und bleibt ein eigener
+    Name stehen? Geprüft ist nur der in Robolectric nachgestellte Wechsel (Runde 8).
+28. **Sprache pro App mit dem Play-Build:** Nach der Installation über den geschlossenen Test auf einem Handy mit
+    anderer Systemsprache Sizeguard auf Indonesisch (oder eine andere Sprache) stellen. Stehen alle Texte in dieser
+    Sprache da? Geprüft ist nur der Eintrag in der Bundle-Konfiguration, nicht das, was Play ausliefert.
 
 ## 7. Weitere offene Punkte
 
@@ -403,25 +624,43 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
 - **Store-Motiv 1 zeigt den echten Messwert.** Der Lauf mit den 7 Testfotos ergab 4,7 MB (4.731.531 B). Diesen Wert
   zeigen jetzt Motiv 1, „Meine PDFs“ (erster Eintrag), die Werbebilder und das Promo-Video. Der frühere Beispielwert
   4,6 MB aus dem Auftrag kommt nicht mehr vor.
-- **Lint (14.12.2026):** 0 Fehler, 10 Warnungen.
-  - `OldTargetApi`: targetSdk 36 ist bewusst gewählt. Play verlangt 36, und Android 17 ist hier nicht testbar.
-  - `UseKtx` (6×): reine Stilfrage.
-  - `ObsoleteSdkInt`: Ordner `mipmap-anydpi-v26`. Ohne `-v26` schlug der Ressourcen-Build fehl.
-  - `UnusedTranslation`: Lint findet den Ordner `values-in`, aber in `locales_config.xml` steht der heutige Code `id`.
-    Android setzt `id` und `in` gleich. Deshalb bleibt `id` stehen. **Auf einem Gerät mit Android 13+ prüfen:**
-    Erscheint Indonesisch in Einstellungen → Apps → Sizeguard → Sprache?
-  - `UnusedResources`: Der Text `crop_action` („Zuschneiden“) wird nicht verwendet. Er schadet nicht und kann beim
-    nächsten Aufräumen aus allen 10 Sprachen raus.
-  - Runde 5: Der erste Lint-Lauf meldete 1 Fehler im neuen `LaengenTest` (`LocalContextConfigurationRead`, die
-    Konfiguration wurde über `LocalContext` gelesen statt über `LocalConfiguration`). Behoben. Dazu kamen 4 Hinweise
-    `Typos` zu tr „kağıt“: Lints Wörterbuch kennt nur die TDK-Schreibung „kâğıt“. Die App schreibt bewusst „kağıt“
-    wie Android, deshalb ist der Hinweis für diese 4 Texte abgeschaltet (`tools:ignore="Typos"`, mit Kommentar).
-- **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026):**
-  - Test-APK `media.butterweich.sizeguard.test`, Debug-APK `media.butterweich.sizeguard.debug`, Release-Bundle
-    `media.butterweich.sizeguard`;
-  - Name „Sizeguard“, Sprachen u. a. `in`;
-  - keine Internet-Berechtigung. Die einzige Berechtigung ist die interne `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
-    von AndroidX.
-  - Die Test-APK ist mit dem Debug-Schlüssel signiert, das Bundle ist unsigniert.
-- **Compose-Test-API:** `createComposeRule` ist als veraltet markiert (Nachfolger „v2“). Die Tests laufen. Die
-  Umstellung ist offen.
+- **Lint (14.12.2026, 16:41 UTC, Version 1.0.0):** „No issues found“, 0 Fehler und 0 Warnungen. Die
+  Ausnahme `UsableSpace` gilt nur für `DeviceInfo.of` und ist im Code begründet.
+  - Runde 8: Der Hinweis `AppBundleLocaleChanges` ist nicht abgeschaltet, sondern behoben (Sprach-Aufteilung im
+    Bundle aus, siehe Runde 8).
+  - Behoben: `UseKtx` (`createBitmap`/`scale` aus androidx.core), der unbenutzte Text `crop_action` ist aus allen
+    10 Sprachen entfernt, und der Lint-Fehler `PermissionImpliesUnsupportedChromeOsHardware` ist erledigt (Kamera als
+    „nicht nötig“ markiert).
+  - Drei Hinweise sind in `app/lint.xml` bewusst abgeschaltet, jeder mit Begründung und nur für die eine Datei:
+    - `OldTargetApi` (`build.gradle.kts`): targetSdk 36 ist bewusst gewählt. Play verlangt 36, und Android 17 ist
+      hier nicht testbar.
+    - `ObsoleteSdkInt` (`mipmap-anydpi-v26`): Ohne `-v26` schlug der Ressourcen-Build fehl.
+    - `UnusedTranslation` (Manifest): Lint findet den Ordner `values-in`, aber in `locales_config.xml` steht der
+      heutige Code `id`. Android setzt `id` und `in` gleich. **Auf einem Gerät mit Android 13+ prüfen:** Erscheint
+      Indonesisch in Einstellungen → Apps → Sizeguard → Sprache?
+  - Frühere Runden: In Runde 5 meldete der erste Lint-Lauf 1 Fehler im neuen `LaengenTest`
+    (`LocalContextConfigurationRead`). Er ist behoben. Dazu kamen 4 Hinweise `Typos` zu tr „kağıt“. Die App schreibt
+    bewusst „kağıt“ wie Android, deshalb ist der Hinweis für diese 4 Texte mit Kommentar abgeschaltet.
+- **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026, 16:41 UTC, Version 1.0.0, versionCode 3):**
+  - Test-APK `media.butterweich.sizeguard.test` (1.0.0-test), Debug-APK `media.butterweich.sizeguard.debug`
+    (1.0.0-debug), Release-Bundle `media.butterweich.sizeguard`;
+  - Größen: Test-APK 1.666.900 B, Debug-APK 13.900.209 B, Bundle 4.082.669 B (unsigniert);
+  - minSdk 26, targetSdk 36, Name „Sizeguard“, Sprachen de, es, fr, in, it, nl, pl, pt-BR, tr und Englisch als
+    Standard;
+  - keine Internet- und keine Kamera-Berechtigung. Die einzige Berechtigung ist die interne
+    `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` von AndroidX. Kamera und `camera.any` stehen als „nicht nötig“ im
+    Manifest, damit Play die App auch Geräten ohne Kamera anbietet. Im Manifest des Bundles stehen dieselben
+    Einträge; geprüft sind sie dort nur über die Zeichenketten, weil `aapt2` das Bundle-Format nicht liest.
+  - Die Test-APK ist mit dem Debug-Schlüssel signiert (`apksigner verify`: „CN=Android Debug“), das Bundle ist
+    unsigniert.
+  - Im Manifest steht `android.permission.DUMP` nur als Schutz am Empfänger von AndroidX ProfileInstaller
+    (`receiver android:permission`). Die App fordert diese Berechtigung nicht an.
+  - **16-KB-Speicherseiten:** `zipalign -c -P 16 -v 4` an der Test-APK: „Verification successful“. Die einzige
+    native Bibliothek (`libandroidx.graphics.path.so`) ist mit 0x4000 ausgerichtet.
+- **Compose-Test-API:** umgestellt auf die Version 2 (`androidx.compose.ui.test.junit4.v2`), in allen 8
+  Testklassen, die Compose-Regeln nutzen. Damit gibt es keine Warnungen wegen veralteter Aufrufe mehr.
+- **Kotlin-Compiler:** 0 Warnungen. Geprüft durch erzwungenes Neukompilieren von App, App-Tests und Kern-Tests nach
+  dem großen Lauf (14.12.2026, ca. 15:10 UTC). Dabei kamen 8 alte Warnungen in `PdfExporterTest` zum Vorschein
+  („This cast can never succeed“ bei `fail(…) as Nothing`). Sie sind durch `throw AssertionError(…)` ersetzt. Die
+  Kern-Tests liefen danach noch einmal: 57 von 57 bestanden. Das betrifft nur Testcode, die Dateien in `dist/`
+  ändern sich dadurch nicht.

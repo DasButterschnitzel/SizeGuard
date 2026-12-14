@@ -107,6 +107,140 @@ In Runde 3 wurden alle offenen Hinweise aus Runde 1 und 2 entschieden, insgesamt
 
 **[recht], bleibt offen** (alle Sprachen): Übersetzung von „Verantwortlicher“ und „Aufsichtsbehörde“ (DSGVO, in Brasilien LGPD, in der Türkei KVKK mit „Aydınlatma metni“, in Indonesien UU 27/2022), die Frage, ob „verantwortlich“ bei Drittanbietern im Rechtssinn gemeint ist, sowie die Platzhalter in eckigen Klammern. Die niederländische Formulierung „rechten voor internettoegang“ steht im Datenschutztext und gehört deshalb mit in diese Prüfung.
 
+## Runde 4 (14.12.2026, Version 0.2.0): Kamera, PDF, Farbmodus, zwei Seiten auf ein Blatt
+
+Die neuen Funktionen in 0.2.0 brachten **32 neue Texte**, davon 3 Mehrzahl-Texte (`pdf_imported`,
+`library_selected`, `combine_picked`). Dazu kommen 2 geänderte Texte:
+- `privacy_data` nennt jetzt auch PDFs, Fotos aus der Kamera-App, PDF-Seiten als Bilder und „keine Kamera-Berechtigung“.
+- `color_mode_hint` verspricht keine kleinere Datei mehr. Gemessen wurde „Dokument“ größer als „Farbe“, siehe Testbericht.
+
+Der unbenutzte Text `crop_action` ist aus allen 10 Sprachen entfernt. Der Ablauf war wie bisher: erst eine
+KI-Übersetzung, dann ein unabhängiges KI-Lektorat. Das Lektorat prüfte in zwei Durchgängen, zuerst alle neuen
+Texte und danach die vier Texte zum Auswahlmodus „Zwei Seiten auf ein Blatt“.
+
+**Geändert nach dem Lektorat:**
+
+| Sprache | Text | Änderung | Grund |
+|---|---|---|---|
+| tr | PDF-Texte | „PDF\'de“ / „PDF\'den“ | richtige Endung nach „PDF“ (gesprochen „pe-de-fe“) |
+| nl | `privacy_data` | „geen rechten voor de camera“ | Android nennt Berechtigungen „rechten“, wie in Runde 3 |
+| nl | `pdf_imported` | „maakt nu deel uit van“ | natürlicher |
+| de | `combining` | „Seiten werden auf ein Blatt gelegt …“ | gleiche Wortwahl wie die übrigen Texte |
+| en | HEIC-Hinweis, `color_mode_color`, `color_mode_hint`, `pdf_imported` | u. a. „In color, like the photo“, „can no longer be selected“ | klarer, und der Hinweis nennt den Modus beim Namen |
+| es, it, pt-BR, in | `color_mode_hint` | nennt den Modus „Dokument“ beim Namen | sonst unklar, welcher Modus gemeint ist |
+| es, in, pl | HEIC-Hinweis | Wortlaut | genauer |
+| pt-BR | `combine_failed` | „Tente novamente.“ | übliche Formulierung |
+| in | `selection_end` | „Akhiri pemilihan“ | übliche Formulierung |
+| pl | `pdf_imported` | „już“ ergänzt | „nicht mehr markierbar“ |
+| **pt-BR** | `combine_picked` (one) | „escolhida“ → „escolhidas“ | **Fehler:** CLDR zählt in pt-BR auch 0 zu „one“. Der Titel beginnt bei 0 und hätte „0 de 2 páginas escolhida“ gezeigt |
+| es | `combine_picked` (one) | „elegida“ → „elegidas“ | ein einzelnes Wort nach „páginas“ wirkt wie ein Tippfehler |
+| pl | `combine_pick_confirm` | „Połącz …“ → „Umieść na jednym arkuszu“ | gleiches Verb wie die übrigen Texte zum Blatt |
+| in | `combine_pick_start`, `combine_pick_hint`, `combine_pick_confirm` | „pada satu lembar“, „Tempatkan …“ | gleiche Wortwahl wie die übrigen Texte zum Blatt |
+
+**Bewusst so gelassen:** tr „2 sayfadan %d tanesi seçildi“ (bei 0 etwas ungewohnt, aber richtig; „%d / 2“ würde
+TalkBack als „bölü“, also „geteilt durch“, vorlesen). de „gewählt“ im Titel neben „ausgewählt“ in „Meine PDFs“ (kürzer
+für die Titelzeile). Das Wort für „Blatt“ ist in jeder Sprache in allen vier Texten gleich: sheet, hoja, folha,
+feuille, foglio, vel, arkusz, tek sayfada, lembar.
+
+`check_strings.py` meldet danach in allen 10 Ordnern 0 Fehler (202 Texte, 11 Mehrzahl-Texte). **Nicht geprüft:** `LaengenTest`
+zeigt die Seitenliste und die Limit-Seite nur im Anfangszustand. Ob die neuen Texte bei 200 % Schrift passen, prüft
+er nicht eigens: den Farbmodus weiter unten auf der Limit-Seite, den Auswahlmodus „Zwei Seiten auf ein Blatt“ und
+die Mehrfachauswahl in „Meine PDFs“. Die Knopfleiste im Auswahlmodus nutzt dieselbe Bauweise wie die übrigen Knopfleisten: Bei
+Platzmangel stehen die Knöpfe untereinander. Das ist für diese Leiste nicht eigens getestet.
+
+*Nachtrag Runde 5:* Der Farbmodus war doch geprüft. Die Limit-Seite ist eine scrollbare Spalte, deshalb stehen alle
+ihre Texte im Baum, und `LaengenTest` prüft alle Texte im Baum, auch die unterhalb des sichtbaren Bereichs.
+Auswahlmodus und Mehrfachauswahl prüft der Test seit Runde 5, siehe dort.
+
+## Runde 5 (14.12.2026, Version 1.0.0): „Problem melden“
+
+**24 neue Texte** für „Problem melden“: Hilfe-Bereich, Support-Bildschirm, E-Mail-Betreff und -Einleitung, Dialog
+ohne Mail-App, Frage nach einem Absturz und ein neuer Absatz der Datenschutzerklärung (`privacy_support`).
+
+`privacy_short` ist geändert. Die App „überträgt selbst nichts“, und ein Satz ist neu: Nur wenn man über „Problem
+melden“ schreibt, schickt man mit der eigenen Mail-App eine E-Mail. Der Absatz `privacy_support` endet in allen
+Sprachen mit dem sichtbaren Hinweis in eckigen Klammern **[recht]**.
+
+Ablauf wie bisher: Ein KI-Durchgang übersetzte die 8 Sprachen. Ein getrennter KI-Durchgang lektorierte danach
+unabhängig und änderte selbst nichts.
+
+Geprüft wurden:
+
+- die Bedeutung gegen das Deutsche, besonders in den Datenschutztexten;
+- Grammatik und Anrede;
+- gleiche Begriffe innerhalb jeder Datei („Mail-App“, „technische Angaben“, „Fehlerbericht“);
+- dass der zitierte Titel „Problem melden“ genau dem Knopf entspricht;
+- Platzhalter und Escaping.
+
+**Geändert nach dem Lektorat:**
+
+| Sprache | Text | Änderung | Grund |
+|---|---|---|---|
+| fr | `privacy_support` | „dès que vous le transmettez …“ statt „… l'avez transmis …“ | Zeitform: beide Verben nach „dès que“ im Präsens, wie im Deutschen |
+| nl | `privacy_short` | „Alleen als je via “Probleem melden” schrijft …“ statt „… gebruikt …“ | „gebruikt“ klang, als ginge schon beim Öffnen eine E-Mail raus |
+
+Davor hatte der Übersetzungsdurchgang selbst eine Zeitform in `crash_prompt_text` korrigiert (es „lo enviarás“, it
+„lo invierai“).
+
+**Bewusst so gelassen** (vom Lektorat geprüft):
+
+- it „Assistenza“ als Überschrift für „Hilfe“, weil „Aiuto“ wie ein Hilferuf klingt;
+- tr „Gönderme“ für „Nicht senden“;
+- fr „infos techniques“ im Bildschirm neben „informations techniques“ in der Datenschutzerklärung. Die Kurzform
+  steht schon in „Vie privée et infos“.
+
+**Die Wörter je Sprache:**
+
+| | Problem melden | Mail-App | Absturz | Anrede |
+|---|---|---|---|---|
+| es | Informar de un problema | app de correo | cierre inesperado | tú |
+| fr | Signaler un problème | application e-mail | arrêt inattendu | vous |
+| it | Segnala un problema | app di posta | arresto anomalo | tu |
+| nl | Probleem melden | e-mailapp | crash | je |
+| pl | Zgłoś problem | aplikacja pocztowa | awaria | Ty |
+| pt-BR | Informar um problema | app de e-mail | falha | você |
+| tr | Sorun bildir | e-posta uygulaması | çökme | siz |
+| in | Laporkan masalah | aplikasi email | berhenti tiba-tiba | Anda |
+
+Der E-Mail-Betreff beginnt in jeder Sprache mit „Sizeguard “. Darauf kann ein Mailfilter prüfen.
+
+**Prüfungen:**
+
+- `check_strings.py`: 0 Fehler in allen 10 Ordnern (226 Texte, 11 Mehrzahl-Texte).
+- `LaengenTest` deckt jetzt 4 Bildschirme mehr ab:
+  - Auswahlmodus der Seitenliste;
+  - Mehrfachauswahl in „Meine PDFs“;
+  - „Datenschutz & Info“ mit Hilfe-Bereich;
+  - „Problem melden“.
+- Der erste Lauf fand 42 Befunde, alle in der Mehrfachauswahl von „Meine PDFs“. Ursache war das Layout, nicht die
+  Übersetzung, siehe Testbericht, Runde 7. Nach dem Umbau: 0 Befunde.
+- Lange Titel wie „Informar de un problema“ stehen bei 200 % Schrift auf zwei Zeilen, aber vollständig.
+
+## Nachtrag (14.12.2026): Vorgeschlagener Dateiname je Sprache
+
+Der vorgeschlagene Dateiname war schon in allen 10 Sprachen übersetzt (`default_file_name`, z. B. „Documents“,
+„Documentos“, „Dokumenty“, „Belgeler“, „Dokumen“). Trotzdem stand an zwei Stellen „Unterlagen“:
+
+1. **In der App:** Ein Entwurf merkt sich seinen Namen. Wer auf Deutsch begann und danach die Sprache umstellte (die
+   Sprache der App unter Android → Apps → Sizeguard → Sprache, oder die Systemsprache), behielt „Unterlagen.pdf“.
+   Jetzt folgt ein Vorgabename der aktuellen Sprache. Ein selbst gewählter Name bleibt, wie er ist.
+   „Neu beginnen“ nimmt immer den Vorschlag der aktuellen Sprache.
+2. **Im `LaengenTest`:** Die Testdaten für „Meine PDFs“, Ergebnis, Aufteilen und das Limit-Formular hießen in allen
+   Sprachen „Unterlagen“. Jetzt entstehen sie wie in der App aus `default_file_name` und `part_file_name`
+   („Documents (partie 1 sur 2).pdf“, „Dokumen (Bagian 1 dari 2).pdf“ …).
+
+Mit den echten Namen fand der Längentest 4 neue Befunde in fr und id: In „Meine PDFs“ war der Dateiname bei 200 %
+Schrift auf 2 Zeilen begrenzt, sodass ausgerechnet „sur 2).pdf“ bzw. „dari 2).pdf“ wegfiel. Der Name steht jetzt
+ganz da. Danach: 0 Befunde. Kein Text in `strings.xml` wurde geändert.
+
+Dabei fiel auch auf: Das Release-Bundle wurde von Play bisher nach Sprachen aufgeteilt. Wer Sizeguard auf eine
+andere Sprache als die des Handys stellt, hätte dann unvollständige Texte gesehen. Die Aufteilung ist jetzt aus,
+alle 10 Sprachen kommen immer mit (Testbericht, Runde 8).
+
+Ein Grenzfall bleibt: Wer „Unterlagen“ von Hand als eigenen Namen eintippt, bekommt nach einem Sprachwechsel
+trotzdem den Vorschlag der neuen Sprache. Die App kann einen eingetippten Vorgabenamen nicht vom Vorschlag
+unterscheiden.
+
 ## Was nicht geprüft ist
 
 - Keine Prüfung auf einem echten Gerät und kein TalkBack mit echter Sprachausgabe in den übersetzten Sprachen. Die 200-%-Schrift prüft `LaengenTest` in Robolectric mit Androids echter Textbibliothek, aber ohne Herstellerschriften und ohne vergrößerte Anzeige.

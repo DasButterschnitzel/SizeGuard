@@ -34,6 +34,14 @@ object FileNames {
         return "$base.pdf"
     }
 
+    /**
+     * Ein Vorgabename aus irgendeiner App-Sprache (z. B. „Unterlagen", wenn die App danach auf Englisch
+     * umgestellt wurde) wird zur Vorgabe der aktuellen Sprache. Jeder andere Name ist selbst gewählt und
+     * bleibt, wie er ist.
+     */
+    fun followLanguage(base: String, knownDefaults: Set<String>, currentDefault: String): String =
+        if (base.trim() in knownDefaults) currentDefault else base
+
     /** Name ohne „.pdf" für das Eingabefeld. */
     fun baseName(fileName: String): String =
         if (fileName.endsWith(".pdf", ignoreCase = true)) fileName.dropLast(4) else fileName

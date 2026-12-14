@@ -169,9 +169,9 @@
     <string name="info_title">Privacy &amp; info</string>
     <string name="privacy_heading">Privacy policy</string>
     <string name="privacy_short_heading">In short</string>
-    <string name="privacy_short">The app processes your photos only on this device. It has no internet permission, sends nothing to us or to third parties, uses no analytics or advertising services, and needs no account.</string>
+    <string name="privacy_short">The app processes your photos only on this device. It has no internet permission, does not itself send anything to us or to third parties, uses no analytics or advertising services, and needs no account. Only if you write to us via “Report a problem” do you send us an email with your email app.</string>
     <string name="privacy_data_heading">What data</string>
-    <string name="privacy_data">Only the photos you select yourself or send to the app using “Share”. The app copies them to its private storage so that your draft is kept, and creates a PDF from them on the device. It does not copy location or camera data from the photos into the PDF. The app has no access to the rest of your gallery.</string>
+    <string name="privacy_data">Only the photos and PDFs you select yourself or send to the app using “Share”, and photos you take with your phone\'s camera app. The app copies them to its private storage so that your draft is kept, and creates a PDF from them on the device. It stores the pages of a PDF as images. It does not copy location or camera data from the photos into the PDF. The app has no access to the rest of your gallery and no camera permission.</string>
     <string name="privacy_storage_heading">Where the data is stored and for how long</string>
     <string name="privacy_storage">Draft: until you choose “Start over”. Finished PDFs: in “My PDFs” until you delete them there. Everything is kept in the app\'s private storage, is excluded from Android backups and from transfers to a new device, and is deleted when the app is uninstalled. The app does not change or delete your original photos.</string>
     <string name="privacy_sharing_heading">Sharing</string>
@@ -202,7 +202,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Zuschneiden -->
     <string name="crop_page">Crop page %1$d</string>
-    <string name="crop_action">Crop</string>
     <string name="crop_hint">Drag the four corners onto the corners of the paper. The page will be straightened.</string>
     <string name="crop_detected">Paper edges found. Check the corners.</string>
     <string name="crop_not_detected">No clear paper edges found. Drag the corners yourself.</string>
@@ -244,4 +243,72 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Save part %1$d</string>
     <string name="part_preview">Preview of part %1$d</string>
     <string name="result_in_library_many">The PDFs are now also in “My PDFs”—only on this device.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Take photo</string>
+    <string name="shrink_pdf">Shrink a PDF</string>
+    <string name="add_pdf">Add PDF</string>
+    <string name="add_pages">Add pages</string>
+    <string name="pdf_page_name">%1$s, page %2$d</string>
+    <string name="import_reason_pdf_protected">This PDF is password-protected. Please use a copy without a password.</string>
+    <string name="import_reason_pdf_too_many_pages">This PDF has more than %1$d pages. Please split it first.</string>
+    <string name="import_reason_heif_old_android">This Android version can\'t open HEIC photos (requires Android 9 or later). Please save the image as JPEG.</string>
+    <string name="camera_unavailable">No camera app found.</string>
+    <string name="pdf_picker_unavailable">No file picker found.</string>
+    <string name="combining">Putting the pages on one sheet…</string>
+    <string name="combine_with_next">Put pages %1$d and %2$d on one sheet</string>
+    <string name="combined_page_name">Two photos on one sheet</string>
+    <string name="pages_combined">Pages %1$d and %2$d are now on one sheet</string>
+    <string name="combine_failed">The pages could not be put on one sheet. Please try again.</string>
+    <string name="color_mode_title">Color</string>
+    <string name="color_mode_color">In color, like the photo</string>
+    <string name="color_mode_gray">Grayscale</string>
+    <string name="color_mode_document">Document: white paper, dark text</string>
+    <string name="color_mode_hint">Document makes the paper white and the text dark, for example in photos taken in poor light. Keep photo IDs in color.</string>
+    <string name="selection_end">End selection</string>
+    <string name="select_all">Select all</string>
+    <string name="select_several">Select several</string>
+    <string name="share_selected">Share (%1$d)</string>
+    <string name="save_selected">Save (%1$d)</string>
+    <string name="library_select">Select %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">Added %d page from the PDF. Its text is now part of the image and can no longer be selected.</item>
+        <item quantity="other">Added %d pages from the PDF. Their text is now part of the images and can no longer be selected.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="combine_pick_start">Two pages on one sheet</string>
+    <string name="combine_pick_hint">Tap the two pages that should go on one sheet, such as the front and back of a card. The page that is higher in the list goes on top or on the left.</string>
+    <string name="combine_pick_confirm">Put on one sheet</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d of 2 pages selected</item>
+        <item quantity="other">%d of 2 pages selected</item>
+    </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Close</string>
+    <string name="help_heading">Help</string>
+    <string name="help_text">Something isn\'t working, or you have a suggestion? Write to us with your email app.</string>
+    <string name="support_title">Report a problem</string>
+    <string name="support_intro">You write and send the email with your own email app. It only goes out when you tap “Send” there.</string>
+    <string name="support_crash_included">The error report from the last crash is included.</string>
+    <string name="support_attach_details">Attach technical details</string>
+    <string name="support_details_heading">These details will be in the email:</string>
+    <string name="support_privacy_hint">The app never includes photos, PDFs or their contents. It removes file names from the details; what remains is shown above. Please don\'t attach ID documents or other papers to the email.</string>
+    <string name="support_write_mail">Write email</string>
+    <string name="support_mail_subject">Sizeguard %1$s: Problem</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s: Crash</string>
+    <string name="support_mail_intro">What happened, and what did you do last in the app?</string>
+    <string name="support_mail_details">Technical details (added by the app):</string>
+    <string name="support_no_mail_title">No email app found</string>
+    <string name="support_no_mail_text">Write to us at this address, for example from another device. You can copy the technical details and paste them into the email.</string>
+    <string name="support_copy">Copy</string>
+    <string name="support_copied">Address and details copied</string>
+    <string name="crash_prompt_title">Sizeguard closed unexpectedly</string>
+    <string name="crash_prompt_text">We\'re sorry. Would you like to send us the error report? You\'ll see exactly what it contains first, and you send it with your email app.</string>
+    <string name="crash_prompt_view">View</string>
+    <string name="crash_prompt_discard">Don\'t send</string>
+    <string name="privacy_support_heading">Report a problem</string>
+    <string name="privacy_support">Only if you use “Report a problem”: the app opens your email app with a prepared email to us. It contains what you write and—unless you untick them—technical details that you see in the app first: app and Android version, device model, language, free storage, your last steps in the app since it started and, after a crash, the error report. Photos, PDFs and their contents are never included, and the app removes file names. The email is only sent when you tap “Send” in your email app. We then receive it with your sender address and use it only to reply to you and fix the problem. After a crash, the app keeps the error report in its private storage. It deletes the report as soon as you hand it to your email app or discard it, and after 30 days at the latest. [Have the retention period for emails and the legal basis legally reviewed before publication.]</string>
 </resources>

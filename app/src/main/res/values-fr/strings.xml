@@ -172,9 +172,9 @@
     <string name="info_title">Vie privée et infos</string>
     <string name="privacy_heading">Politique de confidentialité</string>
     <string name="privacy_short_heading">En bref</string>
-    <string name="privacy_short">L\'application traite vos photos exclusivement sur cet appareil. Elle n\'a pas l\'autorisation d\'accéder à Internet, ne transmet rien ni à nous ni à des tiers, n\'utilise aucun service d\'analyse ou de publicité et ne nécessite pas de compte.</string>
+    <string name="privacy_short">L\'application traite vos photos exclusivement sur cet appareil. Elle n\'a pas l\'autorisation d\'accéder à Internet, ne transmet elle-même rien ni à nous ni à des tiers, n\'utilise aucun service d\'analyse ou de publicité et ne nécessite pas de compte. Ce n\'est que si vous nous écrivez via « Signaler un problème » que vous nous envoyez un e-mail avec votre application e-mail.</string>
     <string name="privacy_data_heading">Quelles données</string>
-    <string name="privacy_data">Uniquement les photos que vous choisissez vous-même ou que vous envoyez à l\'application avec «\u00A0Partager\u00A0». L\'application les copie dans son espace de stockage privé afin de conserver votre brouillon, et en crée un PDF sur l\'appareil. Elle n\'inclut dans le PDF ni la localisation ni les données de l\'appareil photo contenues dans les photos. L\'application n\'a pas accès au reste de votre galerie.</string>
+    <string name="privacy_data">Uniquement les photos et les PDF que vous choisissez vous-même ou que vous envoyez à l\'application avec «\u00A0Partager\u00A0», ainsi que les photos que vous prenez avec l\'application appareil photo de votre téléphone. L\'application les copie dans son espace de stockage privé afin de conserver votre brouillon, et en crée un PDF sur l\'appareil. Elle enregistre les pages d\'un PDF sous forme d\'images. Elle n\'inclut dans le PDF ni la localisation ni les données de l\'appareil photo contenues dans les photos. L\'application n\'a pas accès au reste de votre galerie et n\'a pas l\'autorisation d\'utiliser l\'appareil photo.</string>
     <string name="privacy_storage_heading">Lieu et durée de conservation</string>
     <string name="privacy_storage">Brouillon\u00A0: jusqu\'à ce que vous choisissiez «\u00A0Recommencer\u00A0». PDF créés\u00A0: dans «\u00A0Mes PDF\u00A0», jusqu\'à ce que vous les y supprimiez. Tout est conservé dans l\'espace de stockage privé de l\'application, exclu des sauvegardes Android et du transfert vers un nouvel appareil, et supprimé lors de la désinstallation. L\'application ne modifie ni ne supprime vos photos d\'origine.</string>
     <string name="privacy_sharing_heading">Transmission</string>
@@ -205,7 +205,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Zuschneiden -->
     <string name="crop_page">Recadrer la page %1$d</string>
-    <string name="crop_action">Recadrer</string>
     <string name="crop_hint">Faites glisser les quatre coins sur ceux de la feuille. La page sera redressée.</string>
     <string name="crop_detected">Bords de la feuille détectés. Vérifiez les coins.</string>
     <string name="crop_not_detected">Impossible de détecter clairement les bords de la feuille. Faites glisser les coins vous-même.</string>
@@ -251,4 +250,75 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Enregistrer la partie %1$d</string>
     <string name="part_preview">Aperçu de la partie %1$d</string>
     <string name="result_in_library_many">Les PDF sont maintenant aussi dans «\u00A0Mes PDF\u00A0» – uniquement sur cet appareil.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Prendre une photo</string>
+    <string name="shrink_pdf">Réduire un PDF</string>
+    <string name="add_pdf">Ajouter un PDF</string>
+    <string name="add_pages">Ajouter des pages</string>
+    <string name="pdf_page_name">%1$s, page %2$d</string>
+    <string name="import_reason_pdf_protected">Ce PDF est protégé par un mot de passe. Utilisez une copie sans mot de passe.</string>
+    <string name="import_reason_pdf_too_many_pages">Ce PDF compte plus de %1$d pages. Divisez-le d\'abord.</string>
+    <string name="import_reason_heif_old_android">Cette version d\'Android ne peut pas ouvrir les photos HEIC (Android 9 ou ultérieur requis). Enregistrez l\'image au format JPEG.</string>
+    <string name="camera_unavailable">Aucune application d\'appareil photo trouvée.</string>
+    <string name="pdf_picker_unavailable">Aucun sélecteur de fichiers trouvé.</string>
+    <string name="combining">Placement des pages sur une feuille…</string>
+    <string name="combine_with_next">Placer les pages %1$d et %2$d sur une feuille</string>
+    <string name="combined_page_name">Deux photos sur une feuille</string>
+    <string name="pages_combined">Les pages %1$d et %2$d sont maintenant sur une feuille</string>
+    <string name="combine_failed">Impossible de placer les pages sur une feuille. Veuillez réessayer.</string>
+    <string name="color_mode_title">Couleur</string>
+    <string name="color_mode_color">En couleur, comme la photo</string>
+    <string name="color_mode_gray">Niveaux de gris</string>
+    <string name="color_mode_document">Document\u00A0: papier blanc, texte foncé</string>
+    <string name="color_mode_hint">Le mode Document rend le papier blanc et le texte foncé, par exemple pour des photos prises avec peu de lumière. Gardez la couleur pour une pièce d\'identité avec photo.</string>
+    <string name="selection_end">Terminer la sélection</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="select_several">Sélectionner plusieurs</string>
+    <string name="share_selected">Partager (%1$d)</string>
+    <string name="save_selected">Enregistrer (%1$d)</string>
+    <string name="library_select">Sélectionner %1$s</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">%d page ajoutée depuis le PDF. Son texte fait désormais partie de l\'image et ne peut plus être sélectionné.</item>
+        <item quantity="many">%d pages ajoutées depuis le PDF. Leur texte fait désormais partie des images et ne peut plus être sélectionné.</item>
+        <item quantity="other">%d pages ajoutées depuis le PDF. Leur texte fait désormais partie des images et ne peut plus être sélectionné.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d sélectionné</item>
+        <item quantity="many">%d sélectionnés</item>
+        <item quantity="other">%d sélectionnés</item>
+    </plurals>
+    <string name="combine_pick_start">Deux pages sur une feuille</string>
+    <string name="combine_pick_hint">Touchez les deux pages à placer sur une feuille, par exemple le recto et le verso d\'une carte. La page la plus haute dans la liste va en haut ou à gauche.</string>
+    <string name="combine_pick_confirm">Placer sur une feuille</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d page sur 2 choisie</item>
+        <item quantity="many">%d pages sur 2 choisies</item>
+        <item quantity="other">%d pages sur 2 choisies</item>
+    </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Fermer</string>
+    <string name="help_heading">Aide</string>
+    <string name="help_text">Quelque chose ne fonctionne pas, ou vous avez une suggestion ? Écrivez-nous avec votre application e-mail.</string>
+    <string name="support_title">Signaler un problème</string>
+    <string name="support_intro">Vous rédigez et envoyez l\'e-mail avec votre propre application e-mail. Il ne part que lorsque vous appuyez sur « Envoyer » dans cette application.</string>
+    <string name="support_crash_included">Le rapport d\'erreur du dernier arrêt inattendu est joint.</string>
+    <string name="support_attach_details">Joindre les infos techniques</string>
+    <string name="support_details_heading">Ces infos figureront dans l\'e-mail :</string>
+    <string name="support_privacy_hint">L\'application n\'inclut jamais les photos, les PDF ni leur contenu. Elle retire les noms de fichiers des infos ; ce qui reste est affiché ci-dessus. Ne joignez pas de pièces d\'identité ni d\'autres documents à l\'e-mail.</string>
+    <string name="support_write_mail">Écrire un e-mail</string>
+    <string name="support_mail_subject">Sizeguard %1$s : problème</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s : arrêt inattendu</string>
+    <string name="support_mail_intro">Que s\'est-il passé, et qu\'avez-vous fait en dernier dans l\'application ?</string>
+    <string name="support_mail_details">Infos techniques (ajoutées par l\'application) :</string>
+    <string name="support_no_mail_title">Aucune application e-mail trouvée</string>
+    <string name="support_no_mail_text">Écrivez-nous à cette adresse, par exemple depuis un autre appareil. Vous pouvez copier les infos techniques et les coller dans l\'e-mail.</string>
+    <string name="support_copy">Copier</string>
+    <string name="support_copied">Adresse et infos copiées</string>
+    <string name="crash_prompt_title">Sizeguard s\'est arrêté de manière inattendue</string>
+    <string name="crash_prompt_text">Nous sommes désolés. Voulez-vous nous envoyer le rapport d\'erreur ? Vous verrez d\'abord exactement ce qu\'il contient, et vous l\'enverrez avec votre application e-mail.</string>
+    <string name="crash_prompt_view">Afficher</string>
+    <string name="crash_prompt_discard">Ne pas envoyer</string>
+    <string name="privacy_support_heading">Signaler un problème</string>
+    <string name="privacy_support">Uniquement si vous utilisez « Signaler un problème » : l\'application ouvre votre application e-mail avec un e-mail préparé à notre intention. Il contient ce que vous écrivez et – sauf si vous les décochez – des informations techniques que vous voyez d\'abord dans l\'application : version de l\'application et d\'Android, modèle de l\'appareil, langue, espace de stockage libre, vos dernières actions dans l\'application depuis son lancement et, après un arrêt inattendu, le rapport d\'erreur. Les photos, les PDF et leur contenu ne sont jamais inclus, et l\'application retire les noms de fichiers. L\'e-mail n\'est envoyé que lorsque vous appuyez sur « Envoyer » dans votre application e-mail. Nous le recevons alors avec votre adresse d\'expéditeur et ne l\'utilisons que pour vous répondre et corriger le problème. Après un arrêt inattendu, l\'application conserve le rapport d\'erreur dans son espace de stockage privé. Elle le supprime dès que vous le transmettez à votre application e-mail ou que vous choisissez de ne pas l\'envoyer, et au plus tard au bout de 30 jours. [Avant la publication : faire vérifier juridiquement la durée de conservation des e-mails et la base juridique.]</string>
 </resources>

@@ -2,8 +2,10 @@ package de.passtinsportal.app.ui
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.BackHandler
@@ -37,6 +39,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.passtinsportal.app.R
 import de.passtinsportal.app.data.ImportProblem
+import de.passtinsportal.app.support.SupportContact
+import de.passtinsportal.app.support.SupportReport
+import de.passtinsportal.app.ui.screens.CrashPromptDialog
+import de.passtinsportal.app.ui.screens.NoMailAppDialog
+import de.passtinsportal.app.ui.screens.SupportScreen
 import de.passtinsportal.app.ui.screens.ConfirmDialog
 import de.passtinsportal.app.ui.screens.CropScreen
 import de.passtinsportal.app.ui.screens.ErrorScreen
@@ -69,6 +76,34 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
     }
     val launchPicker = {
         pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    // „PDF verkleinern" / „PDF hinzufügen": Dateiauswahl des Systems, Lesezugriff nur auf die gewählte Datei.
+    val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> vm.onPdfPicked(uri) }
+    val launchPdfPicker = {
+        try { pickPdf.launch(arrayOf("application/pdf")) } catch (e: ActivityNotFoundException) { vm.onPdfPickerUnavailable() }
+    }
+    // Foto aufnehmen über die Kamera-App des Systems: keine Kamera-Berechtigung, die Kamera-App darf nur
+    // genau diese eine Datei schreiben. Der Pfad übersteht eine neu erzeugte Activity.
+    var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val file = cameraPath?.let(::File)
+        cameraPath = null
+        if (file != null) vm.onPhotoTaken(file, ok)
+    }
+    val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
+    val launchCamera: (() -> Unit)? = if (!hasCamera) null else {
+        {
+            val file = vm.newCameraFile()
+            cameraPath = file.path
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.dateien", file)
+            try {
+                takePicture.launch(uri)
+            } catch (e: ActivityNotFoundException) {
+                cameraPath = null
+                file.delete()
+                vm.onCameraUnavailable()
+            }
+        }
     }
     // Welche Datei gerade über „Speichern unter" gesichert wird (übersteht eine neu erzeugte Activity).
     var savePath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -107,6 +142,30 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
 
     BackHandler(enabled = state.screen !in setOf(Screen.START, Screen.PAGES)) { vm.onBack() }
 
+    // Sprache während der Laufzeit gewechselt: Der Vorgabe-Dateiname („Unterlagen" → „Documents")
+    // zieht mit, selbst gewählte Namen bleiben.
+    val defaultFileBase = rememberTexts().defaultFileBase
+    LaunchedEffect(defaultFileBase) { vm.onDefaultFileBaseChanged(defaultFileBase) }
+
+    // „Problem melden": E-Mail in der Mail-App der Person vorbereiten. Gesendet wird nur dort.
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
+    }
+    val mailIntro = stringResource(R.string.support_mail_intro)
+    val mailDetailsHeading = stringResource(R.string.support_mail_details)
+    val mailSubject = stringResource(
+        if (state.support?.includesCrash == true) R.string.support_mail_subject_crash else R.string.support_mail_subject,
+        version,
+    )
+    // Übersteht Drehen: Der Dialog „keine Mail-App“ kopiert diesen Text.
+    var lastMailBody by rememberSaveable { mutableStateOf("") }
+    val writeSupportMail = { withDetails: Boolean ->
+        val body = SupportReport.body(mailIntro, mailDetailsHeading, state.support?.details?.takeIf { withDetails })
+        lastMailBody = body
+        if (SupportReport.openMail(context, mailSubject, body)) vm.onSupportMailOpened(withDetails) else vm.onSupportMailUnavailable()
+    }
+    val copiedText = stringResource(R.string.support_copied)
+
     // Einmalige Meldungen als Snackbar
     val removedText = state.message.let { m -> if (m is UiMessage.PageRemoved) stringResource(R.string.page_removed, m.pageNumber) else null }
     val undoText = stringResource(R.string.undo)
@@ -123,6 +182,11 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
         }
     }
     val savedAllText = (state.message as? UiMessage.SavedAll)?.let { pluralStringResource(R.plurals.saved_all, it.count, it.count) }
+    val pdfImportedText = (state.message as? UiMessage.PdfImported)?.let { pluralStringResource(R.plurals.pdf_imported, it.pageCount, it.pageCount) }
+    val combinedText = (state.message as? UiMessage.PagesCombined)?.let { stringResource(R.string.pages_combined, it.first, it.second) }
+    val combineFailedText = stringResource(R.string.combine_failed)
+    val cameraUnavailableText = stringResource(R.string.camera_unavailable)
+    val pdfPickerUnavailableText = stringResource(R.string.pdf_picker_unavailable)
     LaunchedEffect(state.message) {
         val m = state.message ?: return@LaunchedEffect
         // Eigener Scope: consumeMessage() ändert den Schlüssel dieses Effekts und würde eine hier
@@ -140,6 +204,14 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
                 UiMessage.RenameFailed -> snackbar.showSnackbar(renameFailedText)
                 is UiMessage.AutoCropped -> snackbar.showSnackbar(autoCropText!!, duration = SnackbarDuration.Long)
                 is UiMessage.SavedAll -> snackbar.showSnackbar(savedAllText!!)
+                is UiMessage.PdfImported -> snackbar.showSnackbar(pdfImportedText!!, withDismissAction = true, duration = SnackbarDuration.Long)
+                is UiMessage.PagesCombined -> {
+                    val r = snackbar.showSnackbar(combinedText!!, actionLabel = undoText, duration = SnackbarDuration.Long)
+                    if (r == SnackbarResult.ActionPerformed) vm.undoCombine()
+                }
+                UiMessage.CombineFailed -> snackbar.showSnackbar(combineFailedText)
+                UiMessage.CameraUnavailable -> snackbar.showSnackbar(cameraUnavailableText)
+                UiMessage.PdfPickerUnavailable -> snackbar.showSnackbar(pdfPickerUnavailableText)
             }
         }
         vm.consumeMessage()
@@ -149,6 +221,8 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
         Screen.START -> StartScreen(
             importing = state.importing,
             onAddPhotos = launchPicker,
+            onTakePhoto = launchCamera,
+            onPickPdf = launchPdfPicker,
             libraryCount = state.library.size,
             onOpenLibrary = vm::openLibrary,
             onOpenInfo = vm::openInfo,
@@ -159,6 +233,11 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             loadThumbnail = { page -> withContext(Dispatchers.IO) { vm.thumbnails.load(page) } },
             snackbarHostState = snackbar,
             onAddPhotos = launchPicker,
+            onTakePhoto = launchCamera,
+            onPickPdf = launchPdfPicker,
+            onCombine = vm::combineWithNext,
+            onCombinePages = vm::combinePages,
+            combining = state.combining,
             onMove = vm::movePage,
             onRotate = vm::rotatePage,
             onRemove = vm::removePage,
@@ -190,6 +269,8 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             customError = state.customLimitError,
             fileBaseName = state.draft.fileBaseName,
             pageFormat = state.draft.pageFormat,
+            colorMode = state.draft.colorMode,
+            onColorMode = vm::selectColorMode,
             onBack = vm::goToPages,
             onPreset = vm::selectPreset,
             onCustom = vm::selectCustom,
@@ -235,6 +316,9 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             onView = { vm.openPreview(it) },
             onShare = { shareFile(it.file) },
             onSave = { saveFile(it.file) },
+            onShareMany = { list -> shareAll(context, list.map { it.file }) { vm.onShareFailed() } },
+            onSaveMany = { list -> saveAll(list.map { it.file }) },
+            onAddPages = vm::addPagesFromLibrary,
             onRename = vm::askRename,
             onDelete = vm::askDelete,
             onDeleteAll = vm::askDeleteAll,
@@ -242,7 +326,10 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             onRenameConfirm = vm::rename,
             onRenameCancel = vm::dismissLibraryDialog,
         )
-        Screen.INFO -> InfoScreen(onBack = vm::closeOverlay)
+        Screen.INFO -> InfoScreen(onBack = vm::closeOverlay, onReportProblem = vm::openSupport)
+        Screen.SUPPORT -> state.support?.let { draft ->
+            SupportScreen(draft = draft, onBack = vm::closeOverlay, onWriteMail = writeSupportMail, snackbarHostState = snackbar)
+        }
         Screen.TOO_LARGE -> (state.result as? ExportResult.TooLarge)?.let { result ->
             TooLargeScreen(
                 result,
@@ -253,11 +340,26 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             )
         }
         Screen.ERROR -> (state.result as? ExportResult.Failed)?.let { result ->
-            ErrorScreen(result, onRetry = vm::createPdf, onEditPages = vm::goToPages)
+            ErrorScreen(result, onRetry = vm::createPdf, onEditPages = vm::goToPages, onReportProblem = vm::openSupport)
         }
     }
 
     if (state.importProblems.isNotEmpty()) ImportProblemsDialog(state.importProblems, vm::dismissImportProblems)
+    if (state.crashPrompt && state.importProblems.isEmpty() && state.screen in setOf(Screen.START, Screen.PAGES)) {
+        CrashPromptDialog(onView = vm::openSupport, onDiscard = vm::discardCrash, onDismiss = vm::dismissCrashPrompt)
+    }
+    if (state.supportNoMailApp) {
+        NoMailAppDialog(
+            address = SupportContact.address,
+            onCopy = {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText(SupportContact.address, SupportContact.address + "\n\n" + mailSubject + "\n\n" + lastMailBody))
+                vm.dismissNoMailApp()
+                scope.launch { snackbar.showSnackbar(copiedText) }
+            },
+            onDismiss = vm::dismissNoMailApp,
+        )
+    }
     state.confirmDelete?.let { entry ->
         ConfirmDialog(
             title = stringResource(R.string.delete_title, entry.name),

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -278,7 +279,7 @@ fun TooLargeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ErrorScreen(result: ExportResult.Failed, onRetry: () -> Unit, onEditPages: () -> Unit) {
+fun ErrorScreen(result: ExportResult.Failed, onRetry: () -> Unit, onEditPages: () -> Unit, onReportProblem: (() -> Unit)? = null) {
     val message = when (val e = result.error) {
         is ExportError.PageUnreadable -> stringResource(R.string.error_page_unreadable, e.pageIndex + 1)
         is ExportError.OutOfMemory -> stringResource(R.string.error_oom, e.pageIndex + 1)
@@ -296,6 +297,11 @@ fun ErrorScreen(result: ExportResult.Failed, onRetry: () -> Unit, onEditPages: (
             InfoCard(message, warning = true, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             PrimaryButton(stringResource(R.string.retry), onClick = onRetry)
             SecondaryButton(stringResource(R.string.edit_pages), onClick = onEditPages)
+            if (onReportProblem != null) {
+                TextButton(onClick = onReportProblem, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.support_title))
+                }
+            }
         }
     }
 }

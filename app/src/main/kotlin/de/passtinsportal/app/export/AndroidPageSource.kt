@@ -4,10 +4,16 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.ColorSpace
 import android.graphics.Matrix
 import android.graphics.Paint
 import androidx.exifinterface.media.ExifInterface
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+import de.passtinsportal.core.ColorMode
+import de.passtinsportal.core.DocumentLevels
 import de.passtinsportal.core.PageImageSource
 import de.passtinsportal.core.PageReadException
 import de.passtinsportal.core.PreparedPage
@@ -20,10 +26,10 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Eine Seite für den Export: lokale Kopie des Fotos, Drehung durch die Person (0/90/180/270)
- * und optional ein Zuschnitt mit Entzerrung (bezogen auf das gedrehte Foto).
+ * Eine Seite für den Export: lokale Kopie des Fotos, Drehung durch die Person (0/90/180/270),
+ * optional ein Zuschnitt mit Entzerrung (bezogen auf das gedrehte Foto) und der Farbmodus.
  */
-data class PageInput(val file: File, val rotationDegrees: Int, val crop: Quad? = null)
+data class PageInput(val file: File, val rotationDegrees: Int, val crop: Quad? = null, val colorMode: ColorMode = ColorMode.COLOR)
 
 /**
  * Android-Bildquelle für den Export.
@@ -50,7 +56,13 @@ class AndroidPageSource(
                 throw PageReadException(index, PageReadException.Reason.OUT_OF_MEMORY, again)
             }
         } ?: throw PageReadException(index, PageReadException.Reason.UNREADABLE)
-        return BitmapPreparedPage(bitmap)
+        val colored = try {
+            ColorFilters.apply(bitmap, input.colorMode)
+        } catch (e: OutOfMemoryError) {
+            bitmap.recycle()
+            throw PageReadException(index, PageReadException.Reason.OUT_OF_MEMORY, e)
+        }
+        return BitmapPreparedPage(colored)
     }
 }
 
@@ -189,7 +201,7 @@ object BitmapLoader {
     /** Transparente Bereiche (PNG) werden weiß statt – wie beim JPEG-Kodieren sonst – schwarz. */
     fun flattenOnWhite(bitmap: Bitmap): Bitmap {
         if (!bitmap.hasAlpha()) return bitmap
-        val out = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(bitmap.width, bitmap.height)
         val canvas = Canvas(out)
         canvas.drawColor(Color.WHITE)
         canvas.drawBitmap(bitmap, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
@@ -202,11 +214,11 @@ object BitmapLoader {
     fun scaleHighQuality(src: Bitmap, width: Int, height: Int): Bitmap {
         var cur = src
         while (cur.width / 2 >= width && cur.height / 2 >= height) {
-            val next = Bitmap.createScaledBitmap(cur, cur.width / 2, cur.height / 2, true)
+            val next = cur.scale(cur.width / 2, cur.height / 2)
             if (cur !== src) cur.recycle()
             cur = next
         }
-        val result = Bitmap.createScaledBitmap(cur, width, height, true)
+        val result = cur.scale(width, height)
         if (cur !== src && cur !== result) cur.recycle()
         return result
     }
@@ -230,11 +242,68 @@ object Perspective {
         val to = floatArrayOf(0f, 0f, ow.toFloat(), 0f, ow.toFloat(), oh.toFloat(), 0f, oh.toFloat())
         val matrix = Matrix()
         check(matrix.setPolyToPoly(from, 0, to, 0, 4)) { "Viereck lässt sich nicht entzerren" }
-        val out = Bitmap.createBitmap(ow, oh, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(ow, oh)
         val canvas = Canvas(out)
         canvas.drawColor(Color.WHITE)
         canvas.drawBitmap(src, matrix, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         out.setHasAlpha(false)
         return out
+    }
+}
+
+/** Graustufen und Dokument-Kontrast ([ColorMode]) für eine Seite. */
+object ColorFilters {
+
+    /** Gibt für [ColorMode.COLOR] [src] selbst zurück, sonst ein neues Bitmap (und gibt [src] frei). */
+    fun apply(src: Bitmap, mode: ColorMode): Bitmap {
+        val matrix = when (mode) {
+            ColorMode.COLOR -> return src
+            ColorMode.GRAY -> gray(1f, 0f)
+            ColorMode.DOCUMENT -> {
+                val levels = DocumentLevels.fromHistogram(histogram(src))
+                val gain = levels.gain.toFloat()
+                gray(gain, -levels.black * gain)
+            }
+        }
+        val out = createBitmap(src.width, src.height)
+        Canvas(out).drawBitmap(src, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) })
+        out.setHasAlpha(false)
+        src.recycle()
+        return out
+    }
+
+    /** Helligkeit nach ITU-R BT.601, mit Verstärkung und Verschiebung (0–255). */
+    private fun gray(gain: Float, offset: Float): ColorMatrix {
+        val r = 0.299f * gain
+        val g = 0.587f * gain
+        val b = 0.114f * gain
+        return ColorMatrix(
+            floatArrayOf(
+                r, g, b, 0f, offset,
+                r, g, b, 0f, offset,
+                r, g, b, 0f, offset,
+                0f, 0f, 0f, 1f, 0f,
+            ),
+        )
+    }
+
+    /** Helligkeitshistogramm aus etwa 250.000 gleichmäßig verteilten Bildpunkten. */
+    fun histogram(bitmap: Bitmap): IntArray {
+        val hist = IntArray(256)
+        val step = max(1, kotlin.math.sqrt(bitmap.width.toDouble() * bitmap.height / 250_000.0).toInt())
+        val row = IntArray(bitmap.width)
+        var y = 0
+        while (y < bitmap.height) {
+            bitmap.getPixels(row, 0, bitmap.width, 0, y, bitmap.width, 1)
+            var x = 0
+            while (x < bitmap.width) {
+                val c = row[x]
+                val lum = (299 * ((c shr 16) and 0xFF) + 587 * ((c shr 8) and 0xFF) + 114 * (c and 0xFF)) / 1000
+                hist[lum.coerceIn(0, 255)]++
+                x += step
+            }
+            y += step
+        }
+        return hist
     }
 }

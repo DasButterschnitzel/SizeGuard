@@ -169,9 +169,9 @@
     <string name="info_title">Privacy &amp; info</string>
     <string name="privacy_heading">Privacyverklaring</string>
     <string name="privacy_short_heading">In het kort</string>
-    <string name="privacy_short">De app verwerkt je foto\'s uitsluitend op dit apparaat. De app heeft geen rechten voor internettoegang, stuurt niets naar ons of naar derden, gebruikt geen analyse- of advertentiediensten en heeft geen account nodig.</string>
+    <string name="privacy_short">De app verwerkt je foto\'s uitsluitend op dit apparaat. De app heeft geen rechten voor internettoegang, stuurt zelf niets naar ons of naar derden, gebruikt geen analyse- of advertentiediensten en heeft geen account nodig. Alleen als je via “Probleem melden” schrijft, stuur je ons met je e-mailapp een e-mail.</string>
     <string name="privacy_data_heading">Welke gegevens</string>
-    <string name="privacy_data">Alleen de foto\'s die je zelf kiest of via “Delen” naar de app stuurt. De app kopieert ze naar zijn privéopslag, zodat je concept bewaard blijft, en maakt er op het apparaat een PDF van. Locatie- en cameragegevens uit de foto\'s neemt de app niet over in de PDF. De app heeft geen toegang tot de rest van je galerij.</string>
+    <string name="privacy_data">Alleen de foto\'s en PDF\'s die je zelf kiest of via “Delen” naar de app stuurt, en foto\'s die je met de camera-app van je telefoon maakt. De app kopieert ze naar zijn privéopslag, zodat je concept bewaard blijft, en maakt er op het apparaat een PDF van. De pagina\'s van een PDF slaat de app daarbij op als afbeeldingen. Locatie- en cameragegevens uit de foto\'s neemt de app niet over in de PDF. De app heeft geen toegang tot de rest van je galerij en geen rechten voor de camera.</string>
     <string name="privacy_storage_heading">Waar en hoelang de gegevens worden bewaard</string>
     <string name="privacy_storage">Concept: tot je “Opnieuw beginnen” kiest. Gemaakte PDF\'s: in “Mijn PDF\'s”, tot je ze daar verwijdert. Alles staat in de privéopslag van de app, is uitgesloten van Android-back-ups en van het overzetten naar een nieuw apparaat, en wordt verwijderd als je de app de-installeert. Je originele foto\'s worden door de app niet gewijzigd of verwijderd.</string>
     <string name="privacy_sharing_heading">Gegevens doorgeven</string>
@@ -202,7 +202,6 @@ sascha.becker@butterweich.media</string>
 
     <!-- Cropping -->
     <string name="crop_page">Pagina %1$d bijsnijden</string>
-    <string name="crop_action">Bijsnijden</string>
     <string name="crop_hint">Sleep de vier hoeken naar de hoeken van het papier. De pagina wordt daarbij rechtgetrokken.</string>
     <string name="crop_detected">Papierranden gevonden. Controleer de hoeken.</string>
     <string name="crop_not_detected">Geen duidelijke papierranden gevonden. Sleep de hoeken zelf.</string>
@@ -244,4 +243,72 @@ sascha.becker@butterweich.media</string>
     <string name="part_save">Deel %1$d opslaan</string>
     <string name="part_preview">Voorbeeld van deel %1$d</string>
     <string name="result_in_library_many">De PDF\'s staan nu ook in “Mijn PDF\'s” – alleen op dit apparaat.</string>
+
+    <!-- Version 0.2: Kamera, PDF importieren, zwei Seiten auf einem Blatt, Farbe, Mehrfachauswahl -->
+    <string name="take_photo">Foto maken</string>
+    <string name="shrink_pdf">PDF verkleinen</string>
+    <string name="add_pdf">PDF toevoegen</string>
+    <string name="add_pages">Pagina\'s toevoegen</string>
+    <string name="pdf_page_name">%1$s, pagina %2$d</string>
+    <string name="import_reason_pdf_protected">Deze PDF is beveiligd met een wachtwoord. Gebruik een kopie zonder wachtwoord.</string>
+    <string name="import_reason_pdf_too_many_pages">Deze PDF heeft meer dan %1$d pagina\'s. Splits hem eerst.</string>
+    <string name="import_reason_heif_old_android">Deze Android-versie kan geen HEIC-foto\'s openen (pas vanaf Android 9). Sla de afbeelding op als JPEG.</string>
+    <string name="camera_unavailable">Geen camera-app gevonden.</string>
+    <string name="pdf_picker_unavailable">Geen bestandskiezer gevonden.</string>
+    <string name="combining">Pagina\'s worden op één vel gezet…</string>
+    <string name="combine_with_next">Pagina %1$d en %2$d op één vel zetten</string>
+    <string name="combined_page_name">Twee foto\'s op één vel</string>
+    <string name="pages_combined">Pagina %1$d en %2$d staan nu op één vel</string>
+    <string name="combine_failed">De pagina\'s konden niet op één vel worden gezet. Probeer het opnieuw.</string>
+    <string name="color_mode_title">Kleur</string>
+    <string name="color_mode_color">In kleur, zoals de foto</string>
+    <string name="color_mode_gray">Grijstinten</string>
+    <string name="color_mode_document">Document: wit papier, donkere tekst</string>
+    <string name="color_mode_hint">Document maakt het papier wit en de tekst donker, bijvoorbeeld bij foto\'s met weinig licht. Houd identiteitsbewijzen met foto in kleur.</string>
+    <string name="selection_end">Selectie beëindigen</string>
+    <string name="select_all">Alles selecteren</string>
+    <string name="select_several">Meerdere selecteren</string>
+    <string name="share_selected">Delen (%1$d)</string>
+    <string name="save_selected">Opslaan (%1$d)</string>
+    <string name="library_select">%1$s selecteren</string>
+    <plurals name="pdf_imported">
+        <item quantity="one">%d pagina uit de PDF toegevoegd. De tekst maakt nu deel uit van de afbeelding en kan niet meer worden geselecteerd.</item>
+        <item quantity="other">%d pagina\'s uit de PDF toegevoegd. De tekst maakt nu deel uit van de afbeeldingen en kan niet meer worden geselecteerd.</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d geselecteerd</item>
+        <item quantity="other">%d geselecteerd</item>
+    </plurals>
+    <string name="combine_pick_start">Twee pagina\'s op één vel</string>
+    <string name="combine_pick_hint">Tik op de twee pagina\'s die op één vel moeten, bijvoorbeeld de voor- en achterkant van een kaart. De pagina die hoger in de lijst staat, komt boven of links.</string>
+    <string name="combine_pick_confirm">Op één vel zetten</string>
+    <plurals name="combine_picked">
+        <item quantity="one">%d van 2 pagina\'s gekozen</item>
+        <item quantity="other">%d van 2 pagina\'s gekozen</item>
+    </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Sluiten</string>
+    <string name="help_heading">Help</string>
+    <string name="help_text">Werkt er iets niet of heb je een suggestie? Stuur ons een bericht met je e-mailapp.</string>
+    <string name="support_title">Probleem melden</string>
+    <string name="support_intro">Je schrijft en verzendt de e-mail met je eigen e-mailapp. De e-mail gaat pas weg als je daar op “Verzenden” tikt.</string>
+    <string name="support_crash_included">Het foutrapport van de laatste crash is toegevoegd.</string>
+    <string name="support_attach_details">Technische gegevens toevoegen</string>
+    <string name="support_details_heading">Deze gegevens staan dan in de e-mail:</string>
+    <string name="support_privacy_hint">Foto\'s, PDF\'s en hun inhoud stuurt de app nooit mee. Bestandsnamen haalt de app uit de gegevens; wat overblijft, zie je hierboven. Voeg geen identiteitsbewijzen of andere documenten toe aan de e-mail.</string>
+    <string name="support_write_mail">E-mail schrijven</string>
+    <string name="support_mail_subject">Sizeguard %1$s: probleem</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s: crash</string>
+    <string name="support_mail_intro">Wat is er gebeurd en wat deed je als laatste in de app?</string>
+    <string name="support_mail_details">Technische gegevens (toegevoegd door de app):</string>
+    <string name="support_no_mail_title">Geen e-mailapp gevonden</string>
+    <string name="support_no_mail_text">Mail ons op dit adres, bijvoorbeeld vanaf een ander apparaat. Je kunt de technische gegevens kopiëren en in de e-mail plakken.</string>
+    <string name="support_copy">Kopiëren</string>
+    <string name="support_copied">Adres en gegevens gekopieerd</string>
+    <string name="crash_prompt_title">Sizeguard is onverwacht gestopt</string>
+    <string name="crash_prompt_text">Het spijt ons. Wil je ons het foutrapport sturen? Je ziet eerst precies wat erin staat, en je verzendt het met je e-mailapp.</string>
+    <string name="crash_prompt_view">Bekijken</string>
+    <string name="crash_prompt_discard">Niet verzenden</string>
+    <string name="privacy_support_heading">Probleem melden</string>
+    <string name="privacy_support">Alleen als je “Probleem melden” gebruikt: de app opent je e-mailapp met een voorbereide e-mail aan ons. Daarin staat wat je schrijft en – tenzij je dit uitvinkt – technische gegevens die je vooraf in de app ziet: app- en Android-versie, apparaatmodel, taal, vrije opslagruimte, je laatste stappen in de app sinds die is gestart en, na een crash, het foutrapport. Foto\'s, PDF\'s en hun inhoud zitten er nooit bij, en bestandsnamen haalt de app eruit. De e-mail wordt pas verzonden als je in je e-mailapp op “Verzenden” tikt. We ontvangen de e-mail dan met je afzenderadres en gebruiken die alleen om je te antwoorden en de fout te verhelpen. Na een crash bewaart de app het foutrapport in zijn privéopslag. De app verwijdert het zodra je het aan je e-mailapp doorgeeft of besluit het niet te verzenden, en uiterlijk na 30 dagen. [Vóór publicatie juridisch laten controleren: bewaartermijn van de e-mails en rechtsgrondslag.]</string>
 </resources>

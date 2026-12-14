@@ -17,7 +17,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -243,12 +243,12 @@ class ScreensTest {
         // TalkBack: benutzerdefinierte Aktionen auf der Seitenkarte
         val card = compose.onNodeWithContentDescription("Seite 2 von 3, Hochformat")
         val actions = card.fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty()
-        assertEquals(listOf("Seite 2 nach oben", "Seite 2 nach unten", "Seite 2 zuschneiden", "Seite 2 drehen", "Seite 2 entfernen"), actions.map { it.label })
+        assertEquals(listOf("Seite 2 nach oben", "Seite 2 nach unten", "Seite 2 zuschneiden", "Seite 2 drehen", "Seiten 2 und 3 auf ein Blatt legen", "Seite 2 entfernen"), actions.map { it.label })
         compose.runOnUiThread { actions.first { it.label == "Seite 2 nach unten" }.action() }
         assertEquals(listOf("p2", "p3", "p1"), pages.map { it.id })
         val first = compose.onNodeWithContentDescription("Seite 1 von 3, Hochformat").fetchSemanticsNode()
             .config.getOrNull(SemanticsActions.CustomActions).orEmpty().map { it.label }
-        assertEquals("Erste Seite ohne 'nach oben'", listOf("Seite 1 nach unten", "Seite 1 zuschneiden", "Seite 1 drehen", "Seite 1 entfernen"), first)
+        assertEquals("Erste Seite ohne 'nach oben'", listOf("Seite 1 nach unten", "Seite 1 zuschneiden", "Seite 1 drehen", "Seiten 1 und 2 auf ein Blatt legen", "Seite 1 entfernen"), first)
 
         // Entfernen per Knopf
         compose.onNodeWithContentDescription("Seite 3 entfernen").performScrollTo().performClick()

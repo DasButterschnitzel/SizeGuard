@@ -17,8 +17,23 @@ etwa 5 MB für ein Upload-Portal.
 
 **Was die App kann:**
 
-- Fotos über die Fotoauswahl des Systems holen oder per „Teilen“ aus anderen Apps bekommen.
+- Fotos über die Fotoauswahl des Systems holen oder per „Teilen“ aus anderen Apps bekommen. Formate: JPEG, PNG,
+  WebP und HEIC/HEIF (HEIC erst ab Android 9; auf Android 8 sagt die App das klar).
+- **Foto aufnehmen:** öffnet die Kamera-App des Systems. Sizeguard selbst hat **keine Kamera-Berechtigung**; das
+  Foto landet in einem privaten Zwischenordner der App und wird nach dem Übernehmen gelöscht. Was die Kamera-App
+  selbst tut (manche legen zusätzlich eine Kopie in der Galerie ab), liegt außerhalb von Sizeguard **[auf Gerät prüfen]**.
+- **PDF verkleinern:** eine vorhandene PDF auswählen oder per „Teilen“ öffnen. Jede Seite wird zu einem Bild und läuft
+  durch dieselbe Größenlogik. Ehrlich gesagt: Der Text ist danach Teil des Bildes (nicht mehr markier- oder
+  durchsuchbar), und eine PDF, die nur aus Text besteht, kann dabei **größer** werden. Mit Passwort geschützte PDFs
+  kann die App nicht öffnen und sagt das. Höchstens 100 Seiten je PDF.
 - Seiten per Ziehen, Pfeilen oder TalkBack sortieren, drehen und entfernen.
+- **Zwei Fotos auf ein Blatt:** etwa Vorder- und Rückseite eines Ausweises auf eine PDF-Seite legen. Unter der
+  Seitenliste „Zwei Seiten auf ein Blatt“ tippen, die zwei Seiten antippen (sie müssen nicht nebeneinander liegen),
+  dann „Auf ein Blatt legen“. Die weiter oben stehende Seite kommt nach oben bzw. links. Lässt sich rückgängig
+  machen; mit TalkBack gibt es zusätzlich die Aktion „Seiten n und n+1 auf ein Blatt legen“.
+- **Farbmodus:** Farbe, Graustufen oder „Dokument“ (Papier weiß, Schrift dunkel, für Fotos bei schlechtem Licht).
+  Gemessen am Testfoto: Graustufen wurde etwas kleiner, „Dokument“ etwas größer als Farbe. Der Modus ist für die
+  Lesbarkeit gedacht, nicht als Größen-Trick.
 - **Zuschneiden mit Entzerrung:** Vier Ecken auf die Papierecken ziehen, mit Lupe; die Seite wird gerade gerückt.
   Die App schlägt die Papierkanten selbst vor, auf Wunsch für alle Seiten auf einmal.
 - Eine PDF unter 2, 5, 10 MB oder einem eigenen Limit erstellen und die fertige Datei messen.
@@ -29,10 +44,16 @@ etwa 5 MB für ein Upload-Portal.
   einmal teilen bzw. in einen Ordner speichern.
 - Die PDF mit Zoom ansehen, teilen und speichern.
 - **„Meine PDFs“:** Fertige PDFs bleiben lokal, bis man sie löscht. Man kann sie erneut teilen, speichern,
-  umbenennen oder löschen.
+  umbenennen oder löschen, **mehrere auswählen** und zusammen teilen oder speichern, und mit **„Seiten ergänzen“**
+  eine fertige PDF wieder öffnen, um Seiten hinzuzufügen.
 - **„Datenschutz & Info“:** Datenschutzerklärung, Version und Open-Source-Lizenzen stehen direkt in der App.
+- **„Problem melden“:** öffnet die eigene Mail-App mit einer vorbereiteten E-Mail an den Support. Technische Angaben
+  (Version, Gerät, letzte Schritte, nach einem Absturz der Fehlerbericht) sieht man vorher und kann sie abwählen.
+  Fotos, PDFs und Dateinamen sind nie dabei. Die App selbst sendet nichts, sie hat weiterhin keine
+  Internet-Berechtigung. Details: [Datenschutz – technischer Stand](docs/DATENSCHUTZ-TECHNIK.md#2a-problem-melden-support-per-mail-app-ab-100).
 
-**Status:** Version 0.1.0, Testversion.
+**Status:** Version 1.0.0 (`versionCode` 3), Kandidat für den ersten Store-Release. Was bis dahin noch zu tun ist:
+[Fahrplan](docs/FAHRPLAN.md).
 
 - Nicht veröffentlicht, nichts hochgeladen, keine Werbung geschaltet.
 - Getestet nur automatisiert, auf dem Build-Rechner (JVM und Robolectric).
@@ -42,16 +63,16 @@ etwa 5 MB für ein Upload-Portal.
 
 | Datei | Paket | Was |
 |---|---|---|
-| `dist/Sizeguard-0.1.0-test.apk` | `media.butterweich.sizeguard.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
-| `dist/Sizeguard-0.1.0-debug.apk` | `media.butterweich.sizeguard.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
-| `dist/Sizeguard-0.1.0-release-unsigned.aab` | `media.butterweich.sizeguard` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
+| `dist/Sizeguard-1.0.0-test.apk` | `media.butterweich.sizeguard.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
+| `dist/Sizeguard-1.0.0-debug.apk` | `media.butterweich.sizeguard.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
+| `dist/Sizeguard-1.0.0-release-unsigned.aab` | `media.butterweich.sizeguard` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
 
 Prüfsummen: `dist/SHA256SUMS.txt`.
 
 Installieren (USB-Debugging an oder APK aufs Handy kopieren und öffnen):
 
 ```
-adb install dist/Sizeguard-0.1.0-test.apk
+adb install dist/Sizeguard-1.0.0-test.apk
 ```
 
 Die APKs sind mit einem Debug-Schlüssel aus der Build-Umgebung signiert. Der Schlüssel liegt nicht im Repo. Ist schon
@@ -80,16 +101,20 @@ Debug-, Test- und Release-Paket haben verschiedene Paketnamen und können nebene
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleQa           # app/build/outputs/apk/qa/app-qa.apk (R8, Debug-Signatur)
 ./gradlew :app:bundleRelease        # app/build/outputs/bundle/release/app-release.aab
-./gradlew :core:test :app:testDebugUnitTest   # alle 129 automatischen Tests (Kern 50, App 79)
+./gradlew :core:test :app:testDebugUnitTest   # alle 162 automatischen Tests (Kern 58, App 104)
 ./gradlew :app:lintDebug
 ```
 
 **Signiertes Release-Bundle**
 
 - Ohne Upload-Schlüssel bleibt das AAB unsigniert.
-- Der Schlüssel kommt **nur über Umgebungsvariablen** in den Build, nie über das Repo:
-  `PIP_KEYSTORE_FILE`, `PIP_KEYSTORE_PASSWORD`, `PIP_KEY_ALIAS`, `PIP_KEY_PASSWORD`.
-- Ablauf: [Release-Checkliste](docs/RELEASE-CHECKLISTE.md#d-build-und-signatur).
+- Der Schlüssel kommt **nie** ins Repo. Entweder `keystore.properties` im Projektordner anlegen (Vorlage
+  `keystore.properties.example`, die Datei ist in `.gitignore`) oder die Umgebungsvariablen `PIP_KEYSTORE_FILE`,
+  `PIP_KEYSTORE_PASSWORD`, `PIP_KEY_ALIAS`, `PIP_KEY_PASSWORD` setzen.
+- `tools/release.sh`: Lint, alle Tests, signiertes AAB; prüft die Signatur und legt AAB, `mapping.txt` und
+  Prüfsummen in `dist/release-<Version>/` ab (nur lokal, in `.gitignore`). Lädt nichts hoch.
+- `tools/retrace.sh <mapping.txt> <bericht.txt>`: macht einen Fehlerbericht aus „Problem melden“ lesbar.
+- Ablauf: [Release-Checkliste](docs/RELEASE-CHECKLISTE.md#d-build-und-signatur) und [Fahrplan](docs/FAHRPLAN.md).
 
 **Testdaten und Berichte**
 
@@ -120,9 +145,10 @@ app/    Android: Fotoauswahl und Import (EXIF, Formate, defekte Dateien), Entwur
 docs/   Dokumentation (siehe unten), bilder/: Store-Motive und Kontrollbilder.
 dist/   Installierbare Test-APKs, vorbereitetes AAB, Prüfsummen.
 testmaterial/druckvorlagen/  Musterseiten zum Ausdrucken für den Nutzertest.
-tools/  Lesbarkeitsprüfung (OCR) und Kontaktbogen.
+tools/  Lesbarkeitsprüfung (OCR) und Kontaktbogen, Textprüfung (check_strings.py), Release (release.sh, retrace.sh).
 marketing/  Marke (brand.json, Logo, Store-Icon), echte App-Bildschirme DE/EN (screens/), Werbebilder
-            (ads/src → ads/out, `node marketing/ads/render.cjs de|en`), Promo-Video (promo/, fertige Videos in video/).
+            (ads/src → ads/out, `node marketing/ads/render.cjs de|en`), Feature-Grafik für den Store (store/),
+            Promo- und Store-Videos (promo*/, fertige Videos in video/).
 ```
 
 Der riskanteste Teil, die Größenlogik mit exakt vorhergesagter PDF-Größe, liegt in `core/`. Er ist dort ohne
@@ -130,6 +156,7 @@ Android-Gerät testbar.
 
 ## Dokumentation
 
+- [**Fahrplan bis zum Play-Store-Release**](docs/FAHRPLAN.md): was in welcher Reihenfolge zu tun ist, und von wem.
 - [Größenlogik](docs/GROESSENLOGIK.md): MB-Definition, Puffer, Qualitätsleiter, Lesbarkeits-Untergrenze, Randfälle.
 - [Testbericht](docs/TESTBERICHT.md): Eingangs- und Exportgrößen, Qualität, was **nicht** getestet wurde, offene Punkte.
 - [Datenschutz – technischer Stand](docs/DATENSCHUTZ-TECHNIK.md): Speicherorte, „Meine PDFs“, Backups, Entwurf
@@ -149,9 +176,12 @@ Android-Gerät testbar.
 
 Mögliche spätere Optionen:
 
-- vorhandene PDFs importieren;
 - Texterkennung (OCR);
-- Unterschrift, Passwortschutz;
+- Unterschrift;
+- Passwortschutz für die fertige PDF: Ob Upload-Portale verschlüsselte PDFs annehmen, ist ungewiss (nicht geprüft),
+  und die Verschlüsselung müsste in den eigenen PDF-Schreiber. Darum vorerst nicht;
+- Mindest-Lesbarkeit abhängig von der Papiergröße (z. B. Ausweis statt A4): Die echte Größe des Papiers kennt die
+  App nicht, und die feste Untergrenze ist die wichtigste Ehrlichkeitsregel. Darum bleibt sie fest;
 - Cloud-Synchronisierung;
 - eigener Kamera-Scanner (die Kantenerkennung gibt es schon beim Zuschneiden von Fotos);
 - KI-Funktionen;

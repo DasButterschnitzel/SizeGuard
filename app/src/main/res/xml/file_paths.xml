@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Teilen: nur „Meine PDFs" ist freigegeben (je Teilen nur Lesezugriff auf genau eine Datei). -->
+<!-- Freigaben über den FileProvider, immer nur für genau eine Datei:
+     - „Meine PDFs": Lesezugriff beim Teilen.
+     - „kamera": Schreibzugriff für die Kamera-App auf genau das eine Foto, das sie gerade aufnimmt. -->
 <paths>
     <files-path name="pdf" path="ablage/" />
+    <cache-path name="kamera" path="kamera/" />
 </paths>
