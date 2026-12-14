@@ -1,3 +1,3 @@
-def8477fa369f048711e534cad5c5146cb8215c40242f9084235e632ef41cd70  Sizeguard-0.1.0-test.apk
-92eea98627e5b1959fdbe67e74f374e30190dc7e437f7d8f51c0c95116e53859  Sizeguard-0.1.0-debug.apk
-bb535de285fada7be6b31639435247fd6cc60dc9b425ef0f14c89354e690cb93  Sizeguard-0.1.0-release-unsigned.aab
+06a32ecda334336c7c98a8c95359b7c1055b855de5127f9c2850799bb1148028  Sizeguard-0.1.0-test.apk
+ad997a3f24c5f2cb6da5ddcafabb60d3f41415cbf6ad5d5d10fcb8548e48c672  Sizeguard-0.1.0-debug.apk
+85c4c9d778094ee5342a6c5e94e19d1fb57fb8a52f8329b31cc330a7cbd27703  Sizeguard-0.1.0-release-unsigned.aab

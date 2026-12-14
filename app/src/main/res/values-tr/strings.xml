@@ -204,8 +204,9 @@ sascha.becker@butterweich.media</string>
     <string name="crop_page">%1$d numaralı sayfayı kırp</string>
     <string name="crop_action">Kırp</string>
     <string name="crop_hint">Dört köşeyi kağıdın köşelerine sürükleyin. Bu sırada sayfanın eğikliği de düzeltilir.</string>
-    <string name="crop_detected">Kağıt kenarları bulundu. Köşeleri kontrol edin.</string>
-    <string name="crop_not_detected">Belirgin kağıt kenarları bulunamadı. Köşeleri kendiniz sürükleyin.</string>
+    <!-- “kağıt” Android ve Google uygulamalarındaki gibi şapkasız yazılır (“Kağıt boyutu”). Lint yalnızca TDK yazımını (“kâğıt”) tanıdığı için uyarı kapatıldı. -->
+    <string name="crop_detected" tools:ignore="Typos">Kağıt kenarları bulundu. Köşeleri kontrol edin.</string>
+    <string name="crop_not_detected" tools:ignore="Typos">Belirgin kağıt kenarları bulunamadı. Köşeleri kendiniz sürükleyin.</string>
     <string name="crop_invalid">Köşeler, çizgileri birbirini kesmeyen bir dörtgen oluşturmalıdır.</string>
     <string name="crop_detect">Kenarları bul</string>
     <string name="crop_whole">Tüm fotoğraf</string>
@@ -213,12 +214,12 @@ sascha.becker@butterweich.media</string>
     <string name="crop_load_failed">Bu fotoğraf kırpmak için açılamıyor.</string>
     <string name="page_cropped">Kırpıldı</string>
     <string name="auto_crop_all">Tüm sayfaları otomatik kırp</string>
-    <string name="auto_crop_running">Kağıt kenarları aranıyor…</string>
+    <string name="auto_crop_running" tools:ignore="Typos">Kağıt kenarları aranıyor…</string>
     <plurals name="auto_crop_done">
         <item quantity="one">%2$d sayfadan %1$d tanesi kırpıldı. Kontrol etmek için bir sayfaya dokunun.</item>
         <item quantity="other">%2$d sayfadan %1$d tanesi kırpıldı. Kontrol etmek için bir sayfaya dokunun.</item>
     </plurals>
-    <string name="auto_crop_none">Belirgin kağıt kenarları bulunamadı. Sayfalar olduğu gibi kalıyor.</string>
+    <string name="auto_crop_none" tools:ignore="Typos">Belirgin kağıt kenarları bulunamadı. Sayfalar olduğu gibi kalıyor.</string>
 
     <!-- Bölme -->
     <plurals name="split_button">

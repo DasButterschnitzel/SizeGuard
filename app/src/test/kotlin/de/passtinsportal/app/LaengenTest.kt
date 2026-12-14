@@ -228,7 +228,8 @@ class LaengenTest {
     @Composable
     private fun Localized(locale: Locale, content: @Composable () -> Unit) {
         val base = LocalContext.current
-        val config = remember(locale) { Configuration(base.resources.configuration).apply { setLocale(locale) } }
+        val baseConfig = LocalConfiguration.current
+        val config = remember(locale, baseConfig) { Configuration(baseConfig).apply { setLocale(locale) } }
         val context = remember(config) { base.createConfigurationContext(config) }
         CompositionLocalProvider(
             LocalContext provides context,

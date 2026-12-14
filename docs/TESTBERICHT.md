@@ -405,6 +405,10 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     Erscheint Indonesisch in Einstellungen → Apps → Sizeguard → Sprache?
   - `UnusedResources`: Der Text `crop_action` („Zuschneiden“) wird nicht verwendet. Er schadet nicht und kann beim
     nächsten Aufräumen aus allen 10 Sprachen raus.
+  - Runde 5: Der erste Lint-Lauf meldete 1 Fehler im neuen `LaengenTest` (`LocalContextConfigurationRead`, die
+    Konfiguration wurde über `LocalContext` gelesen statt über `LocalConfiguration`). Behoben. Dazu kamen 4 Hinweise
+    `Typos` zu tr „kağıt“: Lints Wörterbuch kennt nur die TDK-Schreibung „kâğıt“. Die App schreibt bewusst „kağıt“
+    wie Android, deshalb ist der Hinweis für diese 4 Texte abgeschaltet (`tools:ignore="Typos"`, mit Kommentar).
 - **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026):**
   - Test-APK `media.butterweich.sizeguard.test`, Debug-APK `media.butterweich.sizeguard.debug`, Release-Bundle
     `media.butterweich.sizeguard`;
