@@ -9,3 +9,7 @@ promo-intl/audio/mix.wav
 node_modules/
 ads/out/**/_test_probe.png
 *.log
+# Artlist-Material (Lizenz, öffentliches Repo): Rohdateien, daraus erzeugte Tonspuren und das fertige Store-Video
+promo-intl/audio/artlist/
+promo-intl/audio/music.wav
+video/Sizeguard-Store-Video-INTL-16x9.mp4

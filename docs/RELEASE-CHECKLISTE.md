@@ -153,9 +153,17 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   Auftraggeberin bzw. des Auftraggebers. Alternative Prompts für Nano Banana: [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
 - [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda. Sie ist zugleich das Titelbild des
   Store-Videos.
-- [x] **Store-Video, eins für alle Sprachen:** `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4`. 1920 × 1080,
-  20 s, 60 fps, H.264/AAC, −14 LUFS. Es kommt ohne Sätze aus (Zahlen, Symbole, Piktogramme, englische
-  App-Oberfläche) und zeigt keinen Preis. Das Video gehört nicht ins AAB. Im Store-Eintrag steht nur ein YouTube-Link.
+- [x] **Store-Video, eins für alle Sprachen:** `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4`.
+  - Technik: 1920 × 1080, 22 s, 60 fps, H.264/AAC, −14 LUFS.
+  - Inhalt: ohne Sätze (Zahlen, Symbole, Piktogramme, englische App-Oberfläche), kein Preis.
+  - Ton: Song „Fresh Start“ (epshy) und 13 Soundeffekte, alle aus dem Artlist-Katalog. Die Liste steht in
+    `marketing/README.md`.
+  - Das MP4 liegt **nicht** im öffentlichen Repository, nur das Vorschaubild. Es wurde direkt übergeben und lässt sich
+    lokal neu erzeugen.
+  - Das Video gehört nicht ins AAB. Im Store-Eintrag steht nur ein YouTube-Link.
+- [ ] **Artlist-Lizenz prüfen, bevor das Video online geht** **[prüfen]**:
+  - Deckt das Abo, über das die Dateien geladen wurden, YouTube und Werbung für eine verkaufte App ab?
+  - Den YouTube-Kanal bei Artlist freigeben, damit Content-ID keinen Anspruch auf das Video erhebt.
 - [ ] **Video auf YouTube hochladen (Freigabe der Inhaberin bzw. des Inhabers nötig, noch nicht geschehen):**
   - Sichtbarkeit „Öffentlich“ oder „Nicht gelistet“, nicht „Privat“;
   - Monetarisierung bzw. Werbung aus, Einbetten erlaubt;

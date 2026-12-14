@@ -2,8 +2,9 @@
 // Ohne Sätze: nur Zahlen, Einheiten, Symbole, nummerierte Schritte, Piktogramme, der Markenname und die englische
 // App-Oberfläche (Englisch ist die Standardsprache des Store-Eintrags). Kein Preis (Play zeigt ihn je Land selbst).
 // Reine Funktion der Zeit: window.seek(t) malt Bild t (lib/motion.js). Zeit in Beats (u) auf dem gemessenen Raster
-// (beats.json, 120 BPM: 1 Beat = 0,5 s). Nur echte App-Bildschirme (assets/screens, englische Oberfläche) und echte
-// Messwerte aus dem Exporttest (15.6 MB -> 4.7 MB). Plan: docs/shotlist.md.
+// (beats.json: Artlist-Song „Fresh Start“ von epshy, 125 BPM, 1 Beat = 0,48 s; Schnitt in audio/edit.py). Nur echte
+// App-Bildschirme (assets/screens, englische Oberfläche) und echte Messwerte aus dem Exporttest (15.6 MB -> 4.7 MB).
+// Plan: docs/shotlist.md.
 import * as M from './lib/motion.js';
 
 const { W, H, E, prog, lerp, clamp, springU, springKeys, SPRING, wobble, bump, font, layout, text, fill, rrect, shake, mix } = M;
@@ -31,35 +32,35 @@ const MARK = 56;   // Schriftgröße der 5-MB-Marke am Balken
 
 // ---------------------------------------------------------------- Klänge: [beat, label, sfx, opts]
 const HITS = [
-  [0, 'Hook: Upload-Fenster', 'impact'],
-  [0.5, 'Pfeil hoch', 'pop', { pitch: 'A5' }],
-  [1, '≤', 'pop', { pitch: 'D6' }],
-  [1.5, '5-MB-Pille', 'pop', { pitch: 'F#6' }],
-  [3.75, 'Karten steigen', 'whoosh', { len: 0.5, from: 600, to: 1800 }],
-  [6.5, 'Balken zählt hoch', 'riser', { len: 1.0 }],
-  [6.5, 'über der Grenze', 'thud', { pitch: 70, to: 40 }],
-  [7.6, 'Karten ins Handy', 'whoosh', { len: 0.45, from: 2400, to: 700 }],
-  [8, 'Drop: Handy', 'impact'],
-  [12, 'Bildschirm Sortieren', 'click'],
-  [12.4, 'Seite angehoben', 'pop', { pitch: 'A5' }],
-  [14, 'Drehen', 'tick'],
-  [15.45, 'Seite legt sich zurück', 'thud', { pitch: 90, to: 60 }],
-  [16, 'Schieben: Limit', 'whoosh', { len: 0.4, from: 700, to: 2400, pan: 0.3 }],
-  [17.6, 'Optionen heben sich', 'pop', { pitch: 'A5' }],
-  [18, 'Ring 5 MB', 'blip', { pitch: 'D6' }],
-  [22, 'Schieben: Erstellen', 'whoosh', { len: 0.4, from: 700, to: 2400, pan: 0.3 }],
-  [24, 'Ergebnis', 'bell', { pitch: 'D6' }],
-  [24, 'Ergebnis Gewicht', 'sub', { len: 0.6 }],
-  [26.2, 'Balken schrumpft', 'whoosh', { len: 0.6, from: 2400, to: 500 }],
-  [27.5, 'unter der Grenze', 'bell', { pitch: 'A6' }],
-  [30, 'Schieben: Meine PDFs', 'whoosh', { len: 0.4, from: 700, to: 2400, pan: 0.3 }],
-  [31, 'Chip 1', 'blip', { pitch: 'D6' }],
-  [31.75, 'Chip 2', 'blip', { pitch: 'F#6' }],
-  [32.5, 'Chip 3', 'blip', { pitch: 'A6' }],
-  [33.25, 'Chip 4', 'blip', { pitch: 'D7' }],
-  [35.5, 'alles raus', 'whoosh', { len: 0.5 }],
-  [36, 'Endkarte', 'impact'],
-  [37, 'Haken', 'bell', { pitch: 'A6', gain: 0.5 }],   // allein in der leisen Musik nach dem Schlusston
+  // Fertige Artlist-Klänge (audio/sfx_artlist.py), keine Synthese. Musik: Artlist, epshy – Fresh Start (audio/edit.py).
+  // Beat 0–8 = Aufbau des Songs, 8 = Drop (Handy), 40 = Schlussakzent des Songs (Endkarte).
+  [0, 'Hook: Upload-Fenster', 'al:downer', { gain: 0.5 }],
+  [0.5, 'Pfeil hoch', 'al:pop', { semi: -1.5 }],
+  [1, '≤', 'al:pop', { semi: 2.5 }],
+  [1.5, '5-MB-Pille', 'al:pop', { semi: 5.5 }],
+  [3.75, 'Karten steigen', 'al:wh_fabric'],
+  [6.5, 'über der Grenze', 'al:err', { gain: 0.5 }],
+  [7.5, 'Karten ins Handy (Auftakt zum Drop)', 'al:wh_graphical', { gain: 1.6 }],
+  [8, 'Drop: Handy', null],
+  [9, '„7 pages“ hebt sich', 'al:paper', { gain: 1.6 }],
+  [12, 'Bildschirm Sortieren', 'al:click', { gain: 1.4 }],
+  [12.4, 'Seite angehoben', 'al:paper', { gain: 1.8 }],
+  [14, 'Drehen', 'al:confirm', { gain: 1.4 }],
+  [15.45, 'Seite legt sich zurück', 'al:click', { semi: -7, gain: 1.4 }],
+  [16, 'Schieben: Limit', 'al:wh_swipe', { pan: 0.3 }],
+  [17.6, 'Optionen heben sich', 'al:paper', { gain: 1.4, semi: 2 }],
+  [18, 'Ring 5 MB', 'al:confirm', { gain: 1.6 }],
+  [22, 'Schieben: Erstellen', 'al:wh_swipe', { pan: 0.3 }],
+  [24, 'Ergebnis-Stempel', 'al:stamp+al:downer', { gain: 0.8 }],
+  [26, 'Balken schrumpft', 'al:wh_fabric', { semi: -3, gain: 1.4 }],
+  [28, 'unter der Grenze', 'al:chime', { semi: 3 }],
+  [32, 'Schieben: Meine PDFs', 'al:wh_swipe', { pan: 0.3 }],
+  [33, 'Merkmal 1', 'al:pop', { semi: -1.5, gain: 1.8 }],
+  [34, 'Merkmal 2', 'al:pop', { semi: 0.5, gain: 1.8 }],
+  [35, 'Merkmal 3', 'al:pop', { semi: 2.5, gain: 1.8 }],
+  [36, 'Merkmal 4', 'al:pop', { semi: 5.5, gain: 1.8 }],
+  [40, 'Endkarte (Schlussakzent des Songs)', 'al:wh_elastic', { gain: 1.1 }],
+  [41, 'Haken', 'al:achieve', { gain: 0.27 }],
 ];
 
 // ---------------------------------------------------------------- Layout (nur 16:9)
@@ -70,7 +71,7 @@ const L = {
   cards: { cx: 1350, cy: 560, h: 400, dx: 92 }, cardsHook: { cx: 1450, cy: 830, h: 250, dx: 84 },
   meter: { x: 110, y: 560, w: 800, num: 112 },
   meter2: { x: 140, y: 752, w: 760, num: 96 },
-  lift: { x: 110, w: 820 }, liftY: { ziehen: 400, limit: 360, result: 380 },
+  lift: { x: 110, w: 820 }, liftY: { pages: 420, ziehen: 400, limit: 360, result: 380 },
   chips: { x: 110, y: 470, d: 190, gap: 40 },
   end: { lx: 590, ly: 540, lw: 660, tx: 1020, ty: 470, maxW: 860, row: 150 },
 };
@@ -79,6 +80,7 @@ const L = {
 const SCR = { w: 1080, h: 2340 };
 const THUMBS = [[82, 482, 292, 412], [82, 1112, 292, 206], [82, 1538, 292, 410]];
 const CROPS = {
+  pages: { img: 'seiten', r: [36, 40, 400, 112] },               // „7 pages“ (Kopfzeile der Seitenliste)
   ziehen: { img: 'ziehen', r: [40, 1006, 1000, 508] },         // angehobene „Page 2"
   limit: { img: 'limit', r: [36, 372, 610, 470] },              // Optionen 2 / 5 / 10 MB
   result: { img: 'ergebnis', r: [44, 208, 880, 214] },          // Haken + „4.7 MB · under 5 MB · 7 pages"
@@ -86,7 +88,7 @@ const CROPS = {
 const RINGS = { limit: [60, 552, 260, 96], turn: [736, 1364, 76, 76] };
 
 // Bildschirmfolge im Handy: [beat, bild, übergang]
-const SCREENS = [[7, 'seiten', 'cut'], [12, 'ziehen', 'cut'], [16, 'limit', 'push'], [22, 'erstellen', 'push'], [24, 'ergebnis', 'push'], [30, 'meine', 'push']];
+const SCREENS = [[7, 'seiten', 'cut'], [12, 'ziehen', 'cut'], [16, 'limit', 'push'], [22, 'erstellen', 'push'], [24, 'ergebnis', 'push'], [32, 'meine', 'push']];
 const LEAD = 0.25;                // Schiebe-Übergänge starten so viele Beats vor dem Schlag
 const ZOOM_CREATE = [540, 960];   // Bildschirmpunkt, auf den die Kamera in Szene 6 fährt (Fortschrittskarte)
 
@@ -373,10 +375,10 @@ function photoCard(ctx, img, cx, cy, h, rot) {
 
 // Ausschnitt eines echten Bildschirms hebt sich aus dem Handy (k: 0 = im Handy, 1 = vorn).
 // stamp: fällt stattdessen von nah an der Kamera auf seinen Platz (für die Auflösung).
-function lift(ctx, IMG, key, ph, y1, k, { rot = 0, dy = 0, ring = null, ringK = 0, stamp = false, arc = 80 } = {}) {
+function lift(ctx, IMG, key, ph, y1, k, { rot = 0, dy = 0, ring = null, ringK = 0, stamp = false, arc = 80, w: wTo = null } = {}) {
   if (k <= 0.001 || !ph) return;
   const { img, r: [cx0, cy0, cw, ch] } = CROPS[key];
-  const w1 = L.lift.w, x1 = L.lift.x;
+  const w1 = wTo || L.lift.w, x1 = L.lift.x;
   let x0, y0, w0;
   if (stamp) { w0 = w1 * 1.45; x0 = x1 - (w0 - w1) / 2; y0 = y1 - 300; }
   else { [x0, y0] = ph.map(cx0, cy0); w0 = cw * ph.s; }
@@ -454,7 +456,7 @@ function logoBuild(ctx, u, u0, cx, cy, wpx) {
     drawParts(ctx, g);
     ctx.restore();
   });
-  const kc = springU(u, 37.0, SPRING.bouncy);
+  const kc = springU(u, u0 + 1.25, SPRING.bouncy);
   if (kc > 0) {
     ctx.save(); ctx.translate(848, 699); ctx.scale(kc, kc); ctx.rotate((1 - Math.min(1, kc)) * -0.6); ctx.translate(-848, -699);
     drawParts(ctx, [16, 17]);
@@ -475,7 +477,7 @@ function cardsScene(ctx, u, IMG, ph) {
     const t = i - 3;
     const sh = i === 1 || i === 5 ? 0.62 : 1;         // Querformat-Fotos sind niedriger
     let x = lerp(W + 500, cx + t * dx, k), y = cy + Math.abs(t) * 18 + (1 - k) * -90, r = t * 0.12 + (1 - k) * 0.6, hh = h * sh;
-    const kf = springU(u, 7.6 + Math.min(i, 3) * 0.05, SPRING.snappy);
+    const kf = springU(u, 7.5 + Math.min(i, 3) * 0.05, SPRING.snappy);
     if (kf > 0 && ph) {
       if (kf > 0.97) continue;
       const tg = THUMBS[Math.min(i, 2)];
@@ -488,12 +490,47 @@ function cardsScene(ctx, u, IMG, ph) {
 }
 
 
-function draw(ctx, u, t, IMG) {
+// Hintergrund: Markenblau mit zwei weichen Lichtflächen, die langsam wandern. Im Aufbau ziehen sie sich zusammen
+// (Spannung), ab dem Drop atmen sie mit den Taktanfängen der Musik.
+const DROP = 8, END = 40;
+function downbeatPulse(u, from, to, decay = 3.2) {
+  if (u < from || u >= to + 2) return 0;
+  const db = Math.max(from, Math.floor(u / 4) * 4);
+  return Math.exp(-(u - db) * decay);
+}
+function backdrop(ctx, u) {
   fill(ctx, C.blue);
-  const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(6,24,64,0.22)');
+  const build = E.inQuad(prog(u, 0, DROP - 0.5)) * (1 - prog(u, DROP, DROP + 0.3));
+  const pulse = downbeatPulse(u, DROP, END) * 0.6 + bump(u, END, 1.2);
+  const pools = [
+    [0.22 + 0.06 * M.noise1(u * 0.05, 11) + 0.12 * build, 0.18 + 0.05 * M.noise1(u * 0.05, 12) + 0.1 * build, 0.55],
+    [0.80 + 0.05 * M.noise1(u * 0.05, 13) - 0.1 * build, 0.88 + 0.05 * M.noise1(u * 0.05, 14) - 0.12 * build, 0.6],
+  ];
+  pools.forEach(([px, py, rr], i) => {
+    const r = W * rr * (1 + 0.04 * pulse);
+    const a = (i ? 0.14 : 0.2) + 0.06 * build + 0.06 * pulse;
+    const g = ctx.createRadialGradient(px * W, py * H, 0, px * W, py * H, r);
+    g.addColorStop(0, `rgba(120,170,255,${a})`); g.addColorStop(0.55, `rgba(80,130,240,${a * 0.35})`); g.addColorStop(1, 'rgba(28,91,188,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+  const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(6,24,64,0.30)');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+}
+// Kamera: im Aufbau fährt sie langsam heran (log-Raum), auf dem Drop federt sie zurück, danach ein kleiner Stoß
+// auf jedem Taktanfang. Auf dem Schlussakzent (Endkarte) ein etwas größerer.
+function camera(ctx, u) {
+  const zin = Math.log(1.045) * E.inQuad(prog(u, 0, DROP - 0.5));
+  const rel = springU(u, DROP, SPRING.snappy);
+  const punch = 0.009 * downbeatPulse(u, DROP + 4, END, 4.5);
+  const z = Math.exp(zin * (1 - Math.min(1, rel))) * (1 + punch);
+  ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
+}
+
+function draw(ctx, u, t, IMG) {
+  backdrop(ctx, u);
 
   ctx.save();
+  camera(ctx, u);
   shake(ctx, u, 6.5, 14);
   shake(ctx, u, 8, 10, 5);
 
@@ -516,8 +553,8 @@ function draw(ctx, u, t, IMG) {
   headline(ctx, u, 11.8, 15.5, T.sort);
   headline(ctx, u, 15.8, 21.5, T.limit, { exit: 'up' });
   headline(ctx, u, 21.8, 23.5, T.create, { outLen: 0.3 });   // weg, bevor der Haken auf 23,8 kommt
-  headline(ctx, u, 23.8, 29.5, T.fits, { size: L.hSize * 1.25, top: 110 });
-  headline(ctx, u, 29.8, 35.4, T.local, { exit: 'up', size: L.hSize * 1.55, top: 96 });
+  headline(ctx, u, 23.8, 31.5, T.fits, { size: L.hSize * 1.25, top: 110 });
+  headline(ctx, u, 31.8, 39.4, T.local, { exit: 'up', size: L.hSize * 1.55, top: 96 });
 
   // --- Szene 2: Größenbalken zählt über die Grenze, Kreuz auf dem Schlag
   if (u >= 4.2 && u < 8.2) {
@@ -528,10 +565,10 @@ function draw(ctx, u, t, IMG) {
 
   // --- Handy
   let ph = null;
-  if (u >= 7.2 && u < 36.1) {
+  if (u >= 7.2 && u < 40.1) {
     const kin = springU(u, 7.35, SPRING.gentle);
     const top = springKeys(u, L.phoneKeys, SPRING.gentle);
-    const exit = E.inBack(prog(u, 35.4, 35.95), 1.4);
+    const exit = E.inBack(prog(u, 39.4, 39.95), 1.4);
     const z3 = Math.log(1.05) * (prog(u, 8, 12) - prog(u, 12, 12.6));
     const zk = springU(u, 21.75, SPRING.snappy) - springU(u, 23.35, SPRING.snappy);   // steht ab ca. 22,2 ruhig
     const z6 = Math.log(1.32) * zk;                                                   // Kamera fährt an die Fortschrittskarte
@@ -543,6 +580,11 @@ function draw(ctx, u, t, IMG) {
   // --- Fotokarten (Szene 2) – über dem Handy, damit sie hineinfliegen
   cardsScene(ctx, u, IMG, ph);
 
+  // --- Szene 3: „7 pages“ hebt sich aus der Seitenliste (7 Fotos = 7 Seiten)
+  if (u >= 8.8 && u < 12) {
+    const k = springU(u, 9, SPRING.bouncy) - springU(u, 11.2, SPRING.snappy);
+    lift(ctx, IMG, 'pages', ph, L.liftY.pages, k, { w: 640, rot: -0.02, dy: -14 * prog(u, 9.5, 11.2) });   // langsames Steigen, damit der Halt lebt
+  }
   // --- Szene 4: Seite 2 hebt sich zum Ziehen, Ring auf „Drehen"
   if (u >= 12.2 && u < 16.1) {
     const k = springU(u, 12.4, SPRING.bouncy) - springU(u, 15.25, SPRING.snappy);
@@ -552,53 +594,53 @@ function draw(ctx, u, t, IMG) {
   // --- Szene 5: Limit-Optionen heben sich, Ring auf 5 MB
   if (u >= 17.4 && u < 22.4) {
     const k = springU(u, 17.6, SPRING.bouncy) - springU(u, 21.25, SPRING.snappy);
-    lift(ctx, IMG, 'limit', ph, L.liftY.limit, k, { ring: RINGS.limit, ringK: springU(u, 18, SPRING.bouncy) * clamp(k) });
+    lift(ctx, IMG, 'limit', ph, L.liftY.limit, k, { dy: -18 * prog(u, 18.3, 21.25), ring: RINGS.limit, ringK: springU(u, 18, SPRING.bouncy) * clamp(k) });
   }
   // --- Szene 7: Ergebniszeile und Balken, der unter die Grenze schrumpft
-  if (u >= 23.7 && u < 30.2) {
+  if (u >= 23.7 && u < 32.2) {
     const k = springU(u, 23.75, SPRING.bouncy);        // landet als Stempel auf der Glocke (Beat 24)
-    const out = E.inCubic(prog(u, 29.5, 30.1));
+    const out = E.inCubic(prog(u, 31.5, 32.1));
     ctx.save(); ctx.translate(-out * L.panOut * 1.1, 0);
     lift(ctx, IMG, 'result', ph || { map: () => [0, 0], s: 1 }, L.liftY.result, k, { stamp: true });
-    if (u >= 25.8) {
-      const v = lerp(MB_IN, MB_OUT, E.inOutCubic(prog(u, 26.2, 27.5)));
-      const green = springU(u, 27.5, SPRING.bouncy);
-      const a = clamp(prog(u, 25.8, 26.2));
+    if (u >= 25.5) {
+      const v = lerp(MB_IN, MB_OUT, E.inOutCubic(prog(u, 26.0, 27.9)));
+      const green = springU(u, 28, SPRING.bouncy);
+      const a = clamp(prog(u, 25.5, 25.9));
       const m = L.meter2;
       ctx.save(); ctx.globalAlpha = a;
-      ctx.translate(0, (1 - E.outCubic(prog(u, 25.8, 26.3))) * 40);
+      ctx.translate(0, (1 - E.outCubic(prog(u, 25.5, 26.0))) * 40);
       shadow(ctx, 40, 18, 0.3);
       rrect(ctx, m.x - 30, m.y - m.num - 24, m.w + 60, m.num + 120 + MARK * 1.3, 34); ctx.fillStyle = C.blueDeep; ctx.fill();
       noShadow(ctx);
-      meter(ctx, m, v, { green, pulse: bump(u, 27.6, 0.45) });
+      meter(ctx, m, v, { green, pulse: bump(u, 28.1, 0.45) });
       ctx.restore();
     }
     ctx.restore();
   }
 
   // --- Szene 8: durchgestrichene Merkmale (kein Internet, keine Cloud, kein Konto, keine Werbung)
-  if (u >= 30.8 && u < 36) {
+  if (u >= 32.8 && u < 40) {
     const { x, y, d, gap } = L.chips;
-    const exit = E.inBack(prog(u, 35.3, 35.85), 1.3);
+    const exit = E.inBack(prog(u, 39.3, 39.85), 1.3);
     T.chips.forEach((c, i) => {
-      chip(ctx, c, x + d / 2 + i * (d + gap) - exit * 1200, y + d / 2, d, springU(u, 31 + i * 0.75 - 0.12, SPRING.bouncy));
+      chip(ctx, c, x + d / 2 + i * (d + gap) - exit * 1200, y + d / 2 - 16 * prog(u, 36.3, 39.3), d, springU(u, 33 + i - 0.12, SPRING.bouncy));
     });
   }
   ctx.restore();
 
   // --- Endkarte
-  if (u >= 35.7) endCard(ctx, u);
+  if (u >= 39.7) endCard(ctx, u);
 }
 
 // Endkarte: Logo baut sich auf, Name, darunter die Formel [Fotos] → [PDF] mit Haken.
 function endCard(ctx, u) {
   const e = L.end;
   ctx.save();
-  const z = 1 + 0.025 * prog(u, 36.5, 40);          // ganz langsame Fahrt, damit das Standbild lebt
+  const z = (1 + 0.03 * prog(u, 40.5, 46)) * (1 + 0.018 * Math.exp(-Math.max(0, u - END) * 3));   // Stoß auf dem Schlussakzent, dann ganz langsame Fahrt          // ganz langsame Fahrt, damit das Standbild lebt
   ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
-  logoBuild(ctx, u, 35.75, e.lx, e.ly, e.lw);
+  logoBuild(ctx, u, 39.75, e.lx, e.ly, e.lw);
   const size = Math.min(150, M.fitSize(ctx, BRAND.name, 800, DISPLAY, e.maxW, 160, -0.02));
-  const k1 = springU(u, 36.0, SPRING.snappy);
+  const k1 = springU(u, 39.9, SPRING.snappy);
   if (k1 > 0) {
     ctx.save(); ctx.beginPath(); ctx.rect(0, e.ty - size * 1.1, W, size * 1.4); ctx.clip();
     text(ctx, BRAND.name, e.tx, e.ty + (1 - Math.min(1, k1)) * size * 1.2, font(size, 800, DISPLAY), C.white, 'left', -0.02 * size);
@@ -609,9 +651,9 @@ function endCard(ctx, u) {
   let x = e.tx + 4;
   row.forEach((tk, i) => {
     const w = tokW(ctx, tk, rs);
-    rise(ctx, springU(u, 36.1 + i * 0.12, SPRING.snappy), x, typeof tk === 'string' ? base - rs * 0.06 : base, w, rs, (c) => paintTok(c, tk, rs));
+    rise(ctx, springU(u, 40.0 + i * 0.12, SPRING.snappy), x, typeof tk === 'string' ? base - rs * 0.06 : base, w, rs, (c) => paintTok(c, tk, rs));
     if (i === 2) {
-      const kc = springU(u, 37.0, SPRING.bouncy);
+      const kc = springU(u, 41.0, SPRING.bouncy);
       if (kc > 0) {
         ctx.save(); ctx.translate(x + w * 1.02, base + rs * 0.02); ctx.scale(kc, kc); ctx.rotate((1 - Math.min(1, kc)) * -0.6);
         check(ctx, 0, 0, rs * 0.22);
