@@ -128,6 +128,19 @@ class FileNamesTest {
     }
 
     @Test
+    fun `Vorgabename folgt der Sprache, eigene Namen bleiben`() {
+        val known = setOf("Unterlagen", "Documents", "Documentos", "Dokumenty", "Belgeler")
+        assertEquals("Documents", FileNames.followLanguage("Unterlagen", known, "Documents"))
+        assertEquals("Unterlagen", FileNames.followLanguage("Documents", known, "Unterlagen"))
+        assertEquals("Belgeler", FileNames.followLanguage(" Dokumenty ", known, "Belgeler"))
+        // Selbst gewählt: bleibt, auch wenn ein Vorgabename darin vorkommt.
+        assertEquals("Unterlagen Mietvertrag", FileNames.followLanguage("Unterlagen Mietvertrag", known, "Documents"))
+        assertEquals("Bewerbung Müller", FileNames.followLanguage("Bewerbung Müller", known, "Documents"))
+        assertEquals("unterlagen", FileNames.followLanguage("unterlagen", known, "Documents"))
+        assertEquals("", FileNames.followLanguage("", known, "Documents"))
+    }
+
+    @Test
     fun `Standardname und Schriftzeichen anderer Sprachen`() {
         assertEquals("Documents.pdf", FileNames.sanitize("", defaultBase = "Documents"))
         assertEquals("Documents.pdf", FileNames.sanitize("///", defaultBase = "Documents"))

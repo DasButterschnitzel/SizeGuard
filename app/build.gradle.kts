@@ -83,6 +83,13 @@ android {
         localeFilters += listOf("en", "de", "es", "fr", "it", "nl", "pl", "pt-rBR", "tr", "in")
     }
 
+    bundle {
+        // Alle Sprachen ins Basis-APK statt Sprach-Splits: Die Sprache lässt sich pro App umstellen (Android 13+,
+        // locales_config). Mit Splits lädt Play nur die Gerätesprachen, nach dem Umstellen fehlten dann die Texte.
+        // Die ganze Ressourcentabelle mit allen Sprachen ist im Bundle gepackt 84 KB groß (gemessen, 1.0.0).
+        language { enableSplit = false }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

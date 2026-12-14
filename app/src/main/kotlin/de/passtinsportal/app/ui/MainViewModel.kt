@@ -145,6 +145,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val log = app.sessionLog
     private val crashStore = app.crashStore
 
+    /**
+     * Vorgabenamen aller App-Sprachen; ein Entwurf mit einem davon folgt der aktuellen Sprache.
+     * Steht vor [_state], weil [initialState] sie schon beim Erzeugen braucht.
+     */
+    private val knownDefaultBases: Set<String> by lazy { defaultFileBasesOfAllLanguages(app) }
+
     private val _state = MutableStateFlow(initialState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
@@ -169,7 +175,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun initialState(): UiState {
-        val draft = store.load(defaultFileBase, defaultPageFormat)
+        val base = defaultFileBase
+        // Ein Entwurf, der z. B. auf Deutsch begonnen wurde, heißt nach dem Umstellen auf Englisch
+        // „Documents" statt „Unterlagen". Selbst gewählte Namen bleiben.
+        val draft = store.load(base, defaultPageFormat).let {
+            it.copy(fileBaseName = FileNames.followLanguage(it.fileBaseName, knownDefaultBases, base))
+        }
         // Entwurfsseiten ohne Datei (z. B. nach Speicherbereinigung durch das System) nicht stillschweigend
         // weiterführen: sie werden beim Start als Problem gemeldet.
         val (present, missing) = draft.pages.partition { files.draftFile(it.fileName).exists() }
@@ -184,8 +195,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             importProblems = missing.map { ImportProblem(it.displayName, ImportProblem.Reason.IO) },
             customLimitSelected = custom,
             customLimitText = customText,
-            defaultFileBase = defaultFileBase,
+            defaultFileBase = base,
         )
+    }
+
+    /**
+     * Die Sprache wurde gewechselt, während die App lief (Android → Apps → Sizeguard → Sprache oder
+     * Systemsprache). [base] ist der Vorgabename in der neuen Sprache, so wie die Oberfläche ihn zeigt.
+     */
+    fun onDefaultFileBaseChanged(base: String) {
+        val previous = _state.value.defaultFileBase
+        if (previous == base) return
+        _state.update { it.copy(defaultFileBase = base) }
+        val current = _state.value.draft.fileBaseName
+        val followed = FileNames.followLanguage(current, knownDefaultBases + previous, base)
+        if (followed != current) updateDraft { it.copy(fileBaseName = followed) }
     }
 
     private fun updateDraft(transform: (Draft) -> Draft) {
@@ -457,7 +481,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         closeRenderer()
         thumbnails.clear()
         val keepLimit = _state.value.draft.limit
-        val fresh = Draft(limit = keepLimit, fileBaseName = defaultFileBase, pageFormat = _state.value.draft.pageFormat)
+        val base = _state.value.defaultFileBase
+        val fresh = Draft(limit = keepLimit, fileBaseName = base, pageFormat = _state.value.draft.pageFormat)
         viewModelScope.launch(Dispatchers.IO) {
             files.deleteDraft()
             store.save(fresh)
@@ -466,7 +491,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val (custom, customText) = customLimitFields(keepLimit)
         _state.value = UiState(
             draft = fresh, screen = Screen.START, library = _state.value.library,
-            customLimitSelected = custom, customLimitText = customText, defaultFileBase = defaultFileBase,
+            customLimitSelected = custom, customLimitText = customText, defaultFileBase = base,
         )
     }
 

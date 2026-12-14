@@ -1,5 +1,7 @@
 package de.passtinsportal.app.ui
 
+import android.content.Context
+import android.content.res.Configuration
 import android.content.res.Resources
 import android.icu.text.ListFormatter
 import androidx.compose.runtime.Composable
@@ -7,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import de.passtinsportal.app.R
+import de.passtinsportal.core.FileNames
 import de.passtinsportal.core.SizeFormat
 import de.passtinsportal.core.SizeLimit
 import java.text.DateFormat
@@ -81,6 +84,19 @@ class Texts(private val res: Resources, val locale: Locale) {
     /** Standard-Dateiname ohne Endung („Unterlagen"). */
     val defaultFileBase: String get() = res.getString(R.string.default_file_name)
 }
+
+/** Sprachen der App, wie in res/xml/locales_config.xml (ein Test prüft, dass beide Listen gleich sind). */
+val APP_LANGUAGE_TAGS = listOf("en", "de", "es", "fr", "it", "nl", "pl", "pt-BR", "tr", "id")
+
+/**
+ * Vorgabe-Dateinamen aller App-Sprachen („Unterlagen", „Documents", „Documentos" …). Ein Entwurf mit
+ * einem dieser Namen hat keinen selbst gewählten Namen und folgt deshalb der aktuellen Sprache.
+ */
+fun defaultFileBasesOfAllLanguages(context: Context): Set<String> =
+    APP_LANGUAGE_TAGS.mapTo(mutableSetOf(FileNames.DEFAULT_BASE)) { tag ->
+        val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
+        context.createConfigurationContext(config).resources.getString(R.string.default_file_name)
+    }
 
 /** [Texts] für die aktuelle Sprache; ändert sich mit der Konfiguration. */
 @Composable

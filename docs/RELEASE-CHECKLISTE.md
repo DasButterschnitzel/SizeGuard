@@ -259,6 +259,12 @@ Stand der Recherche: 13.12.2026, angepasst an Version 1.0.0 am 14.12.2026. Die R
 - [x] Lint: 0 Fehler, 0 Warnungen (14.12.2026). Drei bewusste Ausnahmen stehen mit Begründung in `app/lint.xml`
   (targetSdk 36, Ordner `mipmap-anydpi-v26`, Indonesisch `id`/`in`).
 - [ ] Auf Android 13+ prüfen: Erscheint Indonesisch unter Einstellungen → Apps → Sizeguard → Sprache?
+- [x] Sprach-Aufteilung im Bundle abgeschaltet (`bundle { language { enableSplit = false } }`), damit eine pro App
+  gewählte Sprache auch dann vollständig da ist, wenn sie nicht die Gerätesprache ist (Testbericht, Runde 8).
+- [ ] Im geschlossenen Test (Play-Build) auf einem Handy mit anderer Systemsprache Sizeguard auf eine andere
+  Sprache stellen: Sind alle Texte übersetzt?
+- [ ] Dort auf Deutsch einen Entwurf anfangen, dann die Sprache der App auf Englisch stellen: Steht im Feld
+  „File name“ jetzt „Documents“? Ein selbst eingetippter Name muss stehen bleiben (Testbericht, Runde 8).
 - [x] „Problem melden“ (1.0.0): freiwillige E-Mail an den Support über die Mail-App, mit Vorschau und Abwahl der
   technischen Angaben. Fehlerbericht nach Absturz lokal, höchstens 30 Tage. Keine `INTERNET`-Berechtigung.
   10 Robolectric-Tests (`SupportTest`). Details: [DATENSCHUTZ-TECHNIK.md](DATENSCHUTZ-TECHNIK.md#2a-problem-melden-support-per-mail-app-ab-100).

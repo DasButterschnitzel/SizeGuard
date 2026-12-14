@@ -142,6 +142,11 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
 
     BackHandler(enabled = state.screen !in setOf(Screen.START, Screen.PAGES)) { vm.onBack() }
 
+    // Sprache während der Laufzeit gewechselt: Der Vorgabe-Dateiname („Unterlagen" → „Documents")
+    // zieht mit, selbst gewählte Namen bleiben.
+    val defaultFileBase = rememberTexts().defaultFileBase
+    LaunchedEffect(defaultFileBase) { vm.onDefaultFileBaseChanged(defaultFileBase) }
+
     // „Problem melden": E-Mail in der Mail-App der Person vorbereiten. Gesendet wird nur dort.
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"

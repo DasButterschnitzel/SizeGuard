@@ -47,6 +47,7 @@ import de.passtinsportal.app.ui.screens.SplitResultScreen
 import de.passtinsportal.app.ui.screens.StartScreen
 import de.passtinsportal.app.ui.screens.TooLargeScreen
 import de.passtinsportal.app.ui.theme.PasstInsPortalTheme
+import de.passtinsportal.core.FileNames
 import de.passtinsportal.core.ExportProgress
 import de.passtinsportal.core.ExportResult
 import de.passtinsportal.core.ImageFormat
@@ -109,11 +110,17 @@ class LaengenTest {
     private fun pdf(name: String, bytes: Long): File =
         File(tmp.root, name).also { f -> f.parentFile!!.mkdirs(); RandomAccessFile(f, "rw").use { it.setLength(bytes) } }
 
-    /** Bildschirme in der Reihenfolge, wie man sie in der App sieht. */
-    private fun screens(): List<Pair<String, @Composable () -> Unit>> {
-        val one = pdf("a/Unterlagen.pdf", 4_731_531)
-        val partA = pdf("b/Unterlagen (Teil 1 von 2).pdf", 890_901)
-        val partB = pdf("b/Unterlagen (Teil 2 von 2).pdf", 888_709)
+    /**
+     * Bildschirme in der Reihenfolge, wie man sie in der App sieht. Die Dateinamen entstehen wie in der
+     * App aus dem Vorgabenamen der jeweiligen Sprache („Documents.pdf", „Documentos (parte 1 de 2).pdf" …).
+     */
+    private fun screens(tag: String): List<Pair<String, @Composable () -> Unit>> {
+        val res = resources(Locale.forLanguageTag(tag))
+        val base = res.getString(R.string.default_file_name)
+        fun part(n: Int) = FileNames.sanitize(res.getString(R.string.part_file_name, base, n, 2), base)
+        val one = pdf("$tag/a/$base.pdf", 4_731_531)
+        val partA = pdf("$tag/b/${part(1)}", 890_901)
+        val partB = pdf("$tag/b/${part(2)}", 888_709)
         val saved = listOf(
             SavedPdf("a", one, 7, SizeLimit.megabytes(5).limitBytes, 1_797_099_420_000L),
             SavedPdf("b", partA, 5, SizeLimit.megabytes(1).limitBytes, 1_797_099_000_000L),
@@ -141,7 +148,7 @@ class LaengenTest {
             "limit" to {
                 SettingsScreen(
                     pageCount = 7, limit = SizeLimit.DEFAULT, customSelected = true, customText = "3,5", customError = true,
-                    fileBaseName = "Unterlagen", onBack = {}, onPreset = {}, onCustom = {}, onCustomText = {},
+                    fileBaseName = base, onBack = {}, onPreset = {}, onCustom = {}, onCustomText = {},
                     onFileName = {}, onCreate = {}, pageFormat = PageFormat.FIT, onPageFormat = {},
                 )
             },
@@ -190,7 +197,7 @@ class LaengenTest {
                 SupportScreen(
                     SupportDraft(
                         SupportReport.details(
-                            DeviceInfo("1.0.0", 3, "release", "15", 35, "Google Pixel 8", "de-DE", 51_234, 256),
+                            DeviceInfo("1.0.0", 3, "release", "15", 35, "Google Pixel 8", tag, 51_234, 256),
                             listOf("0:12 import: items=7 pages=7 fromPdf=0 problems=[]", "1:03 export ok: pages=7 bytes=4731531 levels=[3, 2, 3] ms=4700"),
                             null,
                         ),
@@ -270,14 +277,13 @@ class LaengenTest {
         ) { content() }
     }
 
-    private fun string(locale: Locale, id: Int): String {
-        val config = Configuration(app.resources.configuration).apply { setLocale(locale) }
-        return app.createConfigurationContext(config).resources.getString(id)
-    }
+    private fun resources(locale: Locale) =
+        app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(locale) }).resources
+
+    private fun string(locale: Locale, id: Int): String = resources(locale).getString(id)
 
     @Test
     fun `alle Sprachen bei 200 Prozent Schrift - nichts abgeschnitten, kein Umbruch mitten im Wort`() {
-        val list = screens()
         compose.setContent {
             PasstInsPortalTheme {
                 Localized(currentLocale) { current?.second?.invoke() }
@@ -290,7 +296,7 @@ class LaengenTest {
             val locale = Locale.forLanguageTag(tag)
             // Wie auf dem Gerät: Die Silbentrennung richtet sich nach der Sprache des Systems.
             Locale.setDefault(locale)
-            for (screen in list) {
+            for (screen in screens(tag)) {
                 compose.runOnIdle { currentLocale = locale; current = screen }
                 compose.waitForIdle()
                 if (screen.first.startsWith("zuschnitt")) {

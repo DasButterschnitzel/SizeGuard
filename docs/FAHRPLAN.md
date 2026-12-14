@@ -72,6 +72,8 @@ ist der erste echte Test.
   - „Meine PDFs“: nach einem Neustart noch da?
 - [ ] „Problem melden“ (unter „Datenschutz & Info“) bis zur fertigen E-Mail in Gmail öffnen. Stehen Empfänger,
   Betreff und Angaben drin? **Abschicken erst nach Phase 1**, sonst kommt die E-Mail als unzustellbar zurück.
+- [ ] Sprache prüfen (Android 13+: Einstellungen → Apps → Sizeguard → Sprache → English): Steht unter „File
+  name“ jetzt „Documents“ statt „Unterlagen“? Danach wieder Deutsch einstellen.
 - [ ] Im Flugmodus wiederholen.
 - [ ] Alles, was hakt oder komisch aussieht, notieren (Screenshot reicht) und mir schicken. **Ich** behebe es und
   baue eine neue Test-APK.

@@ -216,6 +216,31 @@ Der E-Mail-Betreff beginnt in jeder Sprache mit „Sizeguard “. Darauf kann ei
   Übersetzung, siehe Testbericht, Runde 7. Nach dem Umbau: 0 Befunde.
 - Lange Titel wie „Informar de un problema“ stehen bei 200 % Schrift auf zwei Zeilen, aber vollständig.
 
+## Nachtrag (14.12.2026): Vorgeschlagener Dateiname je Sprache
+
+Der vorgeschlagene Dateiname war schon in allen 10 Sprachen übersetzt (`default_file_name`, z. B. „Documents“,
+„Documentos“, „Dokumenty“, „Belgeler“, „Dokumen“). Trotzdem stand an zwei Stellen „Unterlagen“:
+
+1. **In der App:** Ein Entwurf merkt sich seinen Namen. Wer auf Deutsch begann und danach die Sprache umstellte (die
+   Sprache der App unter Android → Apps → Sizeguard → Sprache, oder die Systemsprache), behielt „Unterlagen.pdf“.
+   Jetzt folgt ein Vorgabename der aktuellen Sprache. Ein selbst gewählter Name bleibt, wie er ist.
+   „Neu beginnen“ nimmt immer den Vorschlag der aktuellen Sprache.
+2. **Im `LaengenTest`:** Die Testdaten für „Meine PDFs“, Ergebnis, Aufteilen und das Limit-Formular hießen in allen
+   Sprachen „Unterlagen“. Jetzt entstehen sie wie in der App aus `default_file_name` und `part_file_name`
+   („Documents (partie 1 sur 2).pdf“, „Dokumen (Bagian 1 dari 2).pdf“ …).
+
+Mit den echten Namen fand der Längentest 4 neue Befunde in fr und id: In „Meine PDFs“ war der Dateiname bei 200 %
+Schrift auf 2 Zeilen begrenzt, sodass ausgerechnet „sur 2).pdf“ bzw. „dari 2).pdf“ wegfiel. Der Name steht jetzt
+ganz da. Danach: 0 Befunde. Kein Text in `strings.xml` wurde geändert.
+
+Dabei fiel auch auf: Das Release-Bundle wurde von Play bisher nach Sprachen aufgeteilt. Wer Sizeguard auf eine
+andere Sprache als die des Handys stellt, hätte dann unvollständige Texte gesehen. Die Aufteilung ist jetzt aus,
+alle 10 Sprachen kommen immer mit (Testbericht, Runde 8).
+
+Ein Grenzfall bleibt: Wer „Unterlagen“ von Hand als eigenen Namen eintippt, bekommt nach einem Sprachwechsel
+trotzdem den Vorschlag der neuen Sprache. Die App kann einen eingetippten Vorgabenamen nicht vom Vorschlag
+unterscheiden.
+
 ## Was nicht geprüft ist
 
 - Keine Prüfung auf einem echten Gerät und kein TalkBack mit echter Sprachausgabe in den übersetzten Sprachen. Die 200-%-Schrift prüft `LaengenTest` in Robolectric mit Androids echter Textbibliothek, aber ohne Herstellerschriften und ohne vergrößerte Anzeige.

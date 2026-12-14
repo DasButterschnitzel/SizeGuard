@@ -85,7 +85,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
 import de.passtinsportal.app.data.SavedPdf
@@ -346,12 +345,12 @@ private fun LibraryItem(
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                // Ganz zeigen, nicht kürzen: Bei großer Schrift fiele sonst genau „(Teil 2 von 2)" weg, und
+                // am Namen erkennt man, welche Datei ins Portal gehört.
                 Text(
                     entry.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     stringResource(R.string.library_item_meta, texts.size(entry.sizeBytes), texts.pages(entry.pageCount)),

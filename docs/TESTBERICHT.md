@@ -19,17 +19,21 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 157 von 157 bestanden. Davon laufen 57 im Kern (JVM) und 100 in der App
+**Ergebnis aller automatischen Tests:** 162 von 162 bestanden. Davon laufen 58 im Kern (JVM) und 104 in der App
 (Robolectric). Die Zahlen stammen aus den JUnit-Ergebnisdateien: 0 Fehler, 0 übersprungen.
 
-- Letzter Lauf (Version 1.0.0): 14.12.2026, 16:12–16:18 UTC.
+- Letzter Lauf (Version 1.0.0, Runde 8): 14.12.2026, 16:37–16:41 UTC.
   - Befehl: `./gradlew --offline :app:lintDebug :core:test --rerun :app:testDebugUnitTest --rerun :app:assembleDebug
     :app:assembleQa :app:bundleRelease`.
-  - Dauer 5:36 min, Exit-Code 0, Lint „No issues found“, `LaengenTest` „keine Befunde“.
-  - Lint, alle Tests, Debug-APK, Test-APK und Release-Bundle liefen in einem Durchgang. Die Dateien in `dist/`
-    stammen aus genau diesem Lauf.
-- Gegenüber 0.2.0 (147 Tests) kamen 10 App-Tests dazu (`SupportTest`), siehe „Problem melden und Politur
-  (Runde 7)“.
+  - Dauer 3:31 min, Exit-Code 0, Lint „No issues found“, `LaengenTest` „keine Befunde“.
+  - Lint, alle Tests und das Release-Bundle liefen in diesem Durchgang. Debug- und Test-APK hat Gradle unverändert
+    aus dem Lauf davor übernommen (16:30–16:36 UTC, ebenfalls grün, gleicher Code). Zwischen beiden Läufen änderte
+    sich nur die Bundle-Einstellung für Sprachen, und die betrifft die APKs nicht. Die Dateien in `dist/` stammen aus
+    diesen beiden Läufen.
+- Gegenüber dem ersten 1.0.0-Stand (157 Tests) kamen 5 Tests dazu: 1 im Kern (`FileNamesTest`) und 4 in der App
+  (`DateinameSpracheTest`), siehe „Dateiname je Sprache (Runde 8)“.
+- Der erste 1.0.0-Stand hatte gegenüber 0.2.0 (147 Tests) 10 App-Tests mehr (`SupportTest`), siehe „Problem melden
+  und Politur (Runde 7)“.
 - Davor gab es in Runde 7 zwei vollständige Läufe:
   - Einer wurde abgebrochen, weil beim Gegenlesen zwei Fehler auffielen.
   - Einer war grün, Lint meldete aber 2 neue Hinweise (`UsableSpace`, `UseKtx`) im Support-Code. Beide sind
@@ -442,11 +446,60 @@ Handler.
 
 Siehe Abschnitt 6.
 
+### Dateiname je Sprache (Runde 8, 14.12.2026, Version 1.0.0)
+
+Anlass: In allen Längentest-Bildern stand „Unterlagen.pdf“, auch auf Englisch oder Französisch.
+
+- **Ursache 1, im Test:** Die Testdaten im `LaengenTest` hatten den deutschen Namen fest eingetragen. Die App selbst
+  schlägt in jeder Sprache ihren eigenen Namen vor (`default_file_name`, geprüft in `LocalizationTest`).
+- **Ursache 2, echter Fehler in der App:** Ein Entwurf speichert seinen Namen. Wer auf Deutsch begann und dann die
+  Sprache umstellte, behielt „Unterlagen.pdf“. Der Fehler steckte schon in 0.1.0.
+
+Behoben:
+
+- Ein gespeicherter Name, der der Vorschlag irgendeiner App-Sprache ist („Unterlagen“, „Documents“, „Belgeler“ …),
+  wird beim Start und beim Sprachwechsel zum Vorschlag der aktuellen Sprache. Selbst gewählte Namen bleiben.
+  „Neu beginnen“ nimmt den Vorschlag der aktuellen Sprache.
+- Der `LaengenTest` baut die Dateinamen je Sprache wie die App aus `default_file_name` und `part_file_name`.
+
+| Geprüft | Wie | Ergebnis |
+|---|---|---|
+| Regel: Vorschlag einer anderen Sprache → Vorschlag der aktuellen Sprache; eigener Name, auch mit „Unterlagen“ darin, bleibt | `FileNamesTest` (Kern) | ✅ |
+| Entwurf „Unterlagen“ gespeichert, App startet auf Englisch → „Documents.pdf“, auch im Eingabefeld | `DateinameSpracheTest` mit echter `MainActivity` | ✅ |
+| Entwurf „Mietvertrag 2026“ bleibt auf Englisch unverändert, auch in der gespeicherten Datei | `DateinameSpracheTest` | ✅ |
+| Sprachwechsel bei laufender App (de → es → tr, Activity wird neu aufgebaut, ViewModel bleibt): „Unterlagen“ → „Documentos“, gespeichert; „Nebenkosten“ bleibt; „Neu beginnen“ → „Belgeler.pdf“ | `DateinameSpracheTest` | ✅ |
+| Sprachliste im Code = `locales_config.xml` | `DateinameSpracheTest` | ✅ |
+| Gegenprobe: Mit abgeschalteter Regel schlagen genau die zwei Sprachwechsel-Tests fehl („expected Documents.pdf but was Unterlagen.pdf“) | Lauf mit absichtlich kaputter Regel, danach zurückgesetzt | ✅ Tests erkennen den Fehler |
+
+**Fehler, die diese Runde gefunden hat (behoben):**
+
+1. **Dateiname in „Meine PDFs“ abgeschnitten.** Mit den echten Namen fand der `LaengenTest` 4 Befunde in fr und id.
+   Der Dateiname war auf 2 Zeilen begrenzt, und bei 200 % Schrift fiel genau „sur 2).pdf“ bzw. „dari 2).pdf“ weg,
+   also die Angabe, welcher Teil es ist. Der Name steht jetzt in voller Länge. Danach: 0 Befunde.
+2. **Sprache pro App im Play-Build.** Lint meldete beim ersten Lauf dieser Runde einen neuen Hinweis
+   (`AppBundleLocaleChanges`). Ein App-Bundle wird von Play normalerweise nach Sprachen aufgeteilt, und aufs Handy
+   kommen nur die Gerätesprachen. Stellt jemand auf einem deutschen Handy Sizeguard unter Android 13+ auf
+   Indonesisch, fehlten dann die indonesischen Texte. Die Android-Dokumentation nennt dafür zwei Wege:
+   Sprach-Aufteilung abschalten oder Sprachen über Play Core nachladen.
+   Gewählt: `bundle { language { enableSplit = false } }`. Alle 10 Sprachen stecken jetzt im Basis-APK, das Play
+   ausliefert. Das Bundle selbst ist fast gleich groß (+4 Bytes), denn es enthielt schon immer alle Sprachen; erst
+   Play teilt beim Ausliefern auf. Obergrenze für den Mehrbedarf: Die ganze Ressourcentabelle mit allen Sprachen
+   (`base/resources.pb`) ist im Bundle gepackt 84.287 Bytes groß. Den echten Download aus Play misst erst der
+   geschlossene Test. Geprüft in der `BundleConfig.pb` des Bundles: Sprache ist als „nicht aufteilen“ eingetragen.
+   Vorher stand dort nichts, also galt die Aufteilung nach Sprache. Lint danach: „No issues found“. Der Fehler
+   steckte seit 0.1.0 im Bundle; die APKs in `dist/` waren nie betroffen, sie enthalten immer alle Sprachen.
+
+**Nicht getestet:** Den Sprachwechsel stellt Robolectric mit einer neuen Konfiguration und einem Neuaufbau der
+Activity nach. Ob ein echtes Android 13+ beim Umstellen der App-Sprache genau so vorgeht, ist auf keinem Gerät
+geprüft (Abschnitt 6, Punkt 27). Ob die Sprachen aus einem über Play installierten Bundle vollständig ankommen,
+lässt sich erst im geschlossenen Test prüfen (Punkt 28).
+
 ### Mehrsprachigkeit (10 Sprachen)
 
 | Geprüft | Wie | Ergebnis |
 |---|---|---|
 | Alle 10 Sprachen laden ihre eigenen Texte | `LocalizationTest`: Dateiname je Sprache, Rückfall auf Englisch (z. B. Russisch) | ✅ |
+| Ein bestehender Entwurf übernimmt den Dateinamen der neuen Sprache, eigene Namen bleiben | `DateinameSpracheTest`, siehe Runde 8 | ✅ |
 | Indonesisch: Das Gerät meldet `id`, Android sucht im Ordner `values-in` | `LocalizationTest`: „4,7 MB · di bawah 5 MB · 7 halaman“, „4.731.531 byte“, „1 halaman“ wie „7 halaman“ | ✅ |
 | Zahlen-, Listen- und Pluralformate | `LocalizationTest`: en „4.7 MB · under 5 MB · 7 pages“, de „4,7 MB · unter 5 MB · 7 Seiten“, fr „4,7 Mo · moins de 5 Mo“, pl 1 strona / 2 strony / 5 stron / 22 strony | ✅ |
 | Englische Oberfläche als Bild | `WerbeRohbildschirmeEnTest`: 7 Bildschirme mit englischen Texten; prüft „Sizeguard“ und „4.7 MB“ (Punkt als Dezimaltrenner) | ✅, Sichtprüfung der Bilder |
@@ -557,6 +610,12 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     beim nächsten Start?
 26. **`tools/retrace.sh`** mit dem Bericht eines echten Absturzes aus dem R8-Build. Geprüft ist nur ein von Hand
     gebauter Stacktrace (Runde 7).
+27. **Sprache umstellen auf einem echten Gerät** (Android 13+: Einstellungen → Apps → Sizeguard → Sprache, und die
+    Systemsprache): Wechselt der vorgeschlagene Dateiname eines angefangenen Entwurfs mit, und bleibt ein eigener
+    Name stehen? Geprüft ist nur der in Robolectric nachgestellte Wechsel (Runde 8).
+28. **Sprache pro App mit dem Play-Build:** Nach der Installation über den geschlossenen Test auf einem Handy mit
+    anderer Systemsprache Sizeguard auf Indonesisch (oder eine andere Sprache) stellen. Stehen alle Texte in dieser
+    Sprache da? Geprüft ist nur der Eintrag in der Bundle-Konfiguration, nicht das, was Play ausliefert.
 
 ## 7. Weitere offene Punkte
 
@@ -565,8 +624,10 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
 - **Store-Motiv 1 zeigt den echten Messwert.** Der Lauf mit den 7 Testfotos ergab 4,7 MB (4.731.531 B). Diesen Wert
   zeigen jetzt Motiv 1, „Meine PDFs“ (erster Eintrag), die Werbebilder und das Promo-Video. Der frühere Beispielwert
   4,6 MB aus dem Auftrag kommt nicht mehr vor.
-- **Lint (14.12.2026, 16:18 UTC, Version 1.0.0):** „No issues found“, 0 Fehler und 0 Warnungen. Die
+- **Lint (14.12.2026, 16:41 UTC, Version 1.0.0):** „No issues found“, 0 Fehler und 0 Warnungen. Die
   Ausnahme `UsableSpace` gilt nur für `DeviceInfo.of` und ist im Code begründet.
+  - Runde 8: Der Hinweis `AppBundleLocaleChanges` ist nicht abgeschaltet, sondern behoben (Sprach-Aufteilung im
+    Bundle aus, siehe Runde 8).
   - Behoben: `UseKtx` (`createBitmap`/`scale` aus androidx.core), der unbenutzte Text `crop_action` ist aus allen
     10 Sprachen entfernt, und der Lint-Fehler `PermissionImpliesUnsupportedChromeOsHardware` ist erledigt (Kamera als
     „nicht nötig“ markiert).
@@ -580,10 +641,10 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
   - Frühere Runden: In Runde 5 meldete der erste Lint-Lauf 1 Fehler im neuen `LaengenTest`
     (`LocalContextConfigurationRead`). Er ist behoben. Dazu kamen 4 Hinweise `Typos` zu tr „kağıt“. Die App schreibt
     bewusst „kağıt“ wie Android, deshalb ist der Hinweis für diese 4 Texte mit Kommentar abgeschaltet.
-- **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026, 16:18 UTC, Version 1.0.0, versionCode 3):**
+- **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026, 16:41 UTC, Version 1.0.0, versionCode 3):**
   - Test-APK `media.butterweich.sizeguard.test` (1.0.0-test), Debug-APK `media.butterweich.sizeguard.debug`
     (1.0.0-debug), Release-Bundle `media.butterweich.sizeguard`;
-  - Größen: Test-APK 1.666.900 B, Debug-APK 13.619.578 B, Bundle 4.079.926 B (unsigniert);
+  - Größen: Test-APK 1.666.900 B, Debug-APK 13.900.209 B, Bundle 4.082.669 B (unsigniert);
   - minSdk 26, targetSdk 36, Name „Sizeguard“, Sprachen de, es, fr, in, it, nl, pl, pt-BR, tr und Englisch als
     Standard;
   - keine Internet- und keine Kamera-Berechtigung. Die einzige Berechtigung ist die interne
