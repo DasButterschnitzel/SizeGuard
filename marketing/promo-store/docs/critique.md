@@ -96,3 +96,14 @@ reicht von 1 bis 10. Grundlage jeder Runde sind:
    ein englisches Muster-Dokument besser. Es müsste dafür neu als Testdatensatz angelegt werden.
 3. Der Satz in der Atempause („The app deliberately doesn't make the images any smaller …“) ist auf kleinen Handys
    knapp lesbar. Größer ginge nur mit einem eigenen Ausschnitt in zwei Zeilen.
+
+## Abnahme der fertigen Datei (`video/Sizeguard-Store-Video-16x9.mp4`)
+
+| Prüfung | Ergebnis |
+|---|---|
+| ffprobe | 1920 × 1080, 60 fps, yuv420p, H.264, AAC 48 kHz Stereo, 35,52 s |
+| ebur128 | −14,0 LUFS integriert, True Peak −1,9 dBFS |
+| Einzelbilder aus der kodierten Datei | bei 8,2 s (Zuschnitt mit Eckringen) und 17,2 s (Lupe über der echten Seite) sauber |
+| Vorschaubild (34 s) | Endkarte, liegt als `video/Sizeguard-Store-Video-16x9-Poster.png` im Repository |
+
+Das MP4 liegt wegen der Artlist-Musik nicht im Repository.
