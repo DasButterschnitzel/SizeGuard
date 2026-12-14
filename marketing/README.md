@@ -25,11 +25,9 @@ Quellen und Ergebnisse für Werbebilder und das Promo-Video.
   Shotlist: `promo-intl/docs/shotlist.md`, Prüfrunden: `promo-intl/docs/critique.md`.
 - `video/` – fertige Videos, 60 fps, H.264/AAC, −14 LUFS:
   - `Sizeguard-Store-Video-16x9.mp4` (1920×1080, 35,5 s) – **das Video für den Play-Store-Eintrag**, für alle
-    Sprachen. Wie die kurze Fassung ist es **nicht im Repository** (Artlist-Musik, öffentliches Repository). Das
-    Vorschaubild liegt im Repository;
+    Sprachen. Mit Artlist-Musik, liegt im Repository;
   - `Sizeguard-Store-Video-INTL-16x9.mp4` (1920×1080, 22 s) – kurze Fassung ohne Sätze, für alle
-    Sprachen. **Nicht im Repository**, weil es Artlist-Musik enthält und das Repository öffentlich ist. Es wird lokal
-    erzeugt (siehe unten) und wurde der Inhaberin bzw. dem Inhaber direkt übergeben. Das Vorschaubild liegt im Repository;
+    Sprachen. Mit Artlist-Musik, liegt im Repository;
   - `Sizeguard-Promo-DE-9x16.mp4` (1080×1920, 20 s), deutsche Fassung für Reels, Shorts und TikTok;
   - `Sizeguard-Promo-DE-16x9.mp4` (1920×1080, 20 s), deutsche Fassung für YouTube-Werbung (mit Preis und deutschem Claim);
   - dazu je ein Vorschaubild (`…-Poster.png`).
@@ -91,10 +89,16 @@ sie nach `video/` kopiert:
 
 ## Musik und Klang im Store-Video
 
-Alle Aufnahmen stammen aus dem Artlist-Katalog und sind fertige Werke. Nichts davon ist generiert. Die Rohdateien
-und alle daraus erzeugten Tonspuren (`audio/artlist/`, `audio/music.wav`, `sfx.wav`, `mix.wav`) liegen **nicht** im
-Repository. Ein öffentliches Repository würde sie an alle weitergeben. Stock-Lizenzen erlauben das für Rohdateien
-in der Regel nicht. Die genauen Artlist-Bedingungen sind ungeprüft, siehe unten.
+Alle Aufnahmen stammen aus dem Artlist-Katalog und sind fertige Werke. Nichts davon ist generiert.
+
+Die fertigen Store-Videos mit dieser Musik liegen auf Wunsch der Inhaberin bzw. des Inhabers im öffentlichen
+Repository.
+
+Die Rohdateien und alle daraus erzeugten Tonspuren liegen dagegen **nicht** im Repository: `audio/artlist/`,
+`audio/music.wav`, `sfx.wav` und `mix.wav`. Ein öffentliches Repository würde die Einzelaufnahmen an alle
+weitergeben, und Stock-Lizenzen erlauben das für Rohdateien in der Regel nicht.
+
+Die genauen Artlist-Bedingungen sind ungeprüft, siehe unten.
 
 | Datei in `promo-intl/audio/artlist/` (von `promo-store` mitgenutzt) | Titel | Urheber |
 |---|---|---|

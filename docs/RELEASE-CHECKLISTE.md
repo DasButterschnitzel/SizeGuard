@@ -160,8 +160,8 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   - Ton: Song „Fresh Start“ (epshy) und 13 Soundeffekte, alle aus dem Artlist-Katalog. Die Liste steht in
     `marketing/README.md`.
   - Kurze Fassung ohne Sätze (22 s): `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4`.
-  - Beide MP4 liegen **nicht** im öffentlichen Repository, nur die Vorschaubilder. Sie wurden direkt übergeben und
-    lassen sich lokal neu erzeugen.
+  - Beide MP4 liegen mit der Artlist-Musik im öffentlichen Repository, auf Wunsch der Inhaberin bzw. des Inhabers.
+    Die Artlist-Rohdateien und Tonspuren liegen nicht darin.
   - Das Video gehört nicht ins AAB. Im Store-Eintrag steht nur ein YouTube-Link.
 - [ ] **Artlist-Lizenz prüfen, bevor das Video online geht** **[prüfen]**:
   - Deckt das Abo, über das die Dateien geladen wurden, YouTube und Werbung für eine verkaufte App ab?

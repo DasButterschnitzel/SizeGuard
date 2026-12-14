@@ -106,4 +106,5 @@ reicht von 1 bis 10. Grundlage jeder Runde sind:
 | Einzelbilder aus der kodierten Datei | bei 8,2 s (Zuschnitt mit Eckringen) und 17,2 s (Lupe über der echten Seite) sauber |
 | Vorschaubild (34 s) | Endkarte, liegt als `video/Sizeguard-Store-Video-16x9-Poster.png` im Repository |
 
-Das MP4 liegt wegen der Artlist-Musik nicht im Repository.
+Das MP4 liegt mit der Artlist-Musik im Repository (auf Wunsch der Inhaberin bzw. des Inhabers). Die Artlist-Rohdateien
+und Tonspuren liegen nicht darin.

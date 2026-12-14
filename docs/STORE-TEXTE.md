@@ -95,7 +95,7 @@ Nicht verwenden:
 
 Für alle Sprachen gibt es ein Video: `marketing/video/Sizeguard-Store-Video-16x9.mp4`.
 - 35,5 s, 16:9.
-- Musik und Geräusche aus dem Artlist-Katalog. Die Datei liegt wegen der Lizenz nicht im öffentlichen Repository.
+- Musik und Geräusche aus dem Artlist-Katalog. Die Datei liegt mit der Musik im Repository.
 - Es zeigt die App in Benutzung auf echten Bildschirmen, dazu Anwendungsfälle und Vorteile.
 - Die kurzen Zeilen sind Englisch, weil Englisch die Standardsprache des Eintrags ist.
 
