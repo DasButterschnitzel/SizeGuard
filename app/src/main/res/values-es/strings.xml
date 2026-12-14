@@ -144,9 +144,9 @@
     <string name="too_large_text">Incluso con la calidad más baja que aún se lee bien, el PDF ocupa como mínimo %1$s. El máximo permitido es %2$s.</string>
     <string name="too_large_options">Qué puedes hacer:</string>
     <string name="too_large_option_limit">Si el portal permite más: crear con %1$s</string>
-    <string name="too_large_option_split">Menos páginas por archivo, por ejemplo, %1$s. Para ello, quita páginas y crea varios PDF, uno tras otro.</string>
+    <string name="too_large_option_split">Dividir en varios PDF, cada uno dentro del límite: %1$s.</string>
     <!-- %1$s es page_single (“página 7”), por eso va con artículo. -->
-    <string name="too_large_single">La %1$s por sí sola ya es demasiado grande para este límite. Puede ayudar una foto con menos margen alrededor o un límite más alto.</string>
+    <string name="too_large_single">La %1$s por sí sola ya es demasiado grande para este límite. Puede ayudar recortar la foto a los bordes del papel o elegir un límite más alto.</string>
     <string name="too_large_no_lower">La aplicación evita a propósito reducir más las imágenes para que el texto siga siendo legible.</string>
     <string name="change_limit">Cambiar límite</string>
 
@@ -185,7 +185,10 @@
     <string name="privacy_rights_heading">Tus derechos y contacto</string>
     <string name="privacy_rights">La aplicación en sí no nos transmite ningún dato. Para preguntas sobre protección de datos, consulta “Responsable del tratamiento”. Además, puedes presentar una reclamación ante una autoridad de control de protección de datos. [Antes de la publicación: encargar una revisión jurídica y completar.]</string>
     <string name="privacy_controller_heading">Responsable del tratamiento</string>
-    <string name="privacy_controller">[Completar antes de la publicación: nombre, dirección, correo electrónico]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Añadir calle, número y código postal]
+Dreieich, Alemania
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Actualizado: diciembre de 2026</string>
     <string name="about_heading">Acerca de la aplicación</string>
     <string name="about_version">Versión %1$s</string>
@@ -194,4 +197,59 @@
     <string name="licenses_intro">Esta aplicación usa las siguientes bibliotecas de código abierto, publicadas bajo la Apache License 2.0:</string>
     <string name="licenses_show">Mostrar texto de la licencia</string>
     <string name="licenses_hide">Ocultar texto de la licencia</string>
+    <!-- Formato de página -->
+    <string name="page_format_title">Tamaño de página</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">Carta (EE. UU.)</string>
+    <string name="page_format_fit">Igual que la foto (sin márgenes)</string>
+    <string name="page_format_hint">Con A4 y Carta, cada foto cabe completa en la página. No se corta nada.</string>
+
+    <!-- Recortar -->
+    <string name="crop_page">Recortar página %1$d</string>
+    <string name="crop_action">Recortar</string>
+    <string name="crop_hint">Arrastra las cuatro esquinas hasta las esquinas del papel. La página se enderezará.</string>
+    <string name="crop_detected">Se encontraron los bordes del papel. Revisa las esquinas.</string>
+    <string name="crop_not_detected">No se encontraron bordes claros del papel. Arrastra las esquinas manualmente.</string>
+    <string name="crop_invalid">Las esquinas deben formar una figura de cuatro lados sin líneas que se crucen.</string>
+    <string name="crop_detect">Buscar bordes</string>
+    <string name="crop_whole">Foto completa</string>
+    <string name="crop_apply">Aplicar</string>
+    <string name="crop_load_failed">No se puede abrir esta foto para recortarla.</string>
+    <string name="page_cropped">Recortada</string>
+    <string name="auto_crop_all">Recortar todas las páginas automáticamente</string>
+    <string name="auto_crop_running">Buscando los bordes del papel…</string>
+    <plurals name="auto_crop_done">
+        <item quantity="one">%1$d de %2$d página recortada. Toca una página para revisarla.</item>
+        <item quantity="other">%1$d de %2$d páginas recortadas. Toca una página para revisarla.</item>
+        <item quantity="many">%1$d de %2$d páginas recortadas. Toca una página para revisarla.</item>
+    </plurals>
+    <string name="auto_crop_none">No se encontraron bordes claros del papel. Las páginas se quedan como estaban.</string>
+
+    <!-- Dividir -->
+    <plurals name="split_button">
+        <item quantity="one">Dividir en %1$d PDF de menos de %2$s</item>
+        <item quantity="other">Dividir en %1$d PDF de menos de %2$s cada uno</item>
+        <item quantity="many">Dividir en %1$d PDF de menos de %2$s cada uno</item>
+    </plurals>
+    <string name="exporting_part">Parte %1$d de %2$d</string>
+    <string name="part_file_name">%1$s (parte %2$d de %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d PDF listo</item>
+        <item quantity="other">%d PDF listos</item>
+        <item quantity="many">%d PDF listos</item>
+    </plurals>
+    <string name="split_result_line">Menos de %1$s cada uno · %2$s en total</string>
+    <string name="split_part_title">Parte %1$d</string>
+    <string name="split_hint">Sube los archivos uno tras otro. Si el portal solo acepta un archivo, necesitas un límite más alto.</string>
+    <string name="share_all">Compartir todos</string>
+    <string name="save_all">Guardar todos en una carpeta</string>
+    <plurals name="saved_all">
+        <item quantity="one">%d PDF guardado</item>
+        <item quantity="other">%d PDF guardados</item>
+        <item quantity="many">%d PDF guardados</item>
+    </plurals>
+    <string name="part_share">Compartir parte %1$d</string>
+    <string name="part_save">Guardar parte %1$d</string>
+    <string name="part_preview">Vista previa de la parte %1$d</string>
+    <string name="result_in_library_many">Ahora los PDF también están en “Mis PDF” (solo en este dispositivo).</string>
 </resources>

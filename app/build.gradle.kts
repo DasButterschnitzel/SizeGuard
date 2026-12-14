@@ -13,7 +13,9 @@ android {
 
     defaultConfig {
         // Achtung: applicationId ist nach der ersten Play-Veröffentlichung nicht mehr änderbar.
-        applicationId = "de.passtinsportal.app"
+        // Umgekehrte Domain des Anbieters (butterweich.media, dort liegen Website und Datenschutz) plus App-Name. Der Kotlin-Namensraum
+        // (namespace, Paket de.passtinsportal) ist davon unabhängig und bleibt bewusst unverändert.
+        applicationId = "media.butterweich.sizeguard"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -68,7 +70,7 @@ android {
     androidResources {
         // Nur die Sprachen mitliefern, in die die App übersetzt ist (Englisch = Standard in values/).
         // Bibliothekstexte anderer Sprachen bleiben draußen, sonst wäre die App halb übersetzt.
-        localeFilters += listOf("en", "de", "es", "fr", "it", "nl", "pl", "pt-rBR", "tr")
+        localeFilters += listOf("en", "de", "es", "fr", "it", "nl", "pl", "pt-rBR", "tr", "in")
     }
 
     testOptions {

@@ -73,6 +73,43 @@ class PdfWriterTest {
     }
 
     @Test
+    fun `US Letter und wie das Foto - richtige Seitengroesse, Vorhersage exakt`() {
+        val images = listOf(JpegBytes(jpeg(1000, 1414)), JpegBytes(jpeg(1600, 900)), JpegBytes(jpeg(777, 1333)))
+        for (format in PageFormat.entries) {
+            val file = tmp.newFile("f_$format.pdf")
+            val written = file.outputStream().use { PdfWriter.write(images, it, format) }
+            assertEquals(file.length(), written)
+            assertEquals(written, PdfWriter.predictSize(images.map { PdfWriter.ImageSpec(it.width, it.height, it.components, it.length) }, format))
+            val sizes = PdfInspect.pageSizes(file)
+            when (format) {
+                PageFormat.A4 -> assertEquals(841.89f, sizes[1].first, 0.01f)
+                PageFormat.LETTER -> {
+                    assertEquals(612f, sizes[0].first, 0.01f); assertEquals(792f, sizes[0].second, 0.01f)
+                    assertEquals(792f, sizes[1].first, 0.01f); assertEquals(612f, sizes[1].second, 0.01f)
+                }
+                PageFormat.FIT -> listOf(1000 to 1414, 1600 to 900, 777 to 1333).forEachIndexed { i, (w, h) ->
+                    // Seite hat das Seitenverhältnis des Fotos, lange Seite wie A4
+                    assertEquals(w.toFloat() / h, sizes[i].first / sizes[i].second, 0.002f)
+                    assertEquals(841.89f, maxOf(sizes[i].first, sizes[i].second), 0.01f)
+                    val p = PagePlacement.forImage(w, h, format)
+                    assertEquals(0.0, p.x, 0.0); assertEquals(p.pageWidth, p.width, 0.0)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Seitenformat-Vorgabe nach Region`() {
+        assertEquals(PageFormat.LETTER, PageFormat.defaultFor("US"))
+        assertEquals(PageFormat.LETTER, PageFormat.defaultFor("ca"))
+        assertEquals(PageFormat.A4, PageFormat.defaultFor("DE"))
+        assertEquals(PageFormat.A4, PageFormat.defaultFor("BR"))
+        assertEquals(PageFormat.A4, PageFormat.defaultFor(null))
+        assertEquals(PageFormat.FIT, PageFormat.parse("FIT", PageFormat.A4))
+        assertEquals(PageFormat.A4, PageFormat.parse("quatsch", PageFormat.A4))
+    }
+
+    @Test
     fun `Zahlen in der PDF sind unabhaengig von der Geraetesprache`() {
         val old = Locale.getDefault()
         try {

@@ -21,6 +21,20 @@ interface PageImageSource {
     fun open(index: Int, minLongEdgePx: Int): PreparedPage
 }
 
+/** Ausschnitt [range] einer Quelle als eigene Quelle (für das Aufteilen auf mehrere Dateien). */
+fun PageImageSource.slice(range: IntRange): PageImageSource {
+    val parent = this
+    require(range.first >= 0 && range.last < parent.pageCount && !range.isEmpty())
+    return object : PageImageSource {
+        override val pageCount: Int = range.last - range.first + 1
+        override fun open(index: Int, minLongEdgePx: Int): PreparedPage = try {
+            parent.open(range.first + index, minLongEdgePx)
+        } catch (e: PageReadException) {
+            throw PageReadException(index, e.reason, e)
+        }
+    }
+}
+
 interface PreparedPage : AutoCloseable {
     val widthPx: Int
     val heightPx: Int
@@ -85,6 +99,13 @@ sealed interface ExportResult {
         val suggestedLimitMb: Int,
     ) : ExportResult
 
+    /** Mehrere PDFs, jede für sich unter dem Limit und geprüft (Seiten der Reihe nach aufgeteilt). */
+    data class SplitSuccess(val parts: List<Success>) : ExportResult {
+        val pageCount: Int get() = parts.sumOf { it.pageCount }
+        val limit: SizeLimit get() = parts.first().limit
+        val qualityNotice: Boolean get() = parts.any { it.qualityNotice }
+    }
+
     data class Failed(val error: ExportError) : ExportResult
 }
 
@@ -119,6 +140,7 @@ class PdfExporter(
         limit: SizeLimit,
         workDir: File,
         output: File,
+        format: PageFormat = PageFormat.A4,
         onProgress: (ExportProgress) -> Unit = {},
     ): ExportResult {
         val pageCount = source.pageCount
@@ -151,7 +173,7 @@ class PdfExporter(
             }
 
             var levels = List(pageCount) { 0 }
-            var predicted = ExportPlanner.size(candidates.map { it.toList() }, levels)
+            var predicted = ExportPlanner.size(candidates.map { it.toList() }, levels, format)
             if (predicted > target) {
                 // Durchgang 2: fehlende Stufen messen
                 val missing = (0 until pageCount).filter { p -> candidates[p].any { it == null } }
@@ -162,8 +184,8 @@ class PdfExporter(
                     )
                     encodePage(source, page, ladder.levels.indices.filter { candidates[page][it] == null }, workDir, candidates, files)
                 }
-                when (val plan = ExportPlanner.plan(candidates.map { it.toList() }, target)) {
-                    is ExportPlanner.Plan.TooLarge -> return tooLarge(limit, plan.minimumBytes, candidates)
+                when (val plan = ExportPlanner.plan(candidates.map { it.toList() }, target, format)) {
+                    is ExportPlanner.Plan.TooLarge -> return tooLarge(limit, plan.minimumBytes, candidates, format)
                     is ExportPlanner.Plan.Fits -> { levels = plan.levels; predicted = plan.predictedBytes }
                 }
             }
@@ -176,7 +198,7 @@ class PdfExporter(
                 JpegFile(file, JpegInfo(c.width, c.height, c.components))
             }
             val written = try {
-                tmpOutput.outputStream().buffered(256 * 1024).use { PdfWriter.write(images, it) }
+                tmpOutput.outputStream().buffered(256 * 1024).use { PdfWriter.write(images, it, format) }
             } catch (e: IOException) {
                 return ioFailure(e, workDir)
             }
@@ -259,12 +281,60 @@ class PdfExporter(
         }
     }
 
-    private fun tooLarge(limit: SizeLimit, minimumBytes: Long, candidates: List<Array<Candidate?>>): ExportResult.TooLarge {
+    /**
+     * Erzeugt mehrere PDFs: Seiten [parts] (fortlaufend, lückenlos) jeweils mit dem normalen Export.
+     * Jede Datei bekommt dabei die beste Qualität, die in ihr Limit passt, und wird einzeln geprüft.
+     * Schlägt ein Teil fehl oder wird abgebrochen, werden alle schon erzeugten Teile wieder gelöscht.
+     * [onProgress] erhält den Index des Teils und dessen Fortschritt.
+     */
+    suspend fun exportSplit(
+        source: PageImageSource,
+        limit: SizeLimit,
+        parts: List<IntRange>,
+        workDir: File,
+        outputs: List<File>,
+        format: PageFormat = PageFormat.A4,
+        onProgress: (part: Int, ExportProgress) -> Unit = { _, _ -> },
+    ): ExportResult {
+        require(parts.isNotEmpty() && parts.size == outputs.size)
+        require(parts.flatMap { it.toList() } == (0 until source.pageCount).toList()) { "Teile müssen alle Seiten der Reihe nach abdecken" }
+        val done = mutableListOf<ExportResult.Success>()
+        var complete = false
+        try {
+            parts.forEachIndexed { i, range ->
+                val result = export(source.slice(range), limit, workDir, outputs[i], format) { onProgress(i, it) }
+                when (result) {
+                    is ExportResult.Success -> done += result
+                    is ExportResult.Failed -> return ExportResult.Failed(result.error.shifted(range.first))
+                    // Kann nur passieren, wenn ein Teil wider Erwarten nicht mehr passt (Untergrenze wurde vorher gemessen).
+                    is ExportResult.TooLarge -> return ExportResult.Failed(ExportError.VerificationFailed("Teil ${i + 1} passt nicht"))
+                    is ExportResult.SplitSuccess -> error("verschachtelt")
+                }
+            }
+            complete = true
+            return ExportResult.SplitSuccess(done)
+        } finally {
+            if (!complete) done.forEach { it.file.delete() }
+        }
+    }
+
+    private fun ExportError.shifted(offset: Int): ExportError = when (this) {
+        is ExportError.PageUnreadable -> copy(pageIndex = pageIndex + offset)
+        is ExportError.OutOfMemory -> copy(pageIndex = pageIndex + offset)
+        else -> this
+    }
+
+    private fun tooLarge(
+        limit: SizeLimit,
+        minimumBytes: Long,
+        candidates: List<Array<Candidate?>>,
+        format: PageFormat,
+    ): ExportResult.TooLarge {
         // Je Seite die kleinste Variante (Untergrenze) – Grundlage für den Aufteilungs-Vorschlag.
         val floor = candidates.map { arr -> arr.filterNotNull().minBy { it.length } }
-        val split = ExportPlanner.splitSuggestion(floor, limit.targetBytes)
+        val split = ExportPlanner.splitSuggestion(floor, limit.targetBytes, format)
         val oversized = if (split == null) {
-            floor.indices.first { PdfWriter.predictSize(listOf(floor[it].spec())) > limit.targetBytes }
+            floor.indices.first { PdfWriter.predictSize(listOf(floor[it].spec()), format) > limit.targetBytes }
         } else null
         return ExportResult.TooLarge(
             limit = limit,

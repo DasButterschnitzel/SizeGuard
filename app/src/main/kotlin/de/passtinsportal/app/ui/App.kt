@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -37,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.passtinsportal.app.R
 import de.passtinsportal.app.data.ImportProblem
 import de.passtinsportal.app.ui.screens.ConfirmDialog
+import de.passtinsportal.app.ui.screens.CropScreen
 import de.passtinsportal.app.ui.screens.ErrorScreen
 import de.passtinsportal.app.ui.screens.ExportingScreen
 import de.passtinsportal.app.ui.screens.InfoScreen
@@ -45,6 +47,7 @@ import de.passtinsportal.app.ui.screens.PagesScreen
 import de.passtinsportal.app.ui.screens.PreviewScreen
 import de.passtinsportal.app.ui.screens.ResultScreen
 import de.passtinsportal.app.ui.screens.SettingsScreen
+import de.passtinsportal.app.ui.screens.SplitResultScreen
 import de.passtinsportal.app.ui.screens.StartScreen
 import de.passtinsportal.app.ui.screens.TooLargeScreen
 import de.passtinsportal.app.ui.screens.importReasonText
@@ -85,6 +88,23 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
     }
     val shareFile = { file: File -> share(context, file) { vm.onShareFailed() } }
 
+    // „Alle speichern": Ordner wählen, dann jede Datei dort anlegen und zurücklesen.
+    var saveAllPaths by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        val files = saveAllPaths.map(::File).filter { it.exists() }
+        saveAllPaths = emptyList()
+        if (tree != null && files.isNotEmpty()) {
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) { files.count { saveIntoFolder(context, it, tree) } }
+                vm.onSavedAll(saved, saved == files.size)
+            }
+        }
+    }
+    val saveAll = { all: List<File> ->
+        saveAllPaths = all.map { it.path }
+        pickFolder.launch(null)
+    }
+
     BackHandler(enabled = state.screen !in setOf(Screen.START, Screen.PAGES)) { vm.onBack() }
 
     // Einmalige Meldungen als Snackbar
@@ -95,6 +115,14 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
     val shareFailedText = stringResource(R.string.share_failed)
     val deletedText = (state.message as? UiMessage.Deleted)?.let { stringResource(R.string.deleted, it.fileName) }
     val renameFailedText = stringResource(R.string.rename_failed)
+    val autoCropText = (state.message as? UiMessage.AutoCropped)?.let {
+        if (it.cropped == 0) {
+            stringResource(R.string.auto_crop_none)
+        } else {
+            pluralStringResource(R.plurals.auto_crop_done, it.total, it.cropped, it.total)
+        }
+    }
+    val savedAllText = (state.message as? UiMessage.SavedAll)?.let { pluralStringResource(R.plurals.saved_all, it.count, it.count) }
     LaunchedEffect(state.message) {
         val m = state.message ?: return@LaunchedEffect
         // Eigener Scope: consumeMessage() ändert den Schlüssel dieses Effekts und würde eine hier
@@ -110,6 +138,8 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
                 UiMessage.ShareFailed -> snackbar.showSnackbar(shareFailedText)
                 is UiMessage.Deleted -> snackbar.showSnackbar(deletedText!!)
                 UiMessage.RenameFailed -> snackbar.showSnackbar(renameFailedText)
+                is UiMessage.AutoCropped -> snackbar.showSnackbar(autoCropText!!, duration = SnackbarDuration.Long)
+                is UiMessage.SavedAll -> snackbar.showSnackbar(savedAllText!!)
             }
         }
         vm.consumeMessage()
@@ -133,10 +163,25 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             onRotate = vm::rotatePage,
             onRemove = vm::removePage,
             onStartOver = vm::askStartOver,
+            onCrop = vm::openCrop,
+            onAutoCropAll = vm::autoCropAll,
+            autoCropping = state.autoCropping,
             onNext = vm::goToSettings,
             onOpenLibrary = vm::openLibrary,
             onOpenInfo = vm::openInfo,
         )
+        Screen.CROP -> state.cropIndex?.let { index ->
+            state.pages.getOrNull(index)?.let { page ->
+                CropScreen(
+                    page = page,
+                    pageNumber = index + 1,
+                    loadSource = vm::loadCropSource,
+                    detect = vm::detectEdges,
+                    onApply = { vm.applyCrop(index, it) },
+                    onCancel = vm::closeCrop,
+                )
+            }
+        }
         Screen.SETTINGS -> SettingsScreen(
             pageCount = state.pages.size,
             limit = state.draft.limit,
@@ -144,16 +189,30 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
             customText = state.customLimitText,
             customError = state.customLimitError,
             fileBaseName = state.draft.fileBaseName,
+            pageFormat = state.draft.pageFormat,
             onBack = vm::goToPages,
             onPreset = vm::selectPreset,
             onCustom = vm::selectCustom,
             onCustomText = vm::onCustomLimitChanged,
             onFileName = vm::onFileNameChanged,
+            onPageFormat = vm::selectPageFormat,
             onCreate = vm::createPdf,
         )
-        Screen.EXPORTING -> ExportingScreen(state.progress, state.pages.size, onCancel = vm::cancelExport)
-        Screen.RESULT -> (state.result as? ExportResult.Success)?.let { result ->
-            ResultScreen(
+        Screen.EXPORTING -> ExportingScreen(state.progress, state.pages.size, onCancel = vm::cancelExport, part = state.exportPart)
+        Screen.RESULT -> when (val result = state.result) {
+            is ExportResult.SplitSuccess -> SplitResultScreen(
+                result = result,
+                snackbarHostState = snackbar,
+                loadFirstPage = { vm.renderFirstPage(it, 600) },
+                onPreview = vm::openPreview,
+                onShare = { shareFile(it.file) },
+                onSave = { saveFile(it.file) },
+                onShareAll = { shareAll(context, result.parts.map { it.file }) { vm.onShareFailed() } },
+                onSaveAll = { saveAll(result.parts.map { it.file }) },
+                onEditPages = vm::goToPages,
+                onOpenLibrary = vm::openLibrary,
+            )
+            is ExportResult.Success -> ResultScreen(
                 result = result,
                 snackbarHostState = snackbar,
                 loadFirstPage = { vm.renderResultFirstPage(1000) },
@@ -163,6 +222,7 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
                 onEditPages = vm::goToPages,
                 onOpenLibrary = vm::openLibrary,
             )
+            else -> Unit
         }
         Screen.PREVIEW -> state.preview?.let { preview ->
             PreviewScreen(preview.pageCount, renderPage = vm::renderPreview, onClose = vm::closePreview)
@@ -184,7 +244,13 @@ fun App(vm: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
         )
         Screen.INFO -> InfoScreen(onBack = vm::closeOverlay)
         Screen.TOO_LARGE -> (state.result as? ExportResult.TooLarge)?.let { result ->
-            TooLargeScreen(result, onUseLimit = vm::useLimitAndRetry, onChangeLimit = vm::goToSettings, onEditPages = vm::goToPages)
+            TooLargeScreen(
+                result,
+                onUseLimit = vm::useLimitAndRetry,
+                onChangeLimit = vm::goToSettings,
+                onEditPages = vm::goToPages,
+                onSplit = vm::createSplitPdfs,
+            )
         }
         Screen.ERROR -> (state.result as? ExportResult.Failed)?.let { result ->
             ErrorScreen(result, onRetry = vm::createPdf, onEditPages = vm::goToPages)
@@ -254,6 +320,34 @@ fun share(context: Context, file: File, onFailed: () -> Unit) {
     } catch (e: ActivityNotFoundException) {
         onFailed()
     }
+}
+
+/** Teilt mehrere PDFs auf einmal (z. B. alle Teile nach dem Aufteilen). */
+fun shareAll(context: Context, files: List<File>, onFailed: () -> Unit) {
+    if (files.size == 1) return share(context, files.single(), onFailed)
+    val uris = files.map { FileProvider.getUriForFile(context, "${context.packageName}.dateien", it) }
+    val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "application/pdf"
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        clipData = ClipData.newUri(context.contentResolver, files.first().name, uris.first()).apply {
+            uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+        }
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    try {
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.share_chooser)))
+    } catch (e: ActivityNotFoundException) {
+        onFailed()
+    }
+}
+
+/** Legt die PDF in einem per Ordnerauswahl freigegebenen Ordner an und prüft sie wie beim Speichern. */
+fun saveIntoFolder(context: Context, file: File, tree: Uri): Boolean = try {
+    val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+    val target = DocumentsContract.createDocument(context.contentResolver, parent, "application/pdf", file.name)
+    target != null && copyAndVerify(context, file, target)
+} catch (e: Exception) {
+    false
 }
 
 /** Kopiert die PDF an den gewählten Ort und liest sie zur Kontrolle vollständig zurück. */

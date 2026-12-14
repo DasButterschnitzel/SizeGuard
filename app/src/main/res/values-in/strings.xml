@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
+    <!-- „Seite %d" ist eine Seitennummer, keine Mengenangabe – daher keine Plurals. -->
+    <string name="app_name">Sizeguard</string>
+    <string name="share_target_label">Jadikan PDF (Sizeguard)</string>
+
+    <!-- Start -->
+    <string name="start_title">Ubah foto menjadi PDF yang muat di portal.</string>
+    <string name="start_point_1">Pilih foto, periksa urutan dan rotasinya</string>
+    <string name="start_point_2">Pilih batas ukuran file, misalnya 5\u00A0MB</string>
+    <string name="start_point_3">Periksa, bagikan, atau simpan PDF</string>
+    <string name="start_privacy">Semuanya tetap di perangkat ini. Aplikasi ini tidak memiliki akses internet.</string>
+    <string name="add_photos">Tambahkan foto</string>
+    <string name="add_more_photos">Tambahkan foto lainnya</string>
+    <string name="importing">Memuat foto…</string>
+
+    <!-- Zahlen und Einheiten. Zwischen Zahl und Einheit steht ein geschütztes Leerzeichen (\u00A0). -->
+    <string name="unit_mb">%1$s\u00A0MB</string>
+    <string name="unit_kb">%1$s\u00A0KB</string>
+    <plurals name="unit_bytes">
+        <item quantity="other">%1$s\u00A0byte</item>
+    </plurals>
+    <!-- Ergebniszeile: Größe · unter Limit · Seitenzahl -->
+    <string name="result_line">%1$s · di bawah %2$s · %3$s</string>
+    <!-- Seitenangaben in Vorschlägen („zum Beispiel Seiten 1–6 und Seiten 7–10") -->
+    <string name="page_single">halaman %1$d</string>
+    <string name="page_range">halaman %1$d–%2$d</string>
+    <!-- Vorgabe für den Dateinamen (ohne .pdf); Sonderzeichen werden beim Speichern bereinigt. -->
+    <string name="default_file_name">Dokumen</string>
+
+    <!-- Seitenliste -->
+    <plurals name="pages_count">
+        <item quantity="other">%d\u00A0halaman</item>
+    </plurals>
+    <string name="page_label">Halaman %1$d</string>
+    <string name="page_description">Halaman %1$d dari %2$d, %3$s</string>
+    <string name="page_portrait">Potret</string>
+    <string name="page_landscape">Lanskap</string>
+    <string name="move_up_page">Pindahkan halaman %1$d ke atas</string>
+    <string name="move_down_page">Pindahkan halaman %1$d ke bawah</string>
+    <string name="rotate_page">Putar halaman %1$d</string>
+    <string name="remove_page">Hapus halaman %1$d</string>
+    <string name="page_removed">Halaman %1$d dihapus</string>
+    <string name="undo">Urungkan</string>
+    <string name="next">Berikutnya</string>
+    <string name="start_over">Mulai dari awal</string>
+    <string name="start_over_title">Buang semua halaman?</string>
+    <string name="start_over_text">Foto Anda tetap ada di galeri, dan PDF yang sudah jadi tetap ada di “PDF Saya”. Hanya daftar halaman yang akan dikosongkan.</string>
+    <string name="discard">Buang</string>
+    <string name="cancel">Batal</string>
+    <string name="back">Kembali</string>
+    <string name="ok">OK</string>
+    <string name="more_options">Opsi lainnya</string>
+    <string name="drag_hint">Untuk mengurutkan, tarik halaman pada tuas gesernya, atau sentuh lama halaman lalu tarik. Anda juga dapat menggunakan tombol panah.</string>
+    <string name="format_untested">Format %1$s – periksa di pratinjau</string>
+    <string name="format_untested_unknown">Format tidak dikenal – periksa di pratinjau</string>
+
+    <!-- Import-Probleme -->
+    <plurals name="import_problems_title">
+        <item quantity="other">%d file tidak ditambahkan</item>
+    </plurals>
+    <string name="import_reason_damaged">File rusak atau tidak lengkap.</string>
+    <string name="import_reason_unreadable">File tidak dapat dibaca sebagai gambar.</string>
+    <string name="import_reason_unsupported">Format %1$s tidak didukung. Simpan gambar sebagai JPEG atau PNG.</string>
+    <string name="import_reason_unknown_format">Format file tidak dikenali. Simpan gambar sebagai JPEG atau PNG.</string>
+    <string name="import_reason_too_big">Ukuran file lebih dari 60\u00A0MB.</string>
+    <string name="import_reason_io">File tidak dapat dibuka.</string>
+    <string name="import_problems_hint">Semua foto lainnya sudah ditambahkan.</string>
+    <string name="unknown_file">File tanpa nama</string>
+
+    <!-- Einstellungen -->
+    <string name="settings_title">Buat PDF</string>
+    <string name="limit_question">Berapa ukuran file maksimum?</string>
+    <string name="limit_hint">Batas ini biasanya tertera tepat di dekat kolom unggah di portal.</string>
+    <string name="limit_custom">Batas kustom</string>
+    <string name="limit_custom_label">Batas dalam MB</string>
+    <!-- Einheit hinter dem Eingabefeld -->
+    <string name="unit_mb_label">MB</string>
+    <string name="limit_custom_error">Masukkan angka antara 0,1 dan 100, misalnya 3,5.</string>
+    <string name="file_name">Nama file</string>
+    <string name="file_name_will_be">Akan disimpan sebagai: %1$s</string>
+    <string name="create_pdf">Buat PDF</string>
+    <string name="settings_summary">%1$s · maksimal %2$s</string>
+
+    <!-- Export -->
+    <string name="exporting_title">Membuat PDF</string>
+    <string name="progress_preparing">Menyiapkan halaman %1$d dari %2$d…</string>
+    <string name="progress_optimizing">Menyesuaikan ukuran: halaman %1$d dari %2$d…</string>
+    <string name="progress_writing">Menulis PDF…</string>
+    <string name="progress_verifying">Memeriksa file yang sudah jadi…</string>
+    <string name="exporting_hint">Foto hanya diproses di perangkat ini.</string>
+
+    <!-- Ergebnis -->
+    <string name="result_title">PDF sudah siap</string>
+    <string name="result_exact">Tepatnya %1$s · %2$s</string>
+    <string name="result_quality_notice">Agar ukuran file tetap di bawah batas, gambar dikompresi lebih kuat. Periksa tulisan kecil di pratinjau.</string>
+    <string name="result_disclaimer">Ukuran dan jumlah halaman sudah diperiksa pada file yang sudah jadi. Diterima atau tidaknya file ditentukan oleh portal.</string>
+    <string name="share">Bagikan</string>
+    <string name="save">Simpan</string>
+    <string name="preview_open">Buka pratinjau</string>
+    <string name="edit_pages">Edit halaman</string>
+    <string name="saved">Disimpan: %1$s</string>
+    <string name="save_failed">Gagal menyimpan. Coba lagi.</string>
+    <string name="share_chooser">Bagikan PDF</string>
+    <string name="share_failed">Aplikasi untuk berbagi tidak ditemukan.</string>
+    <string name="result_in_library">PDF ini kini juga ada di “PDF Saya” – hanya di perangkat ini.</string>
+
+    <!-- Meine PDFs -->
+    <string name="library_title">PDF Saya</string>
+    <string name="library_open_count">PDF Saya (%1$d)</string>
+    <plurals name="library_summary">
+        <item quantity="other">%1$d PDF · %2$s</item>
+    </plurals>
+    <string name="library_privacy">Hanya disimpan di perangkat ini, tidak dicadangkan. PDF tetap ada sampai Anda menghapusnya atau meng-uninstal aplikasi.</string>
+    <string name="library_empty_title">Belum ada PDF</string>
+    <string name="library_empty_text">Setiap PDF yang Anda buat akan muncul di sini, sehingga Anda dapat membagikan atau menyimpannya lagi nanti.</string>
+    <string name="library_item_meta">%1$s · %2$s</string>
+    <string name="library_item_checked">%1$s · diperiksa: di bawah %2$s</string>
+    <string name="library_view">Lihat %1$s</string>
+    <string name="library_share">Bagikan %1$s</string>
+    <string name="library_save">Simpan %1$s</string>
+    <string name="library_more">Tindakan lainnya untuk %1$s</string>
+    <string name="rename">Ganti nama</string>
+    <string name="rename_title">Ganti nama PDF</string>
+    <string name="rename_failed">Gagal mengganti nama PDF.</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_title">Hapus “%1$s”?</string>
+    <string name="delete_text">PDF akan dihapus dari aplikasi ini. Salinan yang sudah Anda bagikan atau simpan akan tetap ada.</string>
+    <string name="delete_all">Hapus semua</string>
+    <string name="delete_all_title">Hapus semua PDF?</string>
+    <string name="delete_all_text">Semua PDF di “PDF Saya” akan dihapus dari aplikasi ini. Salinan yang sudah Anda bagikan atau simpan akan tetap ada.</string>
+    <string name="deleted">Dihapus: %1$s</string>
+
+    <!-- Zu groß -->
+    <string name="too_large_title">File terlalu besar</string>
+    <string name="too_large_text">Bahkan dengan kualitas terendah yang masih mudah dibaca, ukuran PDF setidaknya %1$s. Ukuran maksimum yang diizinkan adalah %2$s.</string>
+    <string name="too_large_options">Yang dapat Anda lakukan:</string>
+    <string name="too_large_option_limit">Jika portal mengizinkan lebih: buat dengan batas %1$s</string>
+    <string name="too_large_option_split">Bagi menjadi beberapa PDF, masing-masing di bawah batas: %1$s.</string>
+    <string name="too_large_single">Bahkan %1$s saja sudah terlalu besar untuk batas ini. Memangkas foto sesuai tepi kertas atau menggunakan batas yang lebih tinggi dapat membantu.</string>
+    <string name="too_large_no_lower">Aplikasi sengaja tidak memperkecil gambar lebih jauh agar tulisan tetap terbaca.</string>
+    <string name="change_limit">Ubah batas</string>
+
+    <!-- Fehler -->
+    <string name="error_title">Terjadi masalah</string>
+    <string name="error_page_unreadable">Halaman %1$d tidak dapat dibaca. Hapus halaman tersebut, lalu tambahkan fotonya lagi.</string>
+    <string name="error_oom">Memori tidak cukup untuk halaman %1$d. Tutup aplikasi lain, lalu coba lagi.</string>
+    <string name="error_storage">Ruang penyimpanan di perangkat tidak cukup. Kosongkan sekitar 50\u00A0MB, lalu coba lagi.</string>
+    <string name="error_verification">File yang sudah jadi tidak lolos pemeriksaan kami. Coba lagi.</string>
+    <string name="error_io">Terjadi kesalahan saat menulis file. Coba lagi.</string>
+    <string name="retry">Coba lagi</string>
+
+    <!-- Vorschau -->
+    <string name="preview_page">Halaman %1$d dari %2$d</string>
+    <string name="zoom_in">Perbesar</string>
+    <string name="zoom_out">Perkecil</string>
+    <string name="previous_page">Halaman sebelumnya</string>
+    <string name="next_page">Halaman berikutnya</string>
+    <string name="preview_hint">Untuk tulisan kecil: perbesar dengan dua jari atau ketuk dua kali.</string>
+    <string name="thumbnail_cd">Pratinjau halaman %1$d</string>
+    <string name="zoom_level">Zoom %1$d%%</string>
+
+    <!-- Datenschutz & Info (Datenschutztext direkt in der App, funktioniert offline) -->
+    <string name="info_title">Privasi &amp; info</string>
+    <string name="privacy_heading">Kebijakan privasi</string>
+    <string name="privacy_short_heading">Ringkasnya</string>
+    <string name="privacy_short">Aplikasi ini memproses foto Anda hanya di perangkat ini. Aplikasi tidak memiliki izin internet, tidak mengirim apa pun kepada kami atau kepada pihak ketiga, tidak menggunakan layanan analisis atau iklan, dan tidak memerlukan akun.</string>
+    <string name="privacy_data_heading">Data apa saja</string>
+    <string name="privacy_data">Hanya foto yang Anda pilih sendiri atau yang Anda kirim ke aplikasi melalui “Bagikan”. Aplikasi menyalin foto tersebut ke penyimpanan pribadinya agar draf Anda tetap tersimpan, lalu membuat PDF darinya di perangkat. Data lokasi dan data kamera dari foto tidak disalin ke dalam PDF. Aplikasi tidak memiliki akses ke bagian lain galeri Anda.</string>
+    <string name="privacy_storage_heading">Tempat dan lama data disimpan</string>
+    <string name="privacy_storage">Draf: sampai Anda memilih “Mulai dari awal”. PDF yang sudah jadi: di “PDF Saya”, sampai Anda menghapusnya di sana. Semuanya disimpan di penyimpanan pribadi aplikasi, tidak disertakan dalam cadangan Android maupun dalam transfer ke perangkat baru, dan dihapus saat aplikasi di-uninstal. Aplikasi tidak mengubah atau menghapus foto asli Anda.</string>
+    <string name="privacy_sharing_heading">Berbagi data</string>
+    <string name="privacy_sharing">Hanya jika Anda sendiri memilih “Bagikan” atau “Simpan” – dan hanya ke tujuan yang Anda pilih saat itu. Penyedia tujuan tersebut bertanggung jawab atas pemrosesan di sana.</string>
+    <string name="privacy_purchase_heading">Pembelian</string>
+    <string name="privacy_purchase">Pembelian dilakukan melalui Google Play. Kebijakan Privasi Google berlaku untuk pembelian ini. [Periksa dan isi sebelum publikasi: data pesanan apa saja yang diteruskan Google kepada kami.]</string>
+    <string name="privacy_rights_heading">Hak Anda dan kontak</string>
+    <string name="privacy_rights">Aplikasi ini sendiri tidak mengirimkan data apa pun kepada kami. Untuk pertanyaan tentang privasi, lihat “Pengendali data”. Anda juga dapat mengajukan pengaduan ke otoritas pengawas pelindungan data. [Minta tinjauan hukum dan lengkapi sebelum publikasi.]</string>
+    <string name="privacy_controller_heading">Pengendali data</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Tambahkan jalan, nomor rumah, dan kode pos]
+Dreieich, Jerman
+sascha.becker@butterweich.media</string>
+    <string name="privacy_date">Terakhir diperbarui: Desember 2026</string>
+    <string name="about_heading">Tentang aplikasi</string>
+    <string name="about_version">Versi %1$s</string>
+    <string name="about_no_guarantee">Aplikasi memeriksa ukuran file dan jumlah halaman PDF yang sudah jadi. Diterima atau tidaknya file ditentukan oleh portal.</string>
+    <string name="licenses_heading">Lisensi open source</string>
+    <string name="licenses_intro">Aplikasi ini menggunakan library open source berikut di bawah Apache License 2.0:</string>
+    <string name="licenses_show">Tampilkan teks lisensi</string>
+    <string name="licenses_hide">Sembunyikan teks lisensi</string>
+    <!-- Seitenformat -->
+    <string name="page_format_title">Ukuran halaman</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">US Letter</string>
+    <string name="page_format_fit">Sesuai foto (tanpa margin)</string>
+    <string name="page_format_hint">Pada A4 dan Letter, setiap foto muat utuh di halaman. Tidak ada yang terpotong.</string>
+
+    <!-- Zuschneiden -->
+    <string name="crop_page">Pangkas halaman %1$d</string>
+    <string name="crop_action">Pangkas</string>
+    <string name="crop_hint">Tarik keempat sudut ke sudut kertas. Halaman akan diluruskan sekaligus.</string>
+    <string name="crop_detected">Tepi kertas ditemukan. Periksa sudut-sudutnya.</string>
+    <string name="crop_not_detected">Tidak ditemukan tepi kertas yang jelas. Tarik sudut-sudutnya sendiri.</string>
+    <string name="crop_invalid">Keempat sudut harus membentuk segi empat tanpa garis yang bersilangan.</string>
+    <string name="crop_detect">Cari tepi</string>
+    <string name="crop_whole">Foto utuh</string>
+    <string name="crop_apply">Terapkan</string>
+    <string name="crop_load_failed">Foto ini tidak dapat dibuka untuk dipangkas.</string>
+    <string name="page_cropped">Dipangkas</string>
+    <string name="auto_crop_all">Pangkas otomatis semua halaman</string>
+    <string name="auto_crop_running">Mencari tepi kertas…</string>
+    <plurals name="auto_crop_done">
+        <item quantity="other">%1$d dari %2$d halaman dipangkas. Ketuk halaman untuk memeriksanya.</item>
+    </plurals>
+    <string name="auto_crop_none">Tidak ditemukan tepi kertas yang jelas. Halaman tetap seperti semula.</string>
+
+    <!-- Aufteilen -->
+    <plurals name="split_button">
+        <item quantity="other">Bagi menjadi %1$d PDF, masing-masing di bawah %2$s</item>
+    </plurals>
+    <string name="exporting_part">Bagian %1$d dari %2$d</string>
+    <string name="part_file_name">%1$s (Bagian %2$d dari %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="other">%d PDF sudah siap</item>
+    </plurals>
+    <string name="split_result_line">Masing-masing di bawah %1$s · total %2$s</string>
+    <string name="split_part_title">Bagian %1$d</string>
+    <string name="split_hint">Unggah file satu per satu. Jika portal hanya menerima satu file, Anda memerlukan batas yang lebih tinggi.</string>
+    <string name="share_all">Bagikan semua</string>
+    <string name="save_all">Simpan semua ke satu folder</string>
+    <plurals name="saved_all">
+        <item quantity="other">%d PDF disimpan</item>
+    </plurals>
+    <string name="part_share">Bagikan bagian %1$d</string>
+    <string name="part_save">Simpan bagian %1$d</string>
+    <string name="part_preview">Pratinjau bagian %1$d</string>
+    <string name="result_in_library_many">Semua PDF ini kini juga ada di “PDF Saya” – hanya di perangkat ini.</string>
+</resources>

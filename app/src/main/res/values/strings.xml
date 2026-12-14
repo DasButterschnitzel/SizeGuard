@@ -140,9 +140,9 @@
     <string name="too_large_text">Even at the lowest quality that is still easy to read, the PDF will be at least %1$s. The maximum allowed is %2$s.</string>
     <string name="too_large_options">What you can do:</string>
     <string name="too_large_option_limit">If the portal allows more: create with a %1$s limit</string>
-    <string name="too_large_option_split">Fewer pages per file, for example %1$s. To do this, remove pages and create several PDFs one after another.</string>
+    <string name="too_large_option_split">Split it into several PDFs, each under the limit: %1$s.</string>
     <!-- %1$s is page_single ("page 3"), so it must not start the sentence. -->
-    <string name="too_large_single">On its own, %1$s is already too large for this limit. A photo with less space around the document, or a higher limit, can help.</string>
+    <string name="too_large_single">On its own, %1$s is already too large for this limit. Cropping the photo to the paper, or a higher limit, can help.</string>
     <string name="too_large_no_lower">The app deliberately doesn\'t make the images any smaller, so that the text stays readable.</string>
     <string name="change_limit">Change limit</string>
 
@@ -181,7 +181,10 @@
     <string name="privacy_rights_heading">Your rights and contact</string>
     <string name="privacy_rights">The app itself does not send any data to us. For privacy questions, see “Data controller”. You can also lodge a complaint with a data protection supervisory authority. [Have this legally reviewed and completed before publication.]</string>
     <string name="privacy_controller_heading">Data controller</string>
-    <string name="privacy_controller">[Fill in before publication: name, address, email]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Add street, house number and postcode]
+Dreieich, Germany
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Last updated: December 2026</string>
     <string name="about_heading">About the app</string>
     <string name="about_version">Version %1$s</string>
@@ -190,4 +193,55 @@
     <string name="licenses_intro">This app uses the following open source libraries under the Apache License 2.0:</string>
     <string name="licenses_show">Show license text</string>
     <string name="licenses_hide">Hide license text</string>
+    <!-- Seitenformat -->
+    <string name="page_format_title">Page size</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">US Letter</string>
+    <string name="page_format_fit">Same as the photo (no margins)</string>
+    <string name="page_format_hint">With A4 and Letter, each photo is fitted onto the page in full. Nothing is cut off.</string>
+
+    <!-- Zuschneiden -->
+    <string name="crop_page">Crop page %1$d</string>
+    <string name="crop_action">Crop</string>
+    <string name="crop_hint">Drag the four corners onto the corners of the paper. The page will be straightened.</string>
+    <string name="crop_detected">Paper edges found. Check the corners.</string>
+    <string name="crop_not_detected">No clear paper edges found. Drag the corners yourself.</string>
+    <string name="crop_invalid">The corners must form a four-sided shape without crossing lines.</string>
+    <string name="crop_detect">Find edges</string>
+    <string name="crop_whole">Whole photo</string>
+    <string name="crop_apply">Apply</string>
+    <string name="crop_load_failed">This photo can\'t be opened for cropping.</string>
+    <string name="page_cropped">Cropped</string>
+    <string name="auto_crop_all">Crop all pages automatically</string>
+    <string name="auto_crop_running">Looking for paper edges…</string>
+    <plurals name="auto_crop_done">
+        <item quantity="one">Cropped %1$d of %2$d page. Tap a page to check it.</item>
+        <item quantity="other">Cropped %1$d of %2$d pages. Tap a page to check it.</item>
+    </plurals>
+    <string name="auto_crop_none">No clear paper edges found. The pages stay as they are.</string>
+
+    <!-- Aufteilen -->
+    <plurals name="split_button">
+        <item quantity="one">Split into %1$d PDF, each under %2$s</item>
+        <item quantity="other">Split into %1$d PDFs, each under %2$s</item>
+    </plurals>
+    <string name="exporting_part">Part %1$d of %2$d</string>
+    <string name="part_file_name">%1$s (part %2$d of %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d PDF is ready</item>
+        <item quantity="other">%d PDFs are ready</item>
+    </plurals>
+    <string name="split_result_line">Each under %1$s · %2$s in total</string>
+    <string name="split_part_title">Part %1$d</string>
+    <string name="split_hint">Upload the files one after another. If the portal accepts only one file, you need a higher limit.</string>
+    <string name="share_all">Share all</string>
+    <string name="save_all">Save all to a folder</string>
+    <plurals name="saved_all">
+        <item quantity="one">%d PDF saved</item>
+        <item quantity="other">%d PDFs saved</item>
+    </plurals>
+    <string name="part_share">Share part %1$d</string>
+    <string name="part_save">Save part %1$d</string>
+    <string name="part_preview">Preview of part %1$d</string>
+    <string name="result_in_library_many">The PDFs are now also in “My PDFs”—only on this device.</string>
 </resources>

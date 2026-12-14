@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import de.passtinsportal.app.R
 import de.passtinsportal.app.ui.rememberTexts
 import de.passtinsportal.core.FileNames
+import de.passtinsportal.core.PageFormat
 import de.passtinsportal.core.SizeLimit
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +61,8 @@ fun SettingsScreen(
     onCustomText: (String) -> Unit,
     onFileName: (String) -> Unit,
     onCreate: () -> Unit,
+    pageFormat: PageFormat = PageFormat.A4,
+    onPageFormat: (PageFormat) -> Unit = {},
 ) {
     val effective = if (customSelected) SizeLimit.parseMegabytes(customText) else limit
     val texts = rememberTexts()
@@ -129,6 +132,32 @@ fun SettingsScreen(
             }
             Text(
                 stringResource(R.string.limit_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text(
+                stringResource(R.string.page_format_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            Column(Modifier.selectableGroup()) {
+                PageFormat.entries.forEach { format ->
+                    OptionRow(
+                        text = stringResource(
+                            when (format) {
+                                PageFormat.A4 -> R.string.page_format_a4
+                                PageFormat.LETTER -> R.string.page_format_letter
+                                PageFormat.FIT -> R.string.page_format_fit
+                            },
+                        ),
+                        selected = pageFormat == format,
+                        onClick = { onPageFormat(format) },
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.page_format_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

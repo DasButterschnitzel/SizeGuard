@@ -148,9 +148,9 @@
     <string name="too_large_text">Nawet przy najniższej jakości, która zapewnia jeszcze dobrą czytelność, plik PDF będzie miał co najmniej %1$s. Dozwolony rozmiar to maksymalnie %2$s.</string>
     <string name="too_large_options">Co możesz zrobić:</string>
     <string name="too_large_option_limit">Jeśli portal pozwala na więcej: utwórz z limitem %1$s</string>
-    <string name="too_large_option_split">Mniej stron w jednym pliku, na przykład %1$s. Usuń w tym celu część stron i utwórz po kolei kilka plików PDF.</string>
+    <string name="too_large_option_split">Podziel na kilka plików PDF, każdy poniżej limitu: %1$s.</string>
     <!-- %1$s to page_single („strona 3”, rodzaj żeński). -->
-    <string name="too_large_single">Już sama %1$s jest za duża jak na ten limit. Pomóc może zdjęcie, na którym wokół dokumentu widać mniej tła, albo wyższy limit.</string>
+    <string name="too_large_single">Już sama %1$s jest za duża jak na ten limit. Pomóc może przycięcie zdjęcia do krawędzi kartki albo wyższy limit.</string>
     <string name="too_large_no_lower">Aplikacja celowo nie zmniejsza zdjęć jeszcze bardziej, aby tekst pozostał czytelny.</string>
     <string name="change_limit">Zmień limit</string>
 
@@ -189,7 +189,10 @@
     <string name="privacy_rights_heading">Twoje prawa i kontakt</string>
     <string name="privacy_rights">Sama aplikacja nie przesyła nam żadnych danych. Pytania dotyczące ochrony danych: patrz „Administrator danych”. Możesz też wnieść skargę do organu nadzorczego ds. ochrony danych. [Przed publikacją zlecić weryfikację prawną i uzupełnić.]</string>
     <string name="privacy_controller_heading">Administrator danych</string>
-    <string name="privacy_controller">[Przed publikacją uzupełnić: imię i nazwisko lub nazwa, adres, e-mail]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Uzupełnić ulicę, numer domu i kod pocztowy]
+Dreieich, Niemcy
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Stan na grudzień 2026 r.</string>
     <string name="about_heading">O aplikacji</string>
     <string name="about_version">Wersja %1$s</string>
@@ -198,4 +201,64 @@
     <string name="licenses_intro">Ta aplikacja korzysta z następujących bibliotek open source udostępnionych na licencji Apache License 2.0:</string>
     <string name="licenses_show">Pokaż tekst licencji</string>
     <string name="licenses_hide">Ukryj tekst licencji</string>
+    <!-- Format strony -->
+    <string name="page_format_title">Format strony</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">US Letter</string>
+    <string name="page_format_fit">Jak zdjęcie (bez marginesów)</string>
+    <string name="page_format_hint">Przy formatach A4 i Letter każde zdjęcie mieści się na stronie w całości. Nic nie zostaje obcięte.</string>
+
+    <!-- Przycinanie -->
+    <string name="crop_page">Przytnij stronę %1$d</string>
+    <string name="crop_action">Przytnij</string>
+    <string name="crop_hint">Przeciągnij cztery narożniki na rogi kartki. Strona zostanie przy tym wyprostowana.</string>
+    <string name="crop_detected">Znaleziono krawędzie kartki. Sprawdź narożniki.</string>
+    <string name="crop_not_detected">Nie znaleziono wyraźnych krawędzi kartki. Przeciągnij narożniki samodzielnie.</string>
+    <string name="crop_invalid">Narożniki muszą tworzyć czworokąt bez przecinających się linii.</string>
+    <string name="crop_detect">Wykryj kartkę</string>
+    <string name="crop_whole">Całe zdjęcie</string>
+    <string name="crop_apply">Zastosuj</string>
+    <string name="crop_load_failed">Nie można otworzyć tego zdjęcia do przycięcia.</string>
+    <string name="page_cropped">Przycięta</string>
+    <string name="auto_crop_all">Przytnij wszystkie strony automatycznie</string>
+    <string name="auto_crop_running">Wyszukiwanie krawędzi kartek…</string>
+    <!-- Forma zależy od %2$d (liczba wszystkich stron): „z 1 strony”, „z 3 stron”, „z 5 stron”. -->
+    <plurals name="auto_crop_done">
+        <item quantity="one">Przycięto %1$d z %2$d strony. Kliknij stronę, aby ją sprawdzić.</item>
+        <item quantity="few">Przycięto %1$d z %2$d stron. Kliknij stronę, aby ją sprawdzić.</item>
+        <item quantity="many">Przycięto %1$d z %2$d stron. Kliknij stronę, aby ją sprawdzić.</item>
+        <item quantity="other">Przycięto %1$d z %2$d strony. Kliknij stronę, aby ją sprawdzić.</item>
+    </plurals>
+    <string name="auto_crop_none">Nie znaleziono wyraźnych krawędzi kartek. Strony pozostają bez zmian.</string>
+
+    <!-- Dzielenie -->
+    <plurals name="split_button">
+        <item quantity="one">Podziel na %1$d plik PDF poniżej %2$s</item>
+        <item quantity="few">Podziel na %1$d pliki PDF, każdy poniżej %2$s</item>
+        <item quantity="many">Podziel na %1$d plików PDF, każdy poniżej %2$s</item>
+        <item quantity="other">Podziel na %1$d pliku PDF, każdy poniżej %2$s</item>
+    </plurals>
+    <string name="exporting_part">Część %1$d z %2$d</string>
+    <string name="part_file_name">%1$s (część %2$d z %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d plik PDF jest gotowy</item>
+        <item quantity="few">%d pliki PDF są gotowe</item>
+        <item quantity="many">%d plików PDF jest gotowych</item>
+        <item quantity="other">%d pliku PDF jest gotowe</item>
+    </plurals>
+    <string name="split_result_line">Każdy plik poniżej %1$s · łącznie %2$s</string>
+    <string name="split_part_title">Część %1$d</string>
+    <string name="split_hint">Prześlij pliki jeden po drugim. Jeśli portal przyjmuje tylko jeden plik, potrzebujesz wyższego limitu.</string>
+    <string name="share_all">Udostępnij wszystkie</string>
+    <string name="save_all">Zapisz wszystkie w folderze</string>
+    <plurals name="saved_all">
+        <item quantity="one">Zapisano %d plik PDF</item>
+        <item quantity="few">Zapisano %d pliki PDF</item>
+        <item quantity="many">Zapisano %d plików PDF</item>
+        <item quantity="other">Zapisano %d pliku PDF</item>
+    </plurals>
+    <string name="part_share">Udostępnij część %1$d</string>
+    <string name="part_save">Zapisz część %1$d</string>
+    <string name="part_preview">Podgląd części %1$d</string>
+    <string name="result_in_library_many">Pliki PDF są teraz także w sekcji „Moje pliki PDF” – tylko na tym urządzeniu.</string>
 </resources>

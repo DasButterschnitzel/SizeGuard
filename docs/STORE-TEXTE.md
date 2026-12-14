@@ -14,8 +14,9 @@ per Skript nachgezählt.
 
 **App-Name: Sizeguard.** Ergebnis der Namensrecherche, siehe [STRATEGIE-INTERNATIONAL.md](STRATEGIE-INTERNATIONAL.md#name).
 
-- Die Markenprüfung ist **vorläufig** (nur DPMAregister DE/EM/IR, Stores, Domains). TMview, EUIPO, UKIPO, WIPO und
-  USPTO waren nicht abfragbar. Vor der Veröffentlichung: professionelle Markenrecherche Kl. 9/42. Ausweichname: Slimpage.
+- Markenrecherche vom 14.12.2026 ([recherche/MARKE-SIZEGUARD.md](recherche/MARKE-SIZEGUARD.md)): In EUIPO und
+  DPMAregister keine gleiche oder fast gleiche Marke, in den Stores keine App „Sizeguard“. UK, US, BR, ID und TR waren
+  nicht abfragbar. Keine Rechtsberatung; vor der Veröffentlichung anwaltlich klären. Ausweichname: Slimpage.
 - Der Arbeitstitel „Passt ins Portal“ bleibt als deutscher Claim (Kurzbeschreibung, Werbung, Video).
 
 Deutscher Store-Titel:
@@ -41,6 +42,7 @@ diesen Sprachen gibt es noch nicht.
 | pt-BR | Sizeguard: Fotos para PDF leve (30) | Fotos em um PDF legível abaixo do limite de envio. Offline, sem conta. (70) |
 | fr | Sizeguard : photos en PDF (25) | Vos photos en un PDF lisible sous la limite d'envoi. Hors ligne, sans compte. (77) |
 | it | Sizeguard: foto in PDF leggero (30) | Foto in un PDF leggibile sotto il limite di caricamento. Offline, senza account. (80) |
+| id | Sizeguard: Foto jadi PDF kecil (30) | Foto jadi satu PDF yang jelas di bawah batas unggah. Offline, tanpa akun. (73) |
 | nl, pl, tr | noch offen (Welle 2) | noch offen |
 
 ## Beschreibung
@@ -50,8 +52,8 @@ Du sollst Unterlagen hochladen – aber das Portal nimmt nur eine PDF bis 5 MB? 
 
 SO GEHT'S
 1. Fotos auswählen – über die Fotoauswahl deines Handys oder per „Teilen“ aus Galerie und Dateien-App. Die App sieht nur die Bilder, die du ihr gibst.
-2. Seiten prüfen – per Ziehen sortieren, drehen, entfernen, Fotos ergänzen. Nichts wird abgeschnitten oder verzerrt.
-3. Grenze wählen – 2, 5 oder 10 MB oder ein eigener Wert. Dann „PDF erstellen“.
+2. Seiten prüfen – per Ziehen sortieren, drehen, entfernen, Fotos ergänzen. Auf Wunsch zuschneiden: Die App findet die Papierkanten und rückt schräg fotografierte Seiten gerade. Ohne Zuschnitt bleibt jedes Foto ganz.
+3. Grenze wählen – 2, 5 oder 10 MB oder ein eigener Wert. Seitenformat A4, US Letter oder wie das Foto. Dann „PDF erstellen“.
 4. Ergebnis prüfen – z. B. „4,7 MB · unter 5 MB · 7 Seiten“. Mit vergrößerbarer Vorschau, damit du auch Kleingedrucktes kontrollieren kannst. Danach speichern oder teilen.
 
 WARUM DIE GRÖSSE STIMMT
@@ -61,7 +63,7 @@ MEINE PDFS
 Jede fertige PDF bleibt in „Meine PDFs“ auf deinem Handy – bis du sie löschst. Wenn ein Upload schiefgeht oder ein Portal dieselben Unterlagen noch einmal will, teilst du sie mit einem Tipp erneut. Umbenennen und Löschen inklusive.
 
 LIEBER EHRLICH ALS UNLESERLICH
-Die App verkleinert nie so weit, dass kleine Schrift unlesbar wird. Passen deine Fotos nicht ohne Leseverlust unter die Grenze, sagt sie dir das klar – mit einem Vorschlag, z. B. eine höhere Grenze oder die Seiten auf zwei Dateien aufzuteilen.
+Die App verkleinert nie so weit, dass kleine Schrift unlesbar wird. Passen deine Fotos nicht ohne Leseverlust unter die Grenze, sagt sie dir das klar. Mit einem Tipp teilt sie die Seiten dann auf mehrere PDFs auf, jede unter deiner Grenze – oder du wählst eine höhere Grenze, wenn das Portal sie erlaubt.
 
 PRIVAT
 • Alles passiert auf deinem Handy. Die App hat keine Internet-Berechtigung.
@@ -77,7 +79,7 @@ GUT ZU WISSEN
 • Keine Texterkennung (OCR), keine Unterschrift, kein Passwortschutz.
 ```
 
-Länge: 2.261 Zeichen (Grenze 4.000).
+Länge: 2.468 Zeichen (Grenze 4.000).
 
 Nicht verwenden:
 

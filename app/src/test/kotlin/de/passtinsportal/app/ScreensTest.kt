@@ -243,12 +243,12 @@ class ScreensTest {
         // TalkBack: benutzerdefinierte Aktionen auf der Seitenkarte
         val card = compose.onNodeWithContentDescription("Seite 2 von 3, Hochformat")
         val actions = card.fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty()
-        assertEquals(listOf("Seite 2 nach oben", "Seite 2 nach unten", "Seite 2 drehen", "Seite 2 entfernen"), actions.map { it.label })
+        assertEquals(listOf("Seite 2 nach oben", "Seite 2 nach unten", "Seite 2 zuschneiden", "Seite 2 drehen", "Seite 2 entfernen"), actions.map { it.label })
         compose.runOnUiThread { actions.first { it.label == "Seite 2 nach unten" }.action() }
         assertEquals(listOf("p2", "p3", "p1"), pages.map { it.id })
         val first = compose.onNodeWithContentDescription("Seite 1 von 3, Hochformat").fetchSemanticsNode()
             .config.getOrNull(SemanticsActions.CustomActions).orEmpty().map { it.label }
-        assertEquals("Erste Seite ohne 'nach oben'", listOf("Seite 1 nach unten", "Seite 1 drehen", "Seite 1 entfernen"), first)
+        assertEquals("Erste Seite ohne 'nach oben'", listOf("Seite 1 nach unten", "Seite 1 zuschneiden", "Seite 1 drehen", "Seite 1 entfernen"), first)
 
         // Entfernen per Knopf
         compose.onNodeWithContentDescription("Seite 3 entfernen").performScrollTo().performClick()

@@ -10,4 +10,6 @@
     <locale android:name="pl" />
     <locale android:name="pt-BR" />
     <locale android:name="tr" />
+    <!-- Indonesisch: Ressourcenordner values-in (alter Android-Code), hier der BCP-47-Code. -->
+    <locale android:name="id" />
 </locale-config>

@@ -1,9 +1,10 @@
 # Strategie: Sizeguard (Arbeitstitel „Passt ins Portal“) als internationale 2,99-App
 
-> **Stand der Umsetzung (13.12.2026):**
-> - Der Anzeigename ist in allen 9 Sprachen auf **Sizeguard** umgestellt (`app_name`, Teilen-Label). Das ist umkehrbar.
-> - Die Markenprüfung ist **vorläufig** und keine Rechtsberatung. Vor der Veröffentlichung braucht es eine professionelle Markenrecherche (siehe „Name“).
-> - Die `applicationId` ist noch `de.passtinsportal.app`. Sie ist nach der ersten Veröffentlichung **nicht mehr änderbar** und wird erst nach Rückfrage geändert.
+> **Stand der Umsetzung (14.12.2026):**
+> - Der Anzeigename ist in allen 10 Sprachen **Sizeguard** (`app_name`, Teilen-Label). Das ist umkehrbar. Indonesisch (`values-in`) ist dazugekommen.
+> - Markenrecherche: [`recherche/MARKE-SIZEGUARD.md`](recherche/MARKE-SIZEGUARD.md). EU und DE ohne gleiche oder fast gleiche Marke; UK, US, BR, ID, TR nicht abfragbar. Keine Rechtsberatung.
+> - `applicationId` = **`media.butterweich.sizeguard`** (Entscheidung des Auftraggebers: eigene Domain butterweich.media). Keine eigene App-Domain nötig; die Datenschutzerklärung kommt auf butterweich.media (`/sizeguard/datenschutz`, Entwurf, noch nicht veröffentlicht).
+> - Die drei fehlenden Funktionen aus der Konkurrenzanalyse sind gebaut: Zuschneiden mit Entzerrung (mit automatischer Kantensuche), automatisches Aufteilen auf mehrere PDFs, Seitenformat A4 / US Letter / wie das Foto.
 > - Die Einzelberichte liegen in [`recherche/`](recherche/).
 
 
@@ -213,9 +214,11 @@ Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben,
 
 > **Die Markenprüfung ist ausdrücklich vorläufig und keine Rechtsberatung.** Vor der Festlegung braucht es eine professionelle Markenrecherche: Klassen 9 und 42, EU, UK, US sowie die Startländer von Welle 1 (mindestens BR und ID) und TR/PL, falls diese Sprachen kommen. Danach entscheidet eine Anwältin oder ein Anwalt, ob angemeldet wird.
 
-### Paketname (applicationId): jetzt entscheiden
+### Paketname (applicationId): entschieden
 
-- Heute steht in `app/build.gradle.kts`: `applicationId = "de.passtinsportal.app"`. Die Datei warnt selbst, dass er nach der ersten Play-Veröffentlichung **nicht mehr änderbar** ist.
+> **14.12.2026:** `media.butterweich.sizeguard`. Der Abschnitt unten ist der Stand vom 13.12.2026 und bleibt zur Nachvollziehbarkeit stehen. Die Domain-Empfehlung (sizeguard.app) ist hinfällig: Eine eigene App-Website ist nicht gewünscht.
+
+- Damals stand in `app/build.gradle.kts`: `applicationId = "de.passtinsportal.app"`. Die Datei warnt selbst, dass er nach der ersten Play-Veröffentlichung **nicht mehr änderbar** ist.
 - Er steht dauerhaft in der Play-URL. Wird die App unter Sizeguard veröffentlicht, bliebe sonst der alte deutsche Name für immer im Paket.
 - **Empfehlung** (Einschätzung): Die `applicationId` vor dem ersten Upload auf eine **markenneutrale** ID unter einer eigenen Entwickler-Domain setzen, zum Beispiel `<entwickler-domain>.pdflimit`.
   - Dann übersteht der Paketname auch eine spätere Umbenennung, falls die Markenprüfung scheitert.
@@ -229,7 +232,7 @@ Die Reihenfolge ist eine Einschätzung. Welche Konkurrenten eine Funktion haben,
 ## Sprachen
 
 **Ausgangslage:**
-- Laut `docs/UEBERSETZUNG.md` ist die App schon in 9 Sprachen übersetzt: en (Standard in `values/`), de, es, fr, it, nl, pl, pt-BR, tr.
+- Laut `docs/UEBERSETZUNG.md` ist die App inzwischen in 10 Sprachen übersetzt: en (Standard in `values/`), de, es, fr, id (Ordner `values-in`), it, nl, pl, pt-BR, tr.
 - Übersetzt und lektoriert hat jeweils eine **KI**, ohne Muttersprachler und ohne Juristen. Niederländisch ist als „muss ein Mensch prüfen“ markiert.
 - Store-Texte sind noch nicht übersetzt.
 - Dass Englisch Standard sein muss, deckt sich mit Google: Fehlt eine Zeichenkette in der Standarddatei, stürzt die App bei nicht unterstützten Sprachen ab ([Android](https://developer.android.com/guide/topics/resources/localization)).

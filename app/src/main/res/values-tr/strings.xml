@@ -140,9 +140,9 @@
     <string name="too_large_text">Metnin hâlâ rahatça okunabildiği en düşük kalitede bile PDF en az %1$s olacak. İzin verilen boyut en fazla %2$s.</string>
     <string name="too_large_options">Yapabilecekleriniz:</string>
     <string name="too_large_option_limit">Portal daha fazlasına izin veriyorsa: %1$s ile oluştur</string>
-    <string name="too_large_option_split">Dosya başına daha az sayfa, örneğin %1$s. Bunun için sayfa kaldırın ve art arda birkaç PDF oluşturun.</string>
+    <string name="too_large_option_split">Birkaç PDF\'ye bölün, her biri sınırın altında: %1$s.</string>
     <!-- %1$s = page_single (“sayfa 3”); cümle başında durmamalı. -->
-    <string name="too_large_single">Tek başına %1$s bile bu sınır için çok büyük. Belgenin çevresinde daha az boşluk olan bir fotoğraf veya daha yüksek bir sınır işe yarayabilir.</string>
+    <string name="too_large_single">Tek başına %1$s bile bu sınır için çok büyük. Fotoğrafı kâğıdın kenarlarına göre kırpmak veya daha yüksek bir sınır işe yarayabilir.</string>
     <string name="too_large_no_lower">Uygulama, yazının okunabilir kalması için görüntüleri bilerek daha fazla küçültmez.</string>
     <string name="change_limit">Sınırı değiştir</string>
 
@@ -181,7 +181,10 @@
     <string name="privacy_rights_heading">Haklarınız ve iletişim</string>
     <string name="privacy_rights">Uygulamanın kendisi bize hiçbir veri aktarmaz. Veri korumayla ilgili sorular için “Veri sorumlusu” bölümüne bakın. Ayrıca bir veri koruma denetim makamına şikâyette bulunabilirsiniz. [Yayından önce hukuki açıdan kontrol ettirilip tamamlanacak.]</string>
     <string name="privacy_controller_heading">Veri sorumlusu</string>
-    <string name="privacy_controller">[Yayından önce doldurulacak: ad, adres, e-posta]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Sokak, kapı numarası ve posta kodu eklenecek]
+Dreieich, Almanya
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Son güncelleme: Aralık 2026</string>
     <string name="about_heading">Uygulama hakkında</string>
     <string name="about_version">Sürüm %1$s</string>
@@ -190,4 +193,56 @@
     <string name="licenses_intro">Bu uygulama, Apache License 2.0 kapsamındaki şu açık kaynak kitaplıklarını kullanır:</string>
     <string name="licenses_show">Lisans metnini göster</string>
     <string name="licenses_hide">Lisans metnini gizle</string>
+    <!-- Sayfa boyutu -->
+    <string name="page_format_title">Sayfa boyutu</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">US Letter</string>
+    <string name="page_format_fit">Fotoğrafla aynı (kenar boşluğu olmadan)</string>
+    <string name="page_format_hint">A4 ve Letter boyutlarında her fotoğraf sayfaya tamamen sığar. Hiçbir kısmı kesilmez.</string>
+
+    <!-- Kırpma -->
+    <string name="crop_page">%1$d. sayfayı kırp</string>
+    <string name="crop_action">Kırp</string>
+    <string name="crop_hint">Dört köşeyi kâğıdın köşelerine sürükleyin. Bu sırada sayfanın eğikliği de düzeltilir.</string>
+    <string name="crop_detected">Kâğıt kenarları bulundu. Köşeleri kontrol edin.</string>
+    <string name="crop_not_detected">Belirgin kâğıt kenarları bulunamadı. Köşeleri kendiniz sürükleyin.</string>
+    <string name="crop_invalid">Köşeler, çizgileri birbirini kesmeyen bir dörtgen oluşturmalıdır.</string>
+    <string name="crop_detect">Kenarları bul</string>
+    <string name="crop_whole">Tüm fotoğraf</string>
+    <string name="crop_apply">Uygula</string>
+    <string name="crop_load_failed">Bu fotoğraf kırpmak için açılamıyor.</string>
+    <string name="page_cropped">Kırpıldı</string>
+    <string name="auto_crop_all">Tüm sayfaları otomatik kırp</string>
+    <string name="auto_crop_running">Kâğıt kenarları aranıyor…</string>
+    <plurals name="auto_crop_done">
+        <item quantity="one">%2$d sayfadan %1$d tanesi kırpıldı. Kontrol etmek için bir sayfaya dokunun.</item>
+        <item quantity="other">%2$d sayfadan %1$d tanesi kırpıldı. Kontrol etmek için bir sayfaya dokunun.</item>
+    </plurals>
+    <string name="auto_crop_none">Belirgin kâğıt kenarları bulunamadı. Sayfalar olduğu gibi kalıyor.</string>
+
+    <!-- Bölme -->
+    <plurals name="split_button">
+        <item quantity="one">%1$d PDF\'ye böl, %2$s altında</item>
+        <item quantity="other">%1$d PDF\'ye böl, her biri %2$s altında</item>
+    </plurals>
+    <string name="exporting_part">Parça %1$d / %2$d</string>
+    <!-- Dosya adı: „/” kullanılamaz, bu yüzden „toplam”. -->
+    <string name="part_file_name">%1$s (parça %2$d, toplam %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d PDF hazır</item>
+        <item quantity="other">%d PDF hazır</item>
+    </plurals>
+    <string name="split_result_line">Her biri %1$s altında · toplam %2$s</string>
+    <string name="split_part_title">Parça %1$d</string>
+    <string name="split_hint">Dosyaları sırayla yükleyin. Portal yalnızca tek bir dosya kabul ediyorsa daha yüksek bir sınıra ihtiyacınız var.</string>
+    <string name="share_all">Tümünü paylaş</string>
+    <string name="save_all">Tümünü bir klasöre kaydet</string>
+    <plurals name="saved_all">
+        <item quantity="one">%d PDF kaydedildi</item>
+        <item quantity="other">%d PDF kaydedildi</item>
+    </plurals>
+    <string name="part_share">%1$d. parçayı paylaş</string>
+    <string name="part_save">%1$d. parçayı kaydet</string>
+    <string name="part_preview">Parça %1$d önizlemesi</string>
+    <string name="result_in_library_many">PDF\'ler artık “PDF\'lerim” bölümünde de var – yalnızca bu cihazda.</string>
 </resources>

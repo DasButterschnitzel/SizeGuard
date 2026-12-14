@@ -95,19 +95,27 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 
 ## C2. Name, Marke und Paketname
 
-- [x] Anzeigename **Sizeguard** in allen 9 Sprachen (`app_name`, Teilen-Label). Umkehrbar. Begründung und
+- [x] Anzeigename **Sizeguard** in allen 10 Sprachen (`app_name`, Teilen-Label). Umkehrbar. Begründung und
   Prüfstand: [STRATEGIE-INTERNATIONAL.md](STRATEGIE-INTERNATIONAL.md#name), [recherche/NAMEN.md](recherche/NAMEN.md).
-- [ ] **Professionelle Markenrecherche** für „Sizeguard“, Klassen 9 und 42: EU, UK, US sowie BR, ID, TR, PL. Die
-  bisherige Prüfung ist **vorläufig** (nur DPMAregister DE/EM/IR, Stores, Domains; TMview, EUIPO, UKIPO, WIPO und
-  USPTO waren nicht abfragbar). Bekannt: Eine Shopify-App „SizeGuard“ nutzt den Namen seit Oktober 2026 für Software.
-  Danach entscheidet eine Anwältin oder ein Anwalt, ob angemeldet wird. **[recht]**
-- [ ] Ausweichname, falls die Recherche „Sizeguard“ blockiert: Slimpage. Dann `app_name`, Teilen-Label,
+- [x] **Markenrecherche** (14.12.2026): [recherche/MARKE-SIZEGUARD.md](recherche/MARKE-SIZEGUARD.md). EUIPO und
+  DPMAregister: keine gleiche oder fast gleiche Marke „SIZEGUARD“, in keiner Klasse. Nächster Treffer: Wortmarke
+  „Size“ (Unionsmarke 019334804, Kl. 9/35/42). Google Play und App Store: keine App „Sizeguard“. **Keine
+  Rechtsberatung.**
+- [ ] **Lücke schließen:** UK, US, BR, ID, TR und Polen national waren nicht abfragbar (TMview nicht erreichbar, WIPO
+  und UKIPO mit Bot-Schranke). Die Shopify-App „SizeGuard“ war nicht überprüfbar. Danach entscheidet eine Anwältin oder
+  ein Anwalt über die Anmeldung (Vorschlag der Recherche: Unionsmarke, Klassen 9 und 42). **[recht]**
+- [ ] Ausweichname, falls „Sizeguard“ doch blockiert ist: Slimpage. Dann `app_name`, Teilen-Label,
   `marketing/brand/brand.json`, Video (`BRAND` in `marketing/promo/film.js`) und Store-Texte ändern.
-- [ ] **`applicationId` festlegen, bevor zum ersten Mal hochgeladen wird.** Derzeit `de.passtinsportal.app`; nach der
-  ersten Veröffentlichung nicht mehr änderbar und dauerhaft in der Play-URL sichtbar. Empfehlung der Strategie:
-  markenneutral unter einer eigenen Entwickler-Domain. **Entscheidung der Auftraggeberin bzw. des Auftraggebers.**
-- [ ] Domain für die öffentliche Datenschutzerklärung (Play Console verlangt eine URL), z. B. sizeguard.app
-  (am 13.12.2026 laut RDAP frei; nicht gekauft).
+- [x] **`applicationId` = `media.butterweich.sizeguard`** (umgekehrte Domain butterweich.media, auf der Website und
+  E-Mail liegen). Nach dem ersten Upload nicht mehr änderbar. Unter butterweiche.media (mit „e“) war am 14.12.2026
+  nichts erreichbar; falls doch diese Domain gemeint ist: vor dem ersten Upload in `app/build.gradle.kts` ändern.
+- [ ] **Datenschutzerklärung im Netz veröffentlichen.** Vorbereitet als Entwurf „Sizeguard Datenschutz (App)“ im
+  Lovable-Projekt „Butterweich Media Studio“: `/sizeguard/datenschutz` (DE) und `/sizeguard/privacy` (EN), Text wie in
+  der App. Vorher Straße und Hausnummer eintragen und die Hinweise in eckigen Klammern klären **[recht]**, dann Entwurf
+  übernehmen und veröffentlichen. Die URL `https://butterweich.media/sizeguard/datenschutz` in der Play Console
+  eintragen.
+- [ ] Die Website verlinkt im Footer „Impressum“ und „Datenschutz“ ins Leere (`#`). Das betrifft die Website, nicht
+  die App, fällt aber bei der Prüfung der Store-Angaben auf. **[recht]**
 
 ## D. Build und Signatur
 

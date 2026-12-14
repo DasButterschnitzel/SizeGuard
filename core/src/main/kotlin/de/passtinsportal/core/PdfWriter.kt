@@ -32,9 +32,10 @@ class JpegBytes(val bytes: ByteArray) : JpegImage {
 }
 
 /**
- * Position eines Bildes auf einer A4-Seite (Einheit: PDF-Punkte, 1/72 Zoll).
- * Querformatige Bilder bekommen eine A4-Seite im Querformat, alle anderen Hochformat.
+ * Position eines Bildes auf seiner Seite (Einheit: PDF-Punkte, 1/72 Zoll).
+ * Bei A4 und Letter bekommen querformatige Bilder eine quer liegende Seite, alle anderen Hochformat.
  * Das Bild wird vollständig, unverzerrt und zentriert eingepasst – nichts wird abgeschnitten.
+ * Bei [PageFormat.FIT] ist die Seite genau so groß wie das Bild (ohne Rand).
  */
 data class PagePlacement(
     val pageWidth: Double,
@@ -50,16 +51,26 @@ data class PagePlacement(
         const val A4_SHORT_PT = 595.28
         const val A4_LONG_PT = 841.89
 
-        fun forImage(widthPx: Int, heightPx: Int): PagePlacement {
+        fun forImage(widthPx: Int, heightPx: Int, format: PageFormat = PageFormat.A4): PagePlacement {
             require(widthPx > 0 && heightPx > 0)
             val landscape = widthPx > heightPx
-            val pageW = if (landscape) A4_LONG_PT else A4_SHORT_PT
-            val pageH = if (landscape) A4_SHORT_PT else A4_LONG_PT
+            if (format == PageFormat.FIT) {
+                // Auf zwei Nachkommastellen gerundet, so wie die Zahlen auch in die Datei geschrieben werden.
+                val long = format.longPt
+                val short = round2(long * minOf(widthPx, heightPx) / maxOf(widthPx, heightPx))
+                val w = if (landscape) long else short
+                val h = if (landscape) short else long
+                return PagePlacement(w, h, 0.0, 0.0, w, h)
+            }
+            val pageW = if (landscape) format.longPt else format.shortPt
+            val pageH = if (landscape) format.shortPt else format.longPt
             val scale = minOf(pageW / widthPx, pageH / heightPx)
             val w = widthPx * scale
             val h = heightPx * scale
             return PagePlacement(pageW, pageH, (pageW - w) / 2, (pageH - h) / 2, w, h)
         }
+
+        private fun round2(v: Double) = Math.round(v * 100) / 100.0
     }
 }
 
@@ -74,16 +85,16 @@ data class PagePlacement(
 object PdfWriter {
 
     /** Schreibt die PDF und gibt die Anzahl geschriebener Bytes zurück. */
-    fun write(pages: List<JpegImage>, out: OutputStream): Long {
+    fun write(pages: List<JpegImage>, out: OutputStream, format: PageFormat = PageFormat.A4): Long {
         val sink = StreamSink(out)
-        serialize(pages.map { PageEntry(it.width, it.height, it.components, it.length, it) }, sink)
+        serialize(pages.map { PageEntry(it.width, it.height, it.components, it.length, it) }, sink, format)
         return sink.position
     }
 
     /** Exakte Größe der PDF, die [write] für Bilder dieser Maße und Längen erzeugen würde. */
-    fun predictSize(pages: List<ImageSpec>): Long {
+    fun predictSize(pages: List<ImageSpec>, format: PageFormat = PageFormat.A4): Long {
         val sink = CountingSink()
-        serialize(pages.map { PageEntry(it.width, it.height, it.components, it.length, null) }, sink)
+        serialize(pages.map { PageEntry(it.width, it.height, it.components, it.length, null) }, sink, format)
         return sink.position
     }
 
@@ -125,7 +136,7 @@ object PdfWriter {
         override fun write(b: ByteArray, off: Int, len: Int) { target.write(b, off, len); count += len }
     }
 
-    private fun serialize(pages: List<PageEntry>, sink: Sink) {
+    private fun serialize(pages: List<PageEntry>, sink: Sink, format: PageFormat) {
         require(pages.isNotEmpty()) { "Mindestens eine Seite" }
         val objectCount = 2 + pages.size * 3
         val offsets = LongArray(objectCount + 1)
@@ -141,7 +152,7 @@ object PdfWriter {
         sink.ascii("2 0 obj\n<< /Type /Pages /Count ${pages.size} /Kids [$kids] >>\nendobj\n")
 
         pages.forEachIndexed { index, page ->
-            val placement = PagePlacement.forImage(page.width, page.height)
+            val placement = PagePlacement.forImage(page.width, page.height, format)
             val pageNo = pageObj(index)
             val contentNo = pageNo + 1
             val imageNo = pageNo + 2

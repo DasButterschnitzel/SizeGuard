@@ -1,4 +1,4 @@
-# Nutzertest: 15 Minuten, 5 Personen
+# Nutzertest: 15 Minuten (+5 Minuten Zusatzaufgaben), 5 Personen
 
 **Ziel:** Herausfinden, ob Menschen ohne Erklärung aus Fotos eine lesbare PDF unter 5 MB machen und speichern können.
 Woran scheitern sie? Erst danach: Würden sie 2,99 € zahlen?
@@ -37,7 +37,9 @@ Teilnehmenden.**
    ```
    adb install dist/Sizeguard-0.1.0-test.apk
    ```
-   Vor jeder Sitzung: App-Daten löschen (Einstellungen → Apps → Sizeguard (Paket …app.test) → Speicher → Daten löschen).
+   Vor jeder Sitzung: App-Daten löschen (Einstellungen → Apps → Sizeguard (Paket `media.butterweich.sizeguard.test`) → Speicher → Daten löschen).
+   Eine ältere Test-APK mit dem Paket `de.passtinsportal.app.test` vorher deinstallieren. Sonst sind zwei
+   „Sizeguard“ auf dem Handy.
 4. Die App **nicht** öffnen. Startbildschirm des Handys zeigen, das App-Icon ist sichtbar.
 5. Beobachtungsbogen (Abschnitt 5) und Stoppuhr bereitlegen. Bildschirmaufnahme nur mit ausdrücklicher Einwilligung.
 
@@ -49,6 +51,7 @@ Teilnehmenden.**
 | 2–10 | **Aufgabe** | Aufgabe wörtlich vorlesen, dann schweigen. Zeit stoppen. |
 | 10–13 | Nachfragen | Fragen aus Abschnitt 4a |
 | 13–15 | Preisfrage, Abschluss | Abschnitt 4b; danach Danke |
+| 15–20 | *optional:* Zusatzaufgaben | Abschnitt 4c, nur wenn die Person Zeit und Lust hat |
 
 **Regeln während der Aufgabe:**
 
@@ -83,6 +86,34 @@ Erst nach allen anderen Fragen stellen, damit der Preis die Bewertung nicht beei
 8. „Ab welchem Preis wäre sie dir zu teuer?“ und „Ab welchem Preis wäre sie so billig, dass du ihr nicht trauen
    würdest?“
 
+### c) Zusatzaufgaben (optional, Minute 15–20)
+
+Erst nach der Preisfrage stellen, damit sie die Hauptaufgabe nicht beeinflussen. Jede Aufgabe wörtlich vorlesen und dann
+wieder schweigen. Höchstens 2 Minuten je Aufgabe.
+
+**C1 Zuschneiden:**
+
+> „Auf Seite 3 ist zu viel Tisch zu sehen. Sorg dafür, dass in der PDF nur das Blatt ist.“
+
+- Beobachten: Findet die Person das Zuschneiden? Es öffnet sich mit einem Tipp auf das Vorschaubild. Hält sie den
+  Vorschlag „Papierkanten gefunden“ für richtig? Zieht sie eine Ecke, und hilft die Lupe dabei? Findet sie „Ganzes
+  Foto“, um es rückgängig zu machen?
+- Nachfrage: „Woran siehst du in der Liste, dass die Seite zugeschnitten ist?“
+
+**C2 Aufteilen:**
+
+> „Das Portal nimmt nur Dateien bis 1 MB. Mach daraus, was du hochladen kannst.“
+
+- Vorher „Neu beginnen“ und die 10 bildlastigen Testfotos `bildlastig_01.jpg` … `bildlastig_10.jpg` in die App
+  laden. Sie entstehen mit `writeTestImages` (siehe oben) und kommen mit
+  `adb push /pfad/testbilder/bildlastig_*.jpg /sdcard/Pictures/Nutzertest/` aufs Handy. Das Limit stellt die Person selbst ein.
+- Beobachten: Versteht die Person die Meldung „Datei ist zu groß“? Wählt sie „Auf n PDFs aufteilen“ oder ein höheres
+  Limit? Versteht sie danach, dass es mehrere Dateien sind? Speichert oder teilt sie alle?
+- Nachfrage: „Wie würdest du die Dateien hochladen? In welcher Reihenfolge?“
+
+**C3 Seitenformat (nur fragen, nicht ausführen):** „Auf welchem Papierformat landen deine Fotos in der PDF? Kannst
+du das ändern?“
+
 Hinweis für die Auswertung: Gesagte Zahlungsbereitschaft ist kein Kauf. Nur als Tendenz werten. Begründungen sind
 wichtiger als das Ja.
 
@@ -106,6 +137,9 @@ wichtiger als das Ja.
 | Wörtliche Zitate | |
 | Antworten 4a (1–5) | |
 | Preis: ja / vielleicht / nein + Begründung, Alternativen, Preisgrenzen | |
+| C1 Zuschneiden: gefunden? Vorschlag übernommen / Ecke gezogen / aufgegeben? Zeit | |
+| C2 Aufteilen: Meldung verstanden? Aufteilen / Limit erhöht / aufgegeben? Alle Teile gespeichert oder geteilt? | |
+| C3 Seitenformat gefunden? | |
 
 ## 6. Auswertung
 
@@ -114,6 +148,8 @@ wichtiger als das Ja.
 - Haben die Personen die Ergebniszeile („… · unter 5 MB · … Seiten“) verstanden und ihr vertraut?
 - Wurde die Vorschau genutzt, um die Lesbarkeit zu prüfen?
 - Preis: Verteilung ja / vielleicht / nein und die Begründungen.
+- Zusatzaufgaben: Wie viele Personen fanden das Zuschneiden ohne Hilfe, und wie viele verstanden das Aufteilen?
+  Die Zusatzaufgaben zählen nicht zur Erfolgsquote der Hauptaufgabe.
 
 **Vorab festgelegte Schwellen** (vor dem Test, damit nichts schöngeredet wird):
 

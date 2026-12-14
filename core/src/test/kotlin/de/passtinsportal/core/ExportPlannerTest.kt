@@ -76,6 +76,26 @@ class ExportPlannerTest {
     }
 
     @Test
+    fun `Aufteilung gleicht aus - gleiche Anzahl Dateien, groesste Datei kleiner`() {
+        // 7 Seiten à 1,3 MB unter 4,9 MB: gierig wären es 3 + 3 + 1 Seiten, ausgeglichen 3 + 2 + 2.
+        val floor = List(7) { Candidate(2000, 1500, 3, 1_300_000) }
+        val target = 4_900_000L
+        val groups = ExportPlanner.splitSuggestion(floor, target)!!
+        assertEquals(3, groups.size)
+        assertEquals((0 until 7).toList(), groups.flatMap { it.toList() })
+        assertEquals(listOf(3, 2, 2), groups.map { it.count() }.sortedDescending())
+        groups.forEach { g -> assertTrue(PdfWriter.predictSize(floor.slice(g).map { it.spec() }) <= target) }
+
+        // Unterschiedlich große Seiten: die größte Datei ist nicht größer als bei der gierigen Aufteilung.
+        val mixed = listOf(400_000L, 2_500_000, 300_000, 2_000_000, 900_000, 1_800_000, 200_000, 2_400_000).map { Candidate(2000, 1500, 3, it) }
+        val balanced = ExportPlanner.splitSuggestion(mixed, target)!!
+        val maxBalanced = balanced.maxOf { g -> PdfWriter.predictSize(mixed.slice(g).map { it.spec() }) }
+        assertTrue(balanced.all { g -> PdfWriter.predictSize(mixed.slice(g).map { it.spec() }) <= target })
+        assertEquals((0 until 8).toList(), balanced.flatMap { it.toList() })
+        assertTrue("größte Datei $maxBalanced", maxBalanced <= 4_450_000) // gierig wären es 4,7 MB
+    }
+
+    @Test
     fun `Limit-Vorschlag in ganzen MB beruecksichtigt den Puffer`() {
         assertEquals(5, PdfExporter.suggestLimitMb(4_900_000))
         assertEquals(6, PdfExporter.suggestLimitMb(4_900_001))

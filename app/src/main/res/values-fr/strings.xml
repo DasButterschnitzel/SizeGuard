@@ -144,8 +144,8 @@
     <string name="too_large_text">Même avec la qualité la plus basse qui reste bien lisible, le PDF fera au moins %1$s. Le maximum autorisé est de %2$s.</string>
     <string name="too_large_options">Solutions possibles\u00A0:</string>
     <string name="too_large_option_limit">Si le portail accepte davantage\u00A0: créer avec %1$s</string>
-    <string name="too_large_option_split">Moins de pages par fichier, par exemple %1$s. Pour cela, retirez des pages et créez plusieurs PDF l\'un après l\'autre.</string>
-    <string name="too_large_single">La %1$s est à elle seule trop volumineuse pour cette limite. Une photo avec moins de marge autour du document, ou une limite plus élevée, peut aider.</string>
+    <string name="too_large_option_split">Diviser en plusieurs PDF respectant chacun la limite\u00A0: %1$s.</string>
+    <string name="too_large_single">La %1$s est à elle seule trop volumineuse pour cette limite. Il peut être utile de recadrer la photo pour ne garder que la feuille ou de choisir une limite plus élevée.</string>
     <string name="too_large_no_lower">Volontairement, l\'application ne réduit pas davantage les images, afin que le texte reste lisible.</string>
     <string name="change_limit">Modifier la limite</string>
 
@@ -184,7 +184,10 @@
     <string name="privacy_rights_heading">Vos droits et nous contacter</string>
     <string name="privacy_rights">L\'application elle-même ne nous transmet aucune donnée. Pour toute question sur la protection des données, voir «\u00A0Responsable du traitement\u00A0». Vous pouvez également introduire une réclamation auprès d\'une autorité de contrôle de la protection des données. [Avant la publication\u00A0: faire vérifier juridiquement et compléter.]</string>
     <string name="privacy_controller_heading">Responsable du traitement</string>
-    <string name="privacy_controller">[À compléter avant la publication\u00A0: nom, adresse, e-mail]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Ajouter rue, numéro et code postal]
+Dreieich, Allemagne
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Mise à jour\u00A0: décembre 2026</string>
     <string name="about_heading">À propos</string>
     <string name="about_version">Version %1$s</string>
@@ -193,4 +196,59 @@
     <string name="licenses_intro">Cette application utilise les bibliothèques open source suivantes, sous licence Apache 2.0\u00A0:</string>
     <string name="licenses_show">Afficher la licence</string>
     <string name="licenses_hide">Masquer la licence</string>
+    <!-- Seitenformat -->
+    <string name="page_format_title">Format de page</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">Lettre US</string>
+    <string name="page_format_fit">Identique à la photo (sans marge)</string>
+    <string name="page_format_hint">En A4 et en Lettre US, chaque photo tient entièrement sur la page. Rien n\'est coupé.</string>
+
+    <!-- Zuschneiden -->
+    <string name="crop_page">Recadrer la page %1$d</string>
+    <string name="crop_action">Recadrer</string>
+    <string name="crop_hint">Faites glisser les quatre coins sur ceux de la feuille. La page sera redressée.</string>
+    <string name="crop_detected">Bords de la feuille détectés. Vérifiez les coins.</string>
+    <string name="crop_not_detected">Aucun bord de feuille net détecté. Faites glisser les coins vous-même.</string>
+    <string name="crop_invalid">Les coins doivent former un quadrilatère dont les côtés ne se croisent pas.</string>
+    <string name="crop_detect">Détection auto</string>
+    <string name="crop_whole">Photo entière</string>
+    <string name="crop_apply">Appliquer</string>
+    <string name="crop_load_failed">Impossible d\'ouvrir cette photo pour la recadrer.</string>
+    <string name="page_cropped">Recadrée</string>
+    <string name="auto_crop_all">Recadrer automatiquement toutes les pages</string>
+    <string name="auto_crop_running">Recherche des bords de feuille…</string>
+    <plurals name="auto_crop_done">
+        <item quantity="one">Page recadrée\u00A0: %1$d sur %2$d. Appuyez sur la page pour la vérifier.</item>
+        <item quantity="other">Pages recadrées\u00A0: %1$d sur %2$d. Appuyez sur une page pour la vérifier.</item>
+        <item quantity="many">Pages recadrées\u00A0: %1$d sur %2$d. Appuyez sur une page pour la vérifier.</item>
+    </plurals>
+    <string name="auto_crop_none">Aucun bord de feuille net détecté. Les pages restent inchangées.</string>
+
+    <!-- Aufteilen -->
+    <plurals name="split_button">
+        <item quantity="one">Diviser en %1$d PDF de moins de %2$s</item>
+        <item quantity="other">Diviser en %1$d PDF de moins de %2$s chacun</item>
+        <item quantity="many">Diviser en %1$d PDF de moins de %2$s chacun</item>
+    </plurals>
+    <string name="exporting_part">Partie %1$d sur %2$d</string>
+    <string name="part_file_name">%1$s (partie %2$d sur %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d PDF est prêt</item>
+        <item quantity="other">%d PDF sont prêts</item>
+        <item quantity="many">%d PDF sont prêts</item>
+    </plurals>
+    <string name="split_result_line">Moins de %1$s chacun · %2$s au total</string>
+    <string name="split_part_title">Partie %1$d</string>
+    <string name="split_hint">Envoyez les fichiers l\'un après l\'autre. Si le portail n\'accepte qu\'un seul fichier, il vous faut une limite plus élevée.</string>
+    <string name="share_all">Tout partager</string>
+    <string name="save_all">Tout enregistrer dans un dossier</string>
+    <plurals name="saved_all">
+        <item quantity="one">%d PDF enregistré</item>
+        <item quantity="other">%d PDF enregistrés</item>
+        <item quantity="many">%d PDF enregistrés</item>
+    </plurals>
+    <string name="part_share">Partager la partie %1$d</string>
+    <string name="part_save">Enregistrer la partie %1$d</string>
+    <string name="part_preview">Aperçu de la partie %1$d</string>
+    <string name="result_in_library_many">Les PDF sont maintenant aussi dans «\u00A0Mes PDF\u00A0» – uniquement sur cet appareil.</string>
 </resources>

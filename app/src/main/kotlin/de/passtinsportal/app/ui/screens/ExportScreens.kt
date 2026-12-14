@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -54,7 +55,9 @@ import de.passtinsportal.app.ui.rememberTexts
 import androidx.compose.foundation.isSystemInDarkTheme
 
 @Composable
-fun ExportingScreen(progress: ExportProgress?, pageCount: Int, onCancel: () -> Unit) {
+fun ExportingScreen(progress: ExportProgress?, pageCount: Int, onCancel: () -> Unit, part: Pair<Int, Int>? = null) {
+    // Beim Aufteilen zählt der Fortschritt die Seiten des gerade entstehenden Teils.
+    val total = progress?.pageCount ?: pageCount
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp),
@@ -68,11 +71,18 @@ fun ExportingScreen(progress: ExportProgress?, pageCount: Int, onCancel: () -> U
             )
             val text = when (progress?.phase) {
                 null, ExportProgress.Phase.PREPARING ->
-                    stringResource(R.string.progress_preparing, (progress?.page ?: 0) + 1, pageCount)
+                    stringResource(R.string.progress_preparing, (progress?.page ?: 0) + 1, total)
                 ExportProgress.Phase.OPTIMIZING ->
-                    stringResource(R.string.progress_optimizing, progress.page + 1, pageCount)
+                    stringResource(R.string.progress_optimizing, progress.page + 1, total)
                 ExportProgress.Phase.WRITING -> stringResource(R.string.progress_writing)
                 ExportProgress.Phase.VERIFYING -> stringResource(R.string.progress_verifying)
+            }
+            if (part != null) {
+                Text(
+                    stringResource(R.string.exporting_part, part.first + 1, part.second),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
             LinearProgressIndicator(
                 progress = { progress?.fraction ?: 0f },
@@ -191,8 +201,10 @@ fun TooLargeScreen(
     onUseLimit: (Int) -> Unit,
     onChangeLimit: () -> Unit,
     onEditPages: () -> Unit,
+    onSplit: () -> Unit = {},
 ) {
     val texts = rememberTexts()
+    val split = result.splitSuggestion?.takeIf { it.size > 1 }
     // Vorschlag nur bis 100 MB (größere Limits bietet die App nicht an).
     val suggestedLimit = if (result.suggestedLimitMb <= 100) texts.limit(SizeLimit.megabytes(result.suggestedLimitMb)) else ""
     Scaffold(
@@ -230,8 +242,7 @@ fun TooLargeScreen(
                 if (result.suggestedLimitMb <= 100) {
                     add(stringResource(R.string.too_large_option_limit, suggestedLimit))
                 }
-                val split = result.splitSuggestion
-                if (split != null && split.size > 1) {
+                if (split != null) {
                     val parts = split.map { texts.pageRange(it.first, it.last) }
                     add(stringResource(R.string.too_large_option_split, texts.list(parts)))
                 }
@@ -243,11 +254,21 @@ fun TooLargeScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (result.suggestedLimitMb <= 100) {
+            // Aufteilen hält das gewählte Limit ein und kommt deshalb zuerst; ein höheres Limit hilft
+            // nur, wenn das Portal es wirklich erlaubt.
+            if (split != null) {
                 PrimaryButton(
-                    stringResource(R.string.too_large_option_limit, suggestedLimit),
-                    onClick = { onUseLimit(result.suggestedLimitMb) },
+                    pluralStringResource(R.plurals.split_button, split.size, split.size, texts.limit(result.limit)),
+                    onClick = onSplit,
                 )
+            }
+            if (result.suggestedLimitMb <= 100) {
+                val label = stringResource(R.string.too_large_option_limit, suggestedLimit)
+                if (split == null) {
+                    PrimaryButton(label, onClick = { onUseLimit(result.suggestedLimitMb) })
+                } else {
+                    SecondaryButton(label, onClick = { onUseLimit(result.suggestedLimitMb) })
+                }
             }
             SecondaryButton(stringResource(R.string.change_limit), onClick = onChangeLimit)
             SecondaryButton(stringResource(R.string.edit_pages), onClick = onEditPages)

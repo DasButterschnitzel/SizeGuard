@@ -1,8 +1,8 @@
 # Übersetzung und Lektorat
 
-Stand: 13.12.2026. Die App ist jetzt in **9 Sprachen** übersetzt. Englisch ist der Standard (`values/`), Deutsch liegt in `values-de/`. Auf einem Gerät mit einer Sprache ohne Übersetzung (z. B. Russisch) erscheint die App deshalb auf Englisch, nicht mehr auf Deutsch.
+Stand: 14.12.2026. Die App ist jetzt in **10 Sprachen** übersetzt (neu: Indonesisch). Englisch ist der Standard (`values/`), Deutsch liegt in `values-de/`. Auf einem Gerät mit einer Sprache ohne Übersetzung (z. B. Russisch) erscheint die App deshalb auf Englisch, nicht mehr auf Deutsch.
 
-> **Wichtig:** Übersetzung und Lektorat hat eine KI gemacht (zwei getrennte Durchgänge pro Sprache, siehe unten). **Kein Muttersprachler und kein Jurist hat die Texte geprüft.** Vor einer Veröffentlichung im jeweiligen Land braucht es mindestens einen Muttersprachler pro Sprache. Für den Datenschutztext braucht es zusätzlich eine rechtliche Prüfung im Zielland. Die `[Vor Veröffentlichung …]`-Platzhalter stehen in allen Sprachen weiterhin drin.
+> **Wichtig:** Übersetzung und Lektorat hat eine KI gemacht (zwei getrennte Durchgänge pro Sprache, siehe unten). **Kein Muttersprachler und kein Jurist hat die Texte geprüft.** Vor einer Veröffentlichung im jeweiligen Land braucht es mindestens einen Muttersprachler pro Sprache. Für den Datenschutztext braucht es zusätzlich eine rechtliche Prüfung im Zielland. Im Datenschutztext sind Name, Ort und E-Mail des Verantwortlichen jetzt in allen Sprachen eingetragen. Nur Straße, Hausnummer und PLZ stehen noch als Platzhalter in eckigen Klammern. Die Platzhalter zu den Kaufdaten bei Google und zu den Rechten stehen ebenfalls noch drin.
 
 ## Sprachen
 
@@ -12,6 +12,7 @@ Stand: 13.12.2026. Die App ist jetzt in **9 Sprachen** übersetzt. Englisch ist 
 | `values-de/` | Deutsch (Original) | du | – |
 | `values-es/` | Spanisch (Spanien und Lateinamerika) | tú | bereit, mit Hinweisen |
 | `values-fr/` | Französisch | vous | bereit, mit Hinweisen |
+| `values-in/` | Indonesisch (Gerät meldet `id`, Android-Ordner heißt `in`) | Anda | bereit, mit Hinweisen; Datenschutzbegriffe muss ein Jurist prüfen |
 | `values-it/` | Italienisch | tu | bereit, mit Hinweisen |
 | `values-nl/` | Niederländisch | je | **muss ein Mensch prüfen** (siehe unten) |
 | `values-pl/` | Polnisch | ty, Twoje groß geschrieben | bereit, mit Hinweisen |
@@ -33,9 +34,35 @@ Die Anrede richtet sich nach den Android- und Google-Apps der jeweiligen Sprache
    - Rückfall auf Englisch;
    - jede Sprache lädt ihre eigenen Texte.
 
+## Runde 2 (14.12.2026): neue Funktionen und Indonesisch
+
+Drei neue Funktionen brachten 36 neue oder geänderte Texte: Zuschneiden, Aufteilen und Seitenformat. Darunter sind 4 Mehrzahl-Texte und 2 umformulierte, `too_large_option_split` und `too_large_single`. Indonesisch kam komplett neu dazu (182 Einträge). Der Ablauf war derselbe wie in Runde 1: zuerst eine KI-Übersetzung, dann ein unabhängiges KI-Lektorat. Das Lektorat lief in 4 Gruppen: es+pt-BR, fr+it, nl+pl+tr und in.
+
+| Sprache | Änderungen im Lektorat | Urteil |
+|---|---|---|
+| es | 1 („No se recorta nada“ → „No se corta nada“, weil „recortar“ jetzt Zuschneiden heißt) | bereit, mit Hinweisen |
+| pt-BR | 1 (Wortstellung in `split_result_line`) | bereit, mit Hinweisen |
+| fr | 4 (u. a. „Identique à la photo“, „respectant chacun la limite“) | bereit, mit Hinweisen |
+| it | 1 (Konjunktiv in `crop_invalid`) | bereit, mit Hinweisen |
+| nl | 0 | neue Texte bereit, mit Hinweisen; ganze Datei weiter „muss ein Mensch prüfen“ |
+| pl | 2 (Plural „kartek“, weil alle Seiten gemeint sind) | bereit, mit Hinweisen |
+| tr | 0 | bereit, mit Hinweisen |
+| in | 2 („muat“ statt „dimuat“, Satz zum Kauf bei Google) | bereit, mit Hinweisen |
+
+`check_strings.py` meldet danach in allen 9 übersetzten Ordnern 0 Fehler (174 Texte, 8 Mehrzahl-Texte). `LocalizationTest` prüft Indonesisch mit echten Werten: „4,7 MB · di bawah 5 MB · 7 halaman“ und „4.731.531 byte“. Weil Indonesisch keine Mehrzahl kennt, gilt außerdem „1 halaman“ wie „7 halaman“.
+
+**Neue offene Fragen (Auswahl):**
+- Wie heißt das US-Papierformat Letter in den einzelnen Sprachen? Zur Auswahl stehen „Carta (EE. UU.)“, „Carta (EUA)“, „Lettre US“ und „Lettera US“, oder einfach „Letter“.
+- Kurze Knöpfe auf halber Breite: „Kanten finden“ heißt z. B. „Buscar bordes“, „Détection auto“ oder „Wykryj kartkę“. Ob sie bei 200 % Schrift sauber umbrechen, muss ein Gerät zeigen.
+- Ab wie vielen Seiten passt „1 von 5 Seiten zugeschnitten“? fr und it umgehen die Angleichung des Partizips mit „Pages recadrées : 1 sur 5“.
+- tr: „kâğıt“ mit Zirkumflex (TDK) oder „kağıt“ wie meist bei Android?
+- in: Stimmen „Pengendali data“ und die Beschwerde bei der „otoritas pengawas“ nach dem Gesetz UU 27/2022 (PDP)? Die Aufsichtsbehörde dort ist vermutlich noch nicht vollständig eingerichtet. **Das muss ein Jurist in Indonesien prüfen.**
+- in: „Pangkas“ (wie Google Fotos) oder „Potong“ für Zuschneiden?
+
 ## Was nach dem Lektorat dazukam
 
-- Im Code stand noch das deutsche Wort „unbekannt“ für unbekannte Bildformate (`ImageFormat.UNKNOWN`). Auf Englisch wäre daraus „unbekannt format“ geworden. Jetzt gibt es zwei eigene Texte, `format_untested_unknown` und `import_reason_unknown_format`. **Diese beiden Texte habe ich selbst übersetzt, sie sind nicht lektoriert.**
+- Im Code stand noch das deutsche Wort „unbekannt“ für unbekannte Bildformate (`ImageFormat.UNKNOWN`). Auf Englisch wäre daraus „unbekannt format“ geworden. Jetzt gibt es zwei eigene Texte, `format_untested_unknown` und `import_reason_unknown_format`. **Diese beiden Texte habe ich in Runde 1 selbst übersetzt, sie sind nicht lektoriert.** Für Indonesisch hat sie in Runde 2 das Lektorat mitgeprüft.
+- Die Zeilen zum Verantwortlichen (`privacy_controller`) habe ich nach dem Lektorat in allen Sprachen selbst eingesetzt: Name, Ort, E-Mail, Ländername und der Platzhalter für die Anschrift.
 
 ## Offene Fragen für Muttersprachler und Juristen (Auswahl)
 
@@ -63,4 +90,4 @@ Die vollständigen Fragen und Begründungen der Lektoren liegen in der Ausgabe d
 - Kein Muttersprachler hat die Texte gelesen.
 - Keine Prüfung auf einem echten Gerät, keine 200-%-Schrift, kein TalkBack in den neuen Sprachen. Es gibt nur Robolectric-Tests.
 - Keine rechtliche Prüfung des Datenschutztexts in irgendeiner Sprache, auch nicht auf Deutsch.
-- Store-Texte und Werbung sind noch nicht übersetzt. Das folgt nach der Namensentscheidung.
+- Store-Texte: Für einen Teil der Sprachen gibt es Entwürfe für Titel und Kurzbeschreibung (siehe `STORE-TEXTE.md`), darunter Indonesisch. Für nl, pl und tr fehlen sie noch. Die lange Beschreibung gibt es nur auf Deutsch.

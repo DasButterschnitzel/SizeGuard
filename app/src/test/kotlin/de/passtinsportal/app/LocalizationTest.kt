@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 import java.util.Locale
 
 /**
- * Die App ist in 9 Sprachen übersetzt (Englisch = Standard in values/). Hier wird geprüft, dass
+ * Die App ist in 10 Sprachen übersetzt (Englisch = Standard in values/). Hier wird geprüft, dass
  * jede Sprache ihre eigenen Texte lädt und Zahlen, Einheiten und Mehrzahl nach ihren Regeln setzt.
  * Die Messwerte sind die echten aus dem Exporttest (4.731.531 Bytes, 7 Seiten, Limit 5 MB).
  */
@@ -77,8 +77,20 @@ class LocalizationTest {
     }
 
     @Test
+    fun `Indonesisch über den Sprachcode id, Ordner values-in`() {
+        // Android führt Indonesisch intern noch unter dem alten Code "in". Das Gerät meldet "id".
+        val id = texts(Locale.forLanguageTag("id-ID"))
+        assertEquals("Dokumen", id.defaultFileBase)
+        assertEquals("4,7\u00A0MB · di bawah 5\u00A0MB · 7\u00A0halaman", id.resultLine(4_731_531, five, 7))
+        assertEquals("4.731.531\u00A0byte", id.exactBytes(4_731_531))
+        // Indonesisch kennt keine Mehrzahlformen: 1 und 7 Seiten haben dieselbe Form.
+        assertEquals("1\u00A0halaman", id.pages(1))
+        assertEquals("7\u00A0halaman", id.pages(7))
+    }
+
+    @Test
     fun `jede Sprache lädt ihre eigenen Texte`() {
-        val tags = listOf("en-US", "de-DE", "es-ES", "fr-FR", "it-IT", "nl-NL", "pl-PL", "pt-BR", "tr-TR")
+        val tags = listOf("en-US", "de-DE", "es-ES", "fr-FR", "id-ID", "it-IT", "nl-NL", "pl-PL", "pt-BR", "tr-TR")
         val loaded = tags.associateWith { string(Locale.forLanguageTag(it), R.string.default_file_name) }
         val german = loaded.getValue("de-DE")
         for ((tag, value) in loaded) {

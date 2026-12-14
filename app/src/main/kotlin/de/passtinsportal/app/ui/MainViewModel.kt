@@ -15,13 +15,18 @@ import de.passtinsportal.app.data.DraftStore
 import de.passtinsportal.app.data.ImageImporter
 import de.passtinsportal.app.data.ImportProblem
 import de.passtinsportal.app.data.SavedPdf
+import de.passtinsportal.app.R
 import de.passtinsportal.app.export.AndroidPageSource
+import de.passtinsportal.app.export.BitmapLoader
+import de.passtinsportal.app.export.EdgeDetection
 import de.passtinsportal.app.export.PageInput
 import de.passtinsportal.app.export.PageRenderer
 import de.passtinsportal.core.ExportProgress
 import de.passtinsportal.core.ExportResult
 import de.passtinsportal.core.FileNames
+import de.passtinsportal.core.PageFormat
 import de.passtinsportal.core.PdfExporter
+import de.passtinsportal.core.Quad
 import de.passtinsportal.core.SizeLimit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +41,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
-enum class Screen { START, PAGES, SETTINGS, EXPORTING, RESULT, TOO_LARGE, ERROR, PREVIEW, LIBRARY, INFO }
+enum class Screen { START, PAGES, CROP, SETTINGS, EXPORTING, RESULT, TOO_LARGE, ERROR, PREVIEW, LIBRARY, INFO }
 
 /** Bildschirme, die über einen anderen gelegt werden und mit „Zurück" dorthin zurückkehren. */
 private val OVERLAYS = setOf(Screen.PREVIEW, Screen.LIBRARY, Screen.INFO)
@@ -51,6 +56,9 @@ sealed interface UiMessage {
     data class PageRemoved(val pageNumber: Int) : UiMessage
     data class Deleted(val fileName: String) : UiMessage
     data object RenameFailed : UiMessage
+    /** „Alle automatisch zuschneiden": bei [cropped] von [total] Seiten wurde ein Blatt erkannt. */
+    data class AutoCropped(val cropped: Int, val total: Int) : UiMessage
+    data class SavedAll(val count: Int) : UiMessage
 }
 
 data class UiState(
@@ -76,6 +84,12 @@ data class UiState(
     val renaming: SavedPdf? = null,
     /** Vorgabe-Dateiname in der Sprache des Geräts („Unterlagen", „Documents" …). */
     val defaultFileBase: String = FileNames.DEFAULT_BASE,
+    /** Seite, die gerade zugeschnitten wird (Index), nur auf [Screen.CROP]. */
+    val cropIndex: Int? = null,
+    /** Beim Aufteilen: welcher Teil gerade entsteht (Index, Anzahl). */
+    val exportPart: Pair<Int, Int>? = null,
+    /** „Alle automatisch zuschneiden" läuft. */
+    val autoCropping: Boolean = false,
 ) {
     val pages: List<DraftPage> get() = draft.pages
     val fileName: String get() = FileNames.sanitize(draft.fileBaseName, defaultFileBase)
@@ -110,6 +124,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val defaultFileBase: String get() = texts().defaultFileBase
 
+    /** Seitenformat für neue Entwürfe: US Letter in Nord- und Teilen Lateinamerikas, sonst A4. */
+    private val defaultPageFormat: PageFormat get() = PageFormat.defaultFor(app.resources.configuration.locales[0].country)
+
     /** Eigenes Limit (keine der Vorgaben 2/5/10 MB) als vorausgefülltes Eingabefeld. */
     private fun customLimitFields(limit: SizeLimit): Pair<Boolean, String> {
         val custom = limit.limitBytes !in SizeLimit.PRESETS_MB.map { it * SizeLimit.BYTES_PER_MB }
@@ -117,7 +134,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun initialState(): UiState {
-        val draft = store.load(defaultFileBase)
+        val draft = store.load(defaultFileBase, defaultPageFormat)
         // Entwurfsseiten ohne Datei (z. B. nach Speicherbereinigung durch das System) nicht stillschweigend
         // weiterführen: sie werden beim Start als Problem gemeldet.
         val (present, missing) = draft.pages.partition { files.draftFile(it.fileName).exists() }
@@ -181,8 +198,66 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Dreht um 90° im Uhrzeigersinn; ein Zuschnitt dreht mit. */
     fun rotatePage(index: Int) = updateDraft { d ->
-        d.copy(pages = d.pages.mapIndexed { i, p -> if (i == index) p.copy(rotation = (p.rotation + 90) % 360) else p })
+        d.copy(pages = d.pages.mapIndexed { i, p ->
+            if (i == index) p.copy(rotation = (p.rotation + 90) % 360, crop = p.crop?.rotatedClockwise()) else p
+        })
+    }
+
+    // ---------- Zuschneiden ----------
+
+    fun openCrop(index: Int) {
+        if (index !in _state.value.pages.indices) return
+        _state.update { it.copy(screen = Screen.CROP, cropIndex = index, backStack = emptyList()) }
+    }
+
+    fun closeCrop() = _state.update {
+        it.copy(screen = if (it.pages.isEmpty()) Screen.START else Screen.PAGES, cropIndex = null)
+    }
+
+    /** Übernimmt den Zuschnitt (null oder ganzes Bild = kein Zuschnitt) und kehrt zur Seitenliste zurück. */
+    fun applyCrop(index: Int, quad: Quad?) {
+        val crop = quad?.clamped()?.takeIf { it.isValid() && !it.isFull() }
+        updateDraft { d -> d.copy(pages = d.pages.mapIndexed { i, p -> if (i == index) p.copy(crop = crop) else p }) }
+        closeCrop()
+    }
+
+    /** Ganzes Foto (ohne Zuschnitt, aber gedreht) für den Zuschnitt-Bildschirm. */
+    suspend fun loadCropSource(page: DraftPage): Bitmap? = withContext(Dispatchers.IO) {
+        try {
+            BitmapLoader.loadUpright(files.draftFile(page.fileName), page.rotation, CROP_EDGE, 48L * 1024 * 1024)
+        } catch (e: OutOfMemoryError) {
+            null
+        }
+    }
+
+    /** Vorschlag für die Papierecken; null, wenn kein Blatt erkennbar ist. */
+    suspend fun detectEdges(bitmap: Bitmap): Quad? = withContext(Dispatchers.Default) {
+        try { EdgeDetection.detect(bitmap) } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
+    }
+
+    /** Sucht auf allen Seiten ohne Zuschnitt das Blatt und schneidet zu, wo es eindeutig erkannt wird. */
+    fun autoCropAll() {
+        val pages = _state.value.pages
+        if (pages.isEmpty() || _state.value.autoCropping) return
+        _state.update { it.copy(autoCropping = true) }
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.Default) {
+                pages.filter { it.crop == null }.mapNotNull { page ->
+                    val bmp = try {
+                        BitmapLoader.loadUpright(files.draftFile(page.fileName), page.rotation, AUTO_CROP_EDGE, 16L * 1024 * 1024)
+                    } catch (e: OutOfMemoryError) { null } ?: return@mapNotNull null
+                    val quad = try { EdgeDetection.detect(bmp) } catch (e: Exception) { null }
+                    bmp.recycle()
+                    quad?.let { page.id to it }
+                }.toMap()
+            }
+            if (found.isNotEmpty()) {
+                updateDraft { d -> d.copy(pages = d.pages.map { p -> found[p.id]?.let { q -> if (p.crop == null) p.copy(crop = q) else p } ?: p }) }
+            }
+            _state.update { it.copy(autoCropping = false, message = UiMessage.AutoCropped(found.size, pages.size)) }
+        }
     }
 
     fun removePage(index: Int) {
@@ -215,7 +290,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         closeRenderer()
         thumbnails.clear()
         val keepLimit = _state.value.draft.limit
-        val fresh = Draft(limit = keepLimit, fileBaseName = defaultFileBase)
+        val fresh = Draft(limit = keepLimit, fileBaseName = defaultFileBase, pageFormat = _state.value.draft.pageFormat)
         viewModelScope.launch(Dispatchers.IO) {
             files.deleteDraft()
             store.save(fresh)
@@ -246,7 +321,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val target = s.backStack.lastOrNull()
         val valid = when (target) {
             null -> false
-            Screen.RESULT -> s.result is ExportResult.Success
+            Screen.RESULT -> s.result is ExportResult.Success || s.result is ExportResult.SplitSuccess
             Screen.TOO_LARGE -> s.result is ExportResult.TooLarge
             Screen.ERROR -> s.result is ExportResult.Failed
             Screen.PREVIEW -> s.preview != null && s.preview.file.exists()
@@ -270,6 +345,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openPreview(entry: SavedPdf) = openPreview(PreviewTarget(entry.file, entry.pageCount))
 
+    /** Vorschau eines Teils nach dem Aufteilen. */
+    fun openPreview(part: ExportResult.Success) = openPreview(PreviewTarget(part.file, part.pageCount))
+
     private fun openPreview(target: PreviewTarget) {
         _state.update { it.copy(preview = target) }
         push(Screen.PREVIEW)
@@ -284,6 +362,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun onBack(): Boolean {
         when (_state.value.screen) {
             Screen.START, Screen.PAGES -> return false
+            Screen.CROP -> closeCrop()
             Screen.SETTINGS, Screen.RESULT, Screen.TOO_LARGE, Screen.ERROR -> goToPages()
             Screen.EXPORTING -> cancelExport()
             Screen.LIBRARY -> if (_state.value.renaming != null) dismissLibraryDialog() else pop()
@@ -307,6 +386,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onFileNameChanged(text: String) = updateDraft { it.copy(fileBaseName = text.take(120)) }
 
+    fun selectPageFormat(format: PageFormat) = updateDraft { it.copy(pageFormat = format) }
+
     // ---------- Export ----------
 
     fun createPdf() {
@@ -318,13 +399,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (s.pages.isEmpty() || exportJob?.isActive == true) return
         closeRenderer()
-        val pages = s.pages.map { PageInput(files.draftFile(it.fileName), it.rotation) }
+        val pages = pageInputs(s)
+        val format = s.draft.pageFormat
         val output = library.newEntryFile(s.fileName)
-        _state.update { it.copy(screen = Screen.EXPORTING, progress = null, result = null, backStack = emptyList(), preview = null) }
+        _state.update {
+            it.copy(screen = Screen.EXPORTING, progress = null, result = null, backStack = emptyList(), preview = null, exportPart = null)
+        }
         exportJob = viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.Default) {
-                    exporter.export(AndroidPageSource(pages), limit, files.workDir, output) { p ->
+                    exporter.export(AndroidPageSource(pages), limit, files.workDir, output, format) { p ->
                         _state.update { it.copy(progress = p) }
                     }
                 }
@@ -342,7 +426,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         result = result,
                         progress = null,
                         screen = when (result) {
-                            is ExportResult.Success -> Screen.RESULT
+                            is ExportResult.Success, is ExportResult.SplitSuccess -> Screen.RESULT
                             is ExportResult.TooLarge -> Screen.TOO_LARGE
                             is ExportResult.Failed -> Screen.ERROR
                         },
@@ -356,9 +440,76 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun pageInputs(s: UiState) = s.pages.map { PageInput(files.draftFile(it.fileName), it.rotation, it.crop) }
+
+    /** Dateiname eines Teils: „Unterlagen (Teil 1 von 2).pdf". */
+    private fun partFileName(s: UiState, part: Int, parts: Int): String {
+        val base = s.draft.fileBaseName.trim().ifEmpty { defaultFileBase }
+        return FileNames.sanitize(app.resources.getString(R.string.part_file_name, base, part + 1, parts), defaultFileBase)
+    }
+
+    /**
+     * Passt nicht in eine Datei: auf mehrere PDFs aufteilen, wie auf dem Hinweis-Bildschirm vorgeschlagen.
+     * Jede Datei liegt für sich unter dem Limit und landet als eigener Eintrag in „Meine PDFs".
+     */
+    fun createSplitPdfs() {
+        val s = _state.value
+        val tooLarge = s.result as? ExportResult.TooLarge ?: return
+        val parts = tooLarge.splitSuggestion?.takeIf { it.size > 1 } ?: return
+        if (exportJob?.isActive == true || parts.last().last != s.pages.lastIndex) return
+        closeRenderer()
+        val pages = pageInputs(s)
+        val format = s.draft.pageFormat
+        val limit = tooLarge.limit
+        val now = System.currentTimeMillis()
+        // Teil 1 bekommt den jüngsten Zeitstempel und steht in „Meine PDFs" damit oben.
+        val outputs = parts.indices.map { library.newEntryFile(partFileName(s, it, parts.size), now - it) }
+        _state.update {
+            it.copy(
+                screen = Screen.EXPORTING, progress = null, result = null, backStack = emptyList(), preview = null,
+                exportPart = 0 to parts.size,
+            )
+        }
+        exportJob = viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.Default) {
+                    exporter.exportSplit(AndroidPageSource(pages), limit, parts, files.workDir, outputs, format) { part, p ->
+                        _state.update { it.copy(progress = p, exportPart = part to parts.size) }
+                    }
+                }
+                if (result is ExportResult.SplitSuccess) {
+                    withContext(Dispatchers.IO) {
+                        result.parts.forEachIndexed { i, part ->
+                            try { library.complete(part.file, part.pageCount, limit.limitBytes, now - i) } catch (e: IOException) { }
+                        }
+                    }
+                    refreshLibrary()
+                } else {
+                    outputs.forEach { it.parentFile?.deleteRecursively() }
+                }
+                _state.update {
+                    it.copy(
+                        result = result,
+                        progress = null,
+                        exportPart = null,
+                        screen = when (result) {
+                            is ExportResult.SplitSuccess, is ExportResult.Success -> Screen.RESULT
+                            is ExportResult.TooLarge -> Screen.TOO_LARGE
+                            is ExportResult.Failed -> Screen.ERROR
+                        },
+                    )
+                }
+            } catch (e: CancellationException) {
+                outputs.forEach { it.parentFile?.deleteRecursively() }
+                _state.update { it.copy(progress = null, exportPart = null, screen = Screen.SETTINGS) }
+                throw e
+            }
+        }
+    }
+
     fun cancelExport() {
         exportJob?.cancel()
-        _state.update { it.copy(progress = null, screen = Screen.SETTINGS) }
+        _state.update { it.copy(progress = null, exportPart = null, screen = Screen.SETTINGS) }
     }
 
     /** „Wenn das Portal mehr erlaubt": neues Limit setzen und direkt neu erstellen. */
@@ -387,6 +538,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val file = resultFile ?: return null
         return renderPage(file, 0, longEdgePx)
     }
+
+    /** Erste Seite einer beliebigen fertigen PDF, ohne den Vorschau-Renderer offen zu halten (Teile nach dem Aufteilen). */
+    suspend fun renderFirstPage(file: File, longEdgePx: Int): Bitmap? = renderPage(file, 0, longEdgePx, keepOpen = false)
 
     /** Kleine Vorschau der ersten Seite eines Eintrags in „Meine PDFs" (im Speicher zwischengespeichert). */
     suspend fun libraryThumbnail(entry: SavedPdf): Bitmap? {
@@ -425,6 +579,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onShareFailed() = _state.update { it.copy(message = UiMessage.ShareFailed) }
+    fun onSavedAll(count: Int, success: Boolean) = _state.update {
+        it.copy(message = if (success) UiMessage.SavedAll(count) else UiMessage.SaveFailed)
+    }
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
     // ---------- Meine PDFs ----------
@@ -464,7 +621,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             libraryThumbs.evictAll()
             _state.update { s ->
                 s.copy(
-                    result = if (s.result is ExportResult.Success) null else s.result,
+                    result = if (s.result is ExportResult.Success || s.result is ExportResult.SplitSuccess) null else s.result,
                     preview = null,
                     backStack = s.backStack.filter { it != Screen.RESULT && it != Screen.PREVIEW },
                 )
@@ -484,7 +641,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _state.update { s ->
                     val r = s.result
                     s.copy(
-                        result = if (r is ExportResult.Success && r.file == entry.file) r.copy(file = renamed.file) else r,
+                        result = when {
+                            r is ExportResult.Success && r.file == entry.file -> r.copy(file = renamed.file)
+                            r is ExportResult.SplitSuccess -> r.copy(parts = r.parts.map { if (it.file == entry.file) it.copy(file = renamed.file) else it })
+                            else -> r
+                        },
                         preview = s.preview?.let { p -> if (p.file == entry.file) p.copy(file = renamed.file) else p },
                     )
                 }
@@ -505,6 +666,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Nach dem Löschen: kein Ergebnis und keine Vorschau mehr auf eine Datei zeigen lassen, die es nicht gibt. */
     private fun forgetFile(file: File) = _state.update { s ->
         val r = s.result
+        if (r is ExportResult.SplitSuccess && r.parts.any { it.file == file }) {
+            val rest = r.parts.filter { it.file != file }
+            val previewGone = s.preview?.file == file
+            return@update s.copy(
+                result = if (rest.isEmpty()) null else r.copy(parts = rest),
+                preview = if (previewGone) null else s.preview,
+                backStack = s.backStack.filter { (it != Screen.RESULT || rest.isNotEmpty()) && (it != Screen.PREVIEW || !previewGone) },
+            )
+        }
         val resultGone = r is ExportResult.Success && r.file == file
         val previewGone = s.preview?.file == file
         s.copy(
@@ -528,6 +698,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         const val LIBRARY_THUMB_PX = 360
+        /** Lange Kante des Fotos auf dem Zuschnitt-Bildschirm (scharf genug für die Lupe). */
+        const val CROP_EDGE = 1600
+        /** Lange Kante für „Alle automatisch zuschneiden" (die Erkennung selbst arbeitet mit 320 px). */
+        const val AUTO_CROP_EDGE = 640
 
         /** Nimmt die Application aus den CreationExtras der Activity (nicht aus einem statischen Zwischenspeicher). */
         val Factory: ViewModelProvider.Factory = viewModelFactory {

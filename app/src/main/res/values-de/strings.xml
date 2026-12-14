@@ -140,8 +140,8 @@
     <string name="too_large_text">Auch bei der geringsten noch gut lesbaren Qualität wird die PDF mindestens %1$s groß. Erlaubt sind höchstens %2$s.</string>
     <string name="too_large_options">Was du tun kannst:</string>
     <string name="too_large_option_limit">Wenn das Portal mehr erlaubt: mit %1$s erstellen</string>
-    <string name="too_large_option_split">Weniger Seiten pro Datei, zum Beispiel %1$s. Entferne dazu Seiten und erstelle mehrere PDFs nacheinander.</string>
-    <string name="too_large_single">%1$s ist allein schon zu groß für dieses Limit. Ein Foto mit weniger Rand oder ein höheres Limit kann helfen.</string>
+    <string name="too_large_option_split">Auf mehrere PDFs aufteilen, jede unter dem Limit: %1$s.</string>
+    <string name="too_large_single">%1$s ist allein schon zu groß für dieses Limit. Das Foto aufs Papier zuschneiden oder ein höheres Limit kann helfen.</string>
     <string name="too_large_no_lower">Die App macht die Bilder absichtlich nicht noch kleiner, damit die Schrift lesbar bleibt.</string>
     <string name="change_limit">Limit ändern</string>
 
@@ -180,7 +180,10 @@
     <string name="privacy_rights_heading">Deine Rechte und Kontakt</string>
     <string name="privacy_rights">Die App selbst überträgt keine Daten an uns. Fragen zum Datenschutz: siehe „Verantwortlich“. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren. [Vor der Veröffentlichung rechtlich prüfen lassen und ergänzen.]</string>
     <string name="privacy_controller_heading">Verantwortlich</string>
-    <string name="privacy_controller">[Vor der Veröffentlichung eintragen: Name, Anschrift, E-Mail]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Straße, Hausnummer und PLZ ergänzen]
+Dreieich, Deutschland
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Stand: Dezember 2026</string>
     <string name="about_heading">Über die App</string>
     <string name="about_version">Version %1$s</string>
@@ -189,4 +192,55 @@
     <string name="licenses_intro">Diese App nutzt folgende Open-Source-Bibliotheken unter der Apache License 2.0:</string>
     <string name="licenses_show">Lizenztext anzeigen</string>
     <string name="licenses_hide">Lizenztext ausblenden</string>
+    <!-- Seitenformat -->
+    <string name="page_format_title">Seitenformat</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">US Letter</string>
+    <string name="page_format_fit">Wie das Foto (ohne Rand)</string>
+    <string name="page_format_hint">Bei A4 und Letter passt jedes Foto vollständig auf die Seite. Nichts wird abgeschnitten.</string>
+
+    <!-- Zuschneiden -->
+    <string name="crop_page">Seite %1$d zuschneiden</string>
+    <string name="crop_action">Zuschneiden</string>
+    <string name="crop_hint">Ziehe die vier Ecken auf die Ecken des Papiers. Die Seite wird dabei gerade gerückt.</string>
+    <string name="crop_detected">Papierkanten gefunden. Prüfe die Ecken.</string>
+    <string name="crop_not_detected">Keine klaren Papierkanten gefunden. Ziehe die Ecken selbst.</string>
+    <string name="crop_invalid">Die Ecken müssen ein Viereck ohne überkreuzte Linien bilden.</string>
+    <string name="crop_detect">Kanten finden</string>
+    <string name="crop_whole">Ganzes Foto</string>
+    <string name="crop_apply">Übernehmen</string>
+    <string name="crop_load_failed">Dieses Foto lässt sich zum Zuschneiden nicht öffnen.</string>
+    <string name="page_cropped">Zugeschnitten</string>
+    <string name="auto_crop_all">Alle Seiten automatisch zuschneiden</string>
+    <string name="auto_crop_running">Suche Papierkanten …</string>
+    <plurals name="auto_crop_done">
+        <item quantity="one">%1$d von %2$d Seite zugeschnitten. Tippe auf eine Seite, um sie zu prüfen.</item>
+        <item quantity="other">%1$d von %2$d Seiten zugeschnitten. Tippe auf eine Seite, um sie zu prüfen.</item>
+    </plurals>
+    <string name="auto_crop_none">Keine klaren Papierkanten gefunden. Die Seiten bleiben, wie sie sind.</string>
+
+    <!-- Aufteilen -->
+    <plurals name="split_button">
+        <item quantity="one">Auf %1$d PDF aufteilen, je unter %2$s</item>
+        <item quantity="other">Auf %1$d PDFs aufteilen, je unter %2$s</item>
+    </plurals>
+    <string name="exporting_part">Teil %1$d von %2$d</string>
+    <string name="part_file_name">%1$s (Teil %2$d von %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d PDF ist fertig</item>
+        <item quantity="other">%d PDFs sind fertig</item>
+    </plurals>
+    <string name="split_result_line">Jede unter %1$s · zusammen %2$s</string>
+    <string name="split_part_title">Teil %1$d</string>
+    <string name="split_hint">Lade die Dateien nacheinander hoch. Nimmt das Portal nur eine Datei an, brauchst du ein höheres Limit.</string>
+    <string name="share_all">Alle teilen</string>
+    <string name="save_all">Alle in einen Ordner speichern</string>
+    <plurals name="saved_all">
+        <item quantity="one">%d PDF gespeichert</item>
+        <item quantity="other">%d PDFs gespeichert</item>
+    </plurals>
+    <string name="part_share">Teil %1$d teilen</string>
+    <string name="part_save">Teil %1$d speichern</string>
+    <string name="part_preview">Vorschau von Teil %1$d</string>
+    <string name="result_in_library_many">Die PDFs liegen jetzt auch in „Meine PDFs“ – nur auf diesem Gerät.</string>
 </resources>

@@ -140,9 +140,9 @@
     <string name="too_large_text">Zelfs bij de laagste kwaliteit die nog goed leesbaar is, wordt de PDF minstens %1$s groot. Toegestaan is maximaal %2$s.</string>
     <string name="too_large_options">Wat je kunt doen:</string>
     <string name="too_large_option_limit">Als het portaal meer toestaat: met %1$s als limiet maken</string>
-    <string name="too_large_option_split">Minder pagina\'s per bestand, bijvoorbeeld %1$s. Verwijder daarvoor pagina\'s en maak meerdere PDF\'s na elkaar.</string>
+    <string name="too_large_option_split">Opsplitsen in meerdere PDF\'s, elk onder de limiet: %1$s.</string>
     <!-- %1$s is page_single ("pagina 3"), so it must not start the sentence. -->
-    <string name="too_large_single">Alleen al %1$s is te groot voor deze limiet. Een foto met minder ruimte rond het document of een hogere limiet kan helpen.</string>
+    <string name="too_large_single">Alleen al %1$s is te groot voor deze limiet. Het kan helpen om de foto bij te snijden tot op de randen van het papier of om een hogere limiet te kiezen.</string>
     <string name="too_large_no_lower">De app maakt de afbeeldingen bewust niet nog kleiner, zodat de tekst leesbaar blijft.</string>
     <string name="change_limit">Limiet wijzigen</string>
 
@@ -181,7 +181,10 @@
     <string name="privacy_rights_heading">Je rechten en contact</string>
     <string name="privacy_rights">De app zelf stuurt geen gegevens naar ons. Vragen over privacy: zie “Verwerkingsverantwoordelijke”. Je kunt daarnaast een klacht indienen bij een toezichthoudende autoriteit voor gegevensbescherming. [Vóór publicatie juridisch laten controleren en aanvullen.]</string>
     <string name="privacy_controller_heading">Verwerkingsverantwoordelijke</string>
-    <string name="privacy_controller">[Vóór publicatie invullen: naam, adres, e-mail]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Straat, huisnummer en postcode invullen]
+Dreieich, Duitsland
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Laatst bijgewerkt: december 2026</string>
     <string name="about_heading">Over de app</string>
     <string name="about_version">Versie %1$s</string>
@@ -190,4 +193,55 @@
     <string name="licenses_intro">Deze app gebruikt de volgende opensourcebibliotheken onder de Apache License 2.0:</string>
     <string name="licenses_show">Licentietekst tonen</string>
     <string name="licenses_hide">Licentietekst verbergen</string>
+    <!-- Page size -->
+    <string name="page_format_title">Paginaformaat</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">US Letter</string>
+    <string name="page_format_fit">Zoals de foto (zonder marges)</string>
+    <string name="page_format_hint">Bij A4 en Letter past elke foto volledig op de pagina. Er wordt niets afgesneden.</string>
+
+    <!-- Cropping -->
+    <string name="crop_page">Pagina %1$d bijsnijden</string>
+    <string name="crop_action">Bijsnijden</string>
+    <string name="crop_hint">Sleep de vier hoeken naar de hoeken van het papier. De pagina wordt daarbij rechtgetrokken.</string>
+    <string name="crop_detected">Papierranden gevonden. Controleer de hoeken.</string>
+    <string name="crop_not_detected">Geen duidelijke papierranden gevonden. Sleep de hoeken zelf.</string>
+    <string name="crop_invalid">De hoeken moeten een vierhoek vormen zonder lijnen die elkaar kruisen.</string>
+    <string name="crop_detect">Randen zoeken</string>
+    <string name="crop_whole">Hele foto</string>
+    <string name="crop_apply">Toepassen</string>
+    <string name="crop_load_failed">Deze foto kan niet worden geopend om bij te snijden.</string>
+    <string name="page_cropped">Bijgesneden</string>
+    <string name="auto_crop_all">Alle pagina\'s automatisch bijsnijden</string>
+    <string name="auto_crop_running">Papierranden worden gezocht…</string>
+    <plurals name="auto_crop_done">
+        <item quantity="one">%1$d van %2$d pagina bijgesneden. Tik op een pagina om deze te controleren.</item>
+        <item quantity="other">%1$d van %2$d pagina\'s bijgesneden. Tik op een pagina om deze te controleren.</item>
+    </plurals>
+    <string name="auto_crop_none">Geen duidelijke papierranden gevonden. De pagina\'s blijven zoals ze zijn.</string>
+
+    <!-- Splitting -->
+    <plurals name="split_button">
+        <item quantity="one">Opsplitsen in %1$d PDF onder %2$s</item>
+        <item quantity="other">Opsplitsen in %1$d PDF\'s, elk onder %2$s</item>
+    </plurals>
+    <string name="exporting_part">Deel %1$d van %2$d</string>
+    <string name="part_file_name">%1$s (deel %2$d van %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d PDF is klaar</item>
+        <item quantity="other">%d PDF\'s zijn klaar</item>
+    </plurals>
+    <string name="split_result_line">Elke PDF onder %1$s · %2$s in totaal</string>
+    <string name="split_part_title">Deel %1$d</string>
+    <string name="split_hint">Upload de bestanden na elkaar. Als het portaal maar één bestand accepteert, heb je een hogere limiet nodig.</string>
+    <string name="share_all">Alles delen</string>
+    <string name="save_all">Alles opslaan in een map</string>
+    <plurals name="saved_all">
+        <item quantity="one">%d PDF opgeslagen</item>
+        <item quantity="other">%d PDF\'s opgeslagen</item>
+    </plurals>
+    <string name="part_share">Deel %1$d delen</string>
+    <string name="part_save">Deel %1$d opslaan</string>
+    <string name="part_preview">Voorbeeld van deel %1$d</string>
+    <string name="result_in_library_many">De PDF\'s staan nu ook in “Mijn PDF\'s” – alleen op dit apparaat.</string>
 </resources>

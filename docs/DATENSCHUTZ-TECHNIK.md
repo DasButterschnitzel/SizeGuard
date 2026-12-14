@@ -115,7 +115,8 @@ Netzwerkzugriff. Kopien lassen sich also technisch weitergeben. Das ist bewusst 
 
 > **Datenschutzerklärung „Sizeguard“**
 >
-> Verantwortlich: [Name, Anschrift, E-Mail – ausfüllen]
+> Verantwortlich: Sascha Becker, Butterweich.Media, [Straße, Hausnummer und PLZ ergänzen], Dreieich, Deutschland,
+> sascha.becker@butterweich.media
 >
 > **Kurz:** Die App verarbeitet deine Fotos ausschließlich auf deinem Gerät. Sie hat keine Internet-Berechtigung,
 > überträgt nichts an uns oder Dritte, nutzt keine Analyse- oder Werbedienste und legt kein Konto an.
@@ -149,8 +150,10 @@ Beides wird gebraucht, aber an verschiedenen Stellen **[prüfen]**:
 - **In der App:** Google verlangt einen Link **oder den Text** der Datenschutzerklärung in der App. Die App zeigt den
   vollständigen Text unter „Datenschutz & Info“ (Startbildschirm und Menü der Seitenliste), ohne Internet. Ein
   Link ist nicht nötig.
-- **In der Play Console:** Dort ist zusätzlich eine **öffentlich erreichbare URL** Pflicht (keine PDF), z. B. eine
-  einfache Seite auf der eigenen Website oder GitHub Pages mit demselben Text.
+- **In der Play Console:** Dort ist zusätzlich eine **öffentlich erreichbare URL** Pflicht (keine PDF).
+  Vorbereitet ist `https://butterweich.media/sizeguard/datenschutz` (Englisch: `/sizeguard/privacy`) im
+  Lovable-Projekt „Butterweich Media Studio“. **Stand 14.12.2026: nur Entwurf, nicht veröffentlicht.** Die Seite
+  zeigt denselben Text wie die App. Vor dem Veröffentlichen fehlen noch Straße, Hausnummer und PLZ (auch auf der Lovable-Seite).
 - Quellen: [Nutzerdaten-Richtlinie](https://support.google.com/googleplay/android-developer/answer/10144311),
   [Datenschutzerklärung angeben](https://support.google.com/googleplay/android-developer/answer/9859455).
   Gelesen wurden nur Suchauszüge.
@@ -158,7 +161,7 @@ Beides wird gebraucht, aber an verschiedenen Stellen **[prüfen]**:
 Der Text in der App (`res/values/strings.xml`, `privacy_*`) entspricht diesem Entwurf. Vor der Veröffentlichung sind
 dort **drei Platzhalter** zu füllen bzw. rechtlich zu prüfen:
 
-- Verantwortlicher (Name, Anschrift, E-Mail);
+- Verantwortlicher: Name, Ort und E-Mail sind eingetragen, **Straße, Hausnummer und PLZ fehlen noch**;
 - welche Bestelldaten Google beim Kauf weitergibt;
 - Rechte der betroffenen Person.
 

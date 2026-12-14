@@ -5,17 +5,28 @@ etwa 5 MB für ein Upload-Portal.
 
 - Alles läuft auf dem Gerät: keine Internet-Berechtigung, kein Konto, keine Telemetrie.
 - Kotlin und Jetpack Compose.
-- 9 Sprachen: Deutsch, Englisch (Standard), Spanisch, Französisch, Italienisch, Niederländisch, Polnisch,
-  Portugiesisch (Brasilien), Türkisch. Alle Übersetzungen sind **KI-übersetzt und nur KI-lektoriert**, siehe
-  [Übersetzung](docs/UEBERSETZUNG.md).
-- Name **Sizeguard**: Ergebnis der Namensrecherche, Markenprüfung **vorläufig**, siehe
-  [Strategie](docs/STRATEGIE-INTERNATIONAL.md#name). Der Paketname ist noch `de.passtinsportal.app`.
+- 10 Sprachen: Deutsch, Englisch (Standard), Spanisch, Französisch, Italienisch, Niederländisch, Polnisch,
+  Portugiesisch (Brasilien), Türkisch, Indonesisch. Alle Übersetzungen sind **KI-übersetzt und nur KI-lektoriert**,
+  siehe [Übersetzung](docs/UEBERSETZUNG.md).
+- Name **Sizeguard**: In EU und DE keine gleiche oder fast gleiche Marke gefunden; UK, US, BR, ID, TR waren nicht
+  abfragbar. Siehe [Markenrecherche](docs/recherche/MARKE-SIZEGUARD.md) (keine Rechtsberatung).
+- Paketname (`applicationId`): **`media.butterweich.sizeguard`**, die umgekehrte Domain butterweich.media.
+  Der Kotlin-Namensraum `de.passtinsportal` bleibt intern unverändert.
+- Datenschutzerklärung im Netz: vorbereitet für `https://butterweich.media/sizeguard/datenschutz` (Englisch:
+  `/sizeguard/privacy`). Sie liegt als **Entwurf** im Lovable-Projekt der Website und ist **noch nicht veröffentlicht**.
 
 **Was die App kann:**
 
 - Fotos über die Fotoauswahl des Systems holen oder per „Teilen“ aus anderen Apps bekommen.
 - Seiten per Ziehen, Pfeilen oder TalkBack sortieren, drehen und entfernen.
+- **Zuschneiden mit Entzerrung:** Vier Ecken auf die Papierecken ziehen, mit Lupe; die Seite wird gerade gerückt.
+  Die App schlägt die Papierkanten selbst vor, auf Wunsch für alle Seiten auf einmal.
 - Eine PDF unter 2, 5, 10 MB oder einem eigenen Limit erstellen und die fertige Datei messen.
+- **Seitenformat:** A4, US Letter (Vorgabe in USA, Kanada, Mexiko und Teilen Lateinamerikas) oder „wie das Foto“
+  (Seite in der Form des Fotos bzw. Zuschnitts, ohne Rand).
+- **Automatisch aufteilen:** Passt es auch bei der geringsten gut lesbaren Qualität nicht unter das Limit, erstellt die
+  App auf Wunsch mehrere PDFs, jede unter dem Limit (Seiten möglichst gleichmäßig verteilt). Einzeln oder alle auf
+  einmal teilen bzw. in einen Ordner speichern.
 - Die PDF mit Zoom ansehen, teilen und speichern.
 - **„Meine PDFs“:** Fertige PDFs bleiben lokal, bis man sie löscht. Man kann sie erneut teilen, speichern,
   umbenennen oder löschen.
@@ -31,9 +42,9 @@ etwa 5 MB für ein Upload-Portal.
 
 | Datei | Paket | Was |
 |---|---|---|
-| `dist/Sizeguard-0.1.0-test.apk` | `de.passtinsportal.app.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
-| `dist/Sizeguard-0.1.0-debug.apk` | `de.passtinsportal.app.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
-| `dist/Sizeguard-0.1.0-release-unsigned.aab` | `de.passtinsportal.app` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
+| `dist/Sizeguard-0.1.0-test.apk` | `media.butterweich.sizeguard.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
+| `dist/Sizeguard-0.1.0-debug.apk` | `media.butterweich.sizeguard.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
+| `dist/Sizeguard-0.1.0-release-unsigned.aab` | `media.butterweich.sizeguard` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
 
 Prüfsummen: `dist/SHA256SUMS.txt`.
 
@@ -47,8 +58,11 @@ Die APKs sind mit einem Debug-Schlüssel aus der Build-Umgebung signiert. Der Sc
 eine Version mit anderem Schlüssel installiert, zum Beispiel aus einem eigenen Build, vorher deinstallieren:
 
 ```
-adb uninstall de.passtinsportal.app.test
+adb uninstall media.butterweich.sizeguard.test
 ```
+
+Ältere Testversionen hießen noch `de.passtinsportal.app.test`. Sie sind eine eigene App und bleiben neben der neuen
+installiert, bis man sie deinstalliert (`adb uninstall de.passtinsportal.app.test`).
 
 Debug-, Test- und Release-Paket haben verschiedene Paketnamen und können nebeneinander installiert sein.
 
@@ -66,7 +80,7 @@ Debug-, Test- und Release-Paket haben verschiedene Paketnamen und können nebene
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleQa           # app/build/outputs/apk/qa/app-qa.apk (R8, Debug-Signatur)
 ./gradlew :app:bundleRelease        # app/build/outputs/bundle/release/app-release.aab
-./gradlew :core:test :app:testDebugUnitTest   # alle 98 automatischen Tests
+./gradlew :core:test :app:testDebugUnitTest   # alle 123 automatischen Tests (Kern 50, App 73)
 ./gradlew :app:lintDebug
 ```
 
@@ -139,7 +153,6 @@ Mögliche spätere Optionen:
 - Texterkennung (OCR);
 - Unterschrift, Passwortschutz;
 - Cloud-Synchronisierung;
-- eigener Kamera-Scanner mit Kantenerkennung;
+- eigener Kamera-Scanner (die Kantenerkennung gibt es schon beim Zuschneiden von Fotos);
 - KI-Funktionen;
 - iOS- oder Web-Version;
-- automatisches Aufteilen auf mehrere Dateien. Heute schlägt die App eine Aufteilung nur vor.

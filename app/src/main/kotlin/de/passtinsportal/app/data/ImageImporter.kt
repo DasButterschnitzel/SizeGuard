@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.LruCache
 import de.passtinsportal.app.export.BitmapLoader
+import de.passtinsportal.core.Quad
 import de.passtinsportal.core.FileIntegrity
 import de.passtinsportal.core.ImageFormat
 import de.passtinsportal.core.IntegrityCheck
@@ -139,23 +140,26 @@ class Thumbnails(private val files: AppFiles) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
-    private fun key(id: String, rotation: Int) = "$id@${BitmapLoader.normalize(rotation)}"
+    private fun key(id: String, rotation: Int, crop: Quad?) =
+        "$id@${BitmapLoader.normalize(rotation)}" + (crop?.toList()?.joinToString(",", prefix = "#") { "%.4f".format(java.util.Locale.ROOT, it) } ?: "")
 
-    fun put(id: String, rotation: Int, bitmap: Bitmap) {
-        cache.put(key(id, rotation), bitmap)
+    fun put(id: String, rotation: Int, bitmap: Bitmap, crop: Quad? = null) {
+        cache.put(key(id, rotation, crop), bitmap)
     }
 
-    fun peek(id: String, rotation: Int): Bitmap? = cache.get(key(id, rotation))
+    fun peek(id: String, rotation: Int, crop: Quad? = null): Bitmap? = cache.get(key(id, rotation, crop))
 
-    /** Blockierend (auf einem Hintergrund-Thread aufrufen). */
+    /** Blockierend (auf einem Hintergrund-Thread aufrufen). Mit Zuschnitt, wie die Seite in der PDF aussieht. */
     fun load(page: DraftPage): Bitmap? {
-        peek(page.id, page.rotation)?.let { return it }
+        peek(page.id, page.rotation, page.crop)?.let { return it }
         val bmp = try {
-            BitmapLoader.loadUpright(files.draftFile(page.fileName), page.rotation, LONG_EDGE, 16L * 1024 * 1024)
+            BitmapLoader.loadCropped(files.draftFile(page.fileName), page.rotation, page.crop, LONG_EDGE, 16L * 1024 * 1024)
         } catch (e: OutOfMemoryError) {
             null
+        } catch (e: IllegalStateException) {
+            null
         } ?: return null
-        put(page.id, page.rotation, bmp)
+        put(page.id, page.rotation, bmp, page.crop)
         return bmp
     }
 

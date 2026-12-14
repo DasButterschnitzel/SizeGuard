@@ -1,6 +1,6 @@
 # Testbericht „Sizeguard“ (Arbeitstitel „Passt ins Portal“) 0.1.0
 
-Stand: 13.12.2026. Alle Zahlen stammen aus tatsächlich gelaufenen Tests. Was **nicht** gelaufen ist, steht
+Stand: 14.12.2026. Alle Zahlen stammen aus tatsächlich gelaufenen Tests. Was **nicht** gelaufen ist, steht
 ausdrücklich in Abschnitt 6.
 
 ## 1. Testumgebung: was wirklich getestet wurde
@@ -19,11 +19,17 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 98 von 98 bestanden. Davon laufen 38 im Kern (JVM) und 60 in der App
-(Robolectric). Befehl: `./gradlew :core:test :app:testDebugUnitTest`. Letzter Lauf: 13.12.2026, zusammen mit Lint,
-Debug-APK, Test-APK und Release-Bundle in einem Durchgang, Exit-Code 0.
+**Ergebnis aller automatischen Tests:** 123 von 123 bestanden. Davon laufen 50 im Kern (JVM) und 73 in der App
+(Robolectric). Befehl: `./gradlew :core:test --rerun :app:testDebugUnitTest`. Letzter Lauf: 14.12.2026, zusammen mit
+Lint, Debug-APK, Test-APK und Release-Bundle in einem Durchgang, Exit-Code 0. Die Zahlen stammen aus den
+JUnit-Ergebnisdateien: 0 Fehler, 0 übersprungen.
 
-- Davor waren es 77 Tests, noch davor 63.
+- Der erste Durchgang am 14.12. hatte 1 Fehler von 73 App-Tests. `ScreensTest` erwartete die neue TalkBack-Aktion
+  „Seite n zuschneiden“ noch nicht (siehe Abschnitt 5). Nach der Anpassung lief alles grün.
+- Davor waren es 98 Tests, noch davor 77 und 63.
+- Die 25 Tests aus Runde 4 decken ab: Zuschneiden mit Kantensuche und Entzerrung, automatisches Aufteilen,
+  Seitenformat A4 / US Letter / wie das Foto und Indonesisch. 12 davon laufen im Kern, 13 in der App, darunter 2
+  Abläufe über die echte `MainActivity`.
 - Die 14 Tests aus Runde 2 decken ab: Umsortieren per Ziehen, „Meine PDFs“, Teilen an die App, „Datenschutz & Info“,
   Ort- und Kameradaten in der PDF und Store-Motive.
 - Die 21 Tests aus Runde 3 decken ab: Mehrsprachigkeit (5 in der App: Englisch als Standard, Deutsch unverändert,
@@ -68,7 +74,7 @@ PDFBox geprüft.
 | 7 Dokumentfotos → 5 MB | 15.695.232 B | 4,7 MB · unter 5 MB · 7 Seiten (**4.731.531 B**), Stufen [1, 0, 0, 1, 1, 1, 1] | – |
 | 10 bildlastige Seiten → 5 MB | 74.170.465 B | 4,8 MB · unter 5 MB · 10 Seiten (**4.802.079 B**), Stufen [3, 2, 3, 3, 3, 3, 3, 1, 3, 3] | 4,7 s |
 | 10 bildlastige Seiten → 2 MB | 74.170.465 B | 1,9 MB · unter 2 MB · 10 Seiten (**1.952.774 B**), Stufen [6, 6, 5, 6, 6, 5, 6, 5, 6, 6] | 4,5 s |
-| 10 bildlastige Seiten → 1 MB | 74.170.465 B | **zu groß**, mindestens 1.572.733 B. Vorschlag: 2 MB oder Seiten 1–6 + 7–10 | 4,5 s |
+| 10 bildlastige Seiten → 1 MB | 74.170.465 B | **zu groß**, mindestens 1.572.733 B. Vorschlag: 2 MB oder Seiten 1–6 + 7–10 (Lauf vom 13.12., vor dem Ausgleich der Teile; siehe 3c) | 4,5 s |
 
 ### 3b. Kern (JVM, Java-eigener JPEG-Kodierer, gleiche Logik)
 
@@ -80,7 +86,20 @@ PDFBox geprüft.
 | 10 bildlastige Seiten → 2 MB | 74.170.465 B | 1,9 MB · unter 2 MB · 10 Seiten (**1.945.526 B**), Stufen 5–6, überwiegend 2000 × 1500 px | 11,9 s |
 | 3 Fotos → 0,1 MB (extrem klein) | 6.617.935 B | **zu groß**, mindestens 615.329 B, Seite 1 allein zu groß. Keine PDF, keine Reste | 3,3 s |
 
+### 3c. Aufteilen (Kern, JVM, Lauf vom 14.12.2026)
+
+| Fall | Eingang | Ergebnis | Dauer* |
+|---|---|---|---|
+| 10 bildlastige Seiten → 1 MB, automatisch aufgeteilt | 74.170.465 B | 2 PDFs: **890.901 B** (5 Seiten) + **888.709 B** (5 Seiten), beide unter 1 MB | 15,1 s |
+
+Ohne Aufteilen ergibt derselbe Fall „zu groß“ (siehe 3a). Die Aufteilung gleicht die Teile aus: 5 + 5 Seiten statt
+6 + 4, damit die größte Datei möglichst klein bleibt. Über die echte Oberfläche (`ZuschnittAufteilenFlowTest`,
+Android-Kodierung) prüft der Test dieselben Bedingungen: jede Datei ≤ Ziel, Seitenzahl je Teil, Dateinamen. Die Bytes
+dieses Laufs hat der Test nicht protokolliert.
+
 \* Dauer auf dem Build-Rechner, **nicht** auf einem Handy. Gerätezeiten wurden nicht gemessen (siehe Abschnitt 6).
+Der Lauf vom 14.12.2026 ergab in allen Fällen aus 3b wieder dieselben Bytes. Nur die Dauer lag diesmal höher: 14,7–15,9 s statt rund
+12 s. Der Grund wurde nicht untersucht.
 
 Ein zweiter, vollständiger Testlauf am 13.12.2026 ergab dieselben Bytes und Stufen in allen Fällen. Die Ausgabe ist
 also reproduzierbar. Nur die Dauer schwankte um bis zu ±7 %.
@@ -245,17 +264,42 @@ Was die Oberflächentests unter Robolectric konkret prüfen (`AppFlowTest`, `Scr
 dazwischen zu. Auf dem Gerät kommt zwischen zwei Touch-Ereignissen normalerweise ein Frame. Deshalb schicken die
 Tests jede Bewegung einzeln. Wie sich das Ziehen mit einem echten Finger anfühlt, ist **nicht geprüft**.
 
-### Mehrsprachigkeit (9 Sprachen)
+### Zuschneiden, Aufteilen, Seitenformat (Runde 4, 14.12.2026)
 
 | Geprüft | Wie | Ergebnis |
 |---|---|---|
-| Alle 9 Sprachen laden ihre eigenen Texte | `LocalizationTest`: Dateiname je Sprache, Rückfall auf Englisch (z. B. Russisch) | ✅ |
+| Viereck-Logik: viermal drehen ergibt dasselbe Viereck; überkreuzte und winzige Vierecke sind ungültig; Ausgabegröße folgt den längeren Kanten | `ZuschnittTest` (Kern) | ✅ |
+| Kantensuche findet das schräg fotografierte Blatt; kein Treffer bei Bildschirmfoto, Farbfoto oder formatfüllendem Papier | `ZuschnittTest` (Kern, synthetische Fotos), `ZuschnittAufteilenScreensTest` (Android-Bitmap, `foto6`) | ✅ |
+| Entzerrung: ein schräges Viereck wird ein gerades Rechteck; der Zuschnitt lädt scharf, auch nach Drehen | `ZuschnittAufteilenScreensTest` (echte Android-Grafik, `setPolyToPoly`) | ✅ |
+| Zuschneiden-Bildschirm: Vorschlag übernehmen, Ecke ziehen (mit Lupe), ungültiges Viereck sperrt „Übernehmen“, Foto nicht ladbar ergibt eine Meldung statt Absturz | `ZuschnittAufteilenScreensTest`, Kontrollbilder `docs/bilder/zuschnitt.jpg`, `docs/bilder/zuschnitt_lupe.jpg` | ✅, Sichtprüfung |
+| Seitenliste: Tipp auf das Vorschaubild öffnet den Zuschnitt, auch per TalkBack-Aktion „Seite n zuschneiden“; „Zugeschnitten“ steht an der Karte | `ZuschnittAufteilenScreensTest`, `ScreensTest` | ✅ |
+| Ganzer Ablauf über die echte `MainActivity`: Kantensuche, Übernehmen, viermal Drehen (Zuschnitt dreht mit), Format „Wie das Foto“, Entwurf übersteht Neustart, PDF-Seite hat das Seitenverhältnis des Zuschnitts (lange Kante 841,89 pt) | `ZuschnittAufteilenFlowTest` | ✅ |
+| Seitenformat A4 / US Letter / wie das Foto: richtige Seitengröße, Vorhersage der Bytes exakt, Vorgabe nach Region | `PdfWriterTest`, `PdfExporterTest` | ✅ |
+| Aufteilen im Kern: 10 bildlastige Seiten bei 1 MB ergeben mehrere PDFs, jede unter dem Limit, Reihenfolge über alle Teile erhalten, keine Reste bei Abbruch oder Fehler; Aufteilung gleicht die Teile aus | `PdfExporterTest`, `ExportPlannerTest` | ✅ (Bytes siehe Abschnitt 3c) |
+| Aufteilen über die echte Oberfläche: „zu groß“ → „Auf n PDFs aufteilen, je unter 1 MB“ → jede Datei ≤ Ziel, Dateinamen „Unterlagen (Teil i von n).pdf“, alle in „Meine PDFs“, Arbeitsordner leer | `ZuschnittAufteilenFlowTest` | ✅ |
+| Ergebnisseite „2 PDFs sind fertig“: je Teil Größe, Limit, Seitenzahl, Dateiname, Vorschau, Teilen, Speichern | `ZuschnittAufteilenScreensTest`, Kontrollbild `docs/bilder/aufgeteilt.png` (Vorschaubilder darin noch beim Laden) | ✅, Sichtprüfung |
+| „Alle teilen“: `ACTION_SEND_MULTIPLE` mit allen Dateien, nur Lesezugriff, Bytes über den FileProvider identisch | `ZuschnittAufteilenFlowTest` | ✅ |
+| „Alle in einen Ordner speichern“: startet die Ordnerauswahl `ACTION_OPEN_DOCUMENT_TREE` | `ZuschnittAufteilenFlowTest` | ✅ nur der Aufruf; das Schreiben in einen echten Ordner ist **nicht** getestet |
+
+**Fehler, den diese Tests gefunden haben (behoben):** Das Ziehen einer Ecke griff die Ecke erst nach der
+Berührungsschwelle („touch slop“). Bei einer schnellen ersten Bewegung verfehlte der Finger so die Ecke, und nichts
+bewegte sich. Jetzt wird die Ecke beim Aufsetzen gegriffen, und der Abstand zwischen Finger und Ecke bleibt erhalten.
+
+**Angepasster Test:** `ScreensTest` erwartete vier TalkBack-Aktionen auf der Seitenkarte. Jetzt sind es fünf, neu ist
+„Seite n zuschneiden“. Die Erwartung im Test wurde entsprechend ergänzt.
+
+### Mehrsprachigkeit (10 Sprachen)
+
+| Geprüft | Wie | Ergebnis |
+|---|---|---|
+| Alle 10 Sprachen laden ihre eigenen Texte | `LocalizationTest`: Dateiname je Sprache, Rückfall auf Englisch (z. B. Russisch) | ✅ |
+| Indonesisch: Das Gerät meldet `id`, Android sucht im Ordner `values-in` | `LocalizationTest`: „4,7 MB · di bawah 5 MB · 7 halaman“, „4.731.531 byte“, „1 halaman“ wie „7 halaman“ | ✅ |
 | Zahlen-, Listen- und Pluralformate | `LocalizationTest`: en „4.7 MB · under 5 MB · 7 pages“, de „4,7 MB · unter 5 MB · 7 Seiten“, fr „4,7 Mo · moins de 5 Mo“, pl 1 strona / 2 strony / 5 stron / 22 strony | ✅ |
 | Englische Oberfläche als Bild | `WerbeRohbildschirmeEnTest`: 7 Bildschirme mit englischen Texten; prüft „Sizeguard“ und „4.7 MB“ (Punkt als Dezimaltrenner) | ✅, Sichtprüfung der Bilder |
-| Vollständigkeit der Übersetzungen | Prüfskript (Platzhalter, Plurale, HTML, Längen) über alle 8 Übersetzungen | 0 Fehler, 4 Längenhinweise |
+| Vollständigkeit der Übersetzungen | `tools/check_strings.py` (Schlüssel, Platzhalter, Plurale nach CLDR, Apostrophe, Leerzeichen vor Einheiten) über alle 9 Übersetzungen | 0 Fehler (Runde 1: 4 Längenhinweise) |
 | Lint `MissingQuantity` | Form „many“ für es, fr, it, pt-BR ergänzt (greift bei genau 1 000 000) | behoben |
 
-**Nicht geprüft:** Bildschirme in es, fr, it, nl, pl, pt-BR und tr als Bild (Umbrüche, abgeschnittene Texte), 200 %
+**Nicht geprüft:** Bildschirme in es, fr, id, it, nl, pl, pt-BR und tr als Bild (Umbrüche, abgeschnittene Texte), 200 %
 Schrift und TalkBack in diesen Sprachen, Lektorat durch Muttersprachler. Siehe [UEBERSETZUNG.md](UEBERSETZUNG.md).
 
 ## 6. Nicht gelaufen: offene Prüfungen
@@ -291,7 +335,19 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     - ob Scrollen und langes Drücken sich in die Quere kommen.
 13. **„Meine PDFs“ über ein App-Update hinweg** und bei vollem Speicher.
 14. **Andere Sprachen als Deutsch und Englisch auf dem Bildschirm** (Umbrüche, Länge, 200 % Schrift, TalkBack-Ansagen)
-    und ein Lektorat durch Muttersprachler.
+    und ein Lektorat durch Muttersprachler. Das gilt auch für Indonesisch.
+15. **Zuschneiden auf dem Gerät:**
+    - Kantensuche mit echten Handyfotos: Tischmaserung, Schatten, Blitz, weißes Papier auf weißem Tisch. Getestet
+      sind nur synthetische Fotos.
+    - Ecken mit dem Finger ziehen: Ob die Lupe hilft und ob der Greifradius von 48 dp um jede Ecke reicht, ist offen.
+    - Speicherbedarf beim Entzerren großer Fotos (Vorschau max. 1600 px, Export bis zur Stufen-Obergrenze) auf
+      günstigen Geräten.
+16. **Aufteilen auf dem Gerät:**
+    - „Alle in einen Ordner speichern“ schreibt in einen echten Ordner (Dateien-App, Google Drive, SD-Karte).
+      Robolectric kann die Ordnerauswahl nicht ausführen, geprüft ist nur der Aufruf.
+    - „Alle teilen“ mit echten Mail- und Messenger-Apps. Manche Apps nehmen nur eine Datei an.
+    - Dauer bei vielen Seiten: Jeder Teil wird einzeln exportiert.
+17. **Seitenformat „Wie das Foto“** in verschiedenen PDF-Apps und Portalen. Manche Portale erwarten vielleicht A4.
 
 ## 7. Weitere offene Punkte
 
@@ -300,9 +356,21 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
 - **Store-Motiv 1 zeigt den echten Messwert.** Der Lauf mit den 7 Testfotos ergab 4,7 MB (4.731.531 B). Diesen Wert
   zeigen jetzt Motiv 1, „Meine PDFs“ (erster Eintrag), die Werbebilder und das Promo-Video. Der frühere Beispielwert
   4,6 MB aus dem Auftrag kommt nicht mehr vor.
-- **Lint:** 0 Fehler, 7 Warnungen.
+- **Lint (14.12.2026):** 0 Fehler, 10 Warnungen.
   - `OldTargetApi`: targetSdk 36 ist bewusst gewählt. Play verlangt 36, und Android 17 ist hier nicht testbar.
-  - `UseKtx` (5×): reine Stilfrage.
+  - `UseKtx` (6×): reine Stilfrage.
   - `ObsoleteSdkInt`: Ordner `mipmap-anydpi-v26`. Ohne `-v26` schlug der Ressourcen-Build fehl.
+  - `UnusedTranslation`: Lint findet den Ordner `values-in`, aber in `locales_config.xml` steht der heutige Code `id`.
+    Android setzt `id` und `in` gleich. Deshalb bleibt `id` stehen. **Auf einem Gerät mit Android 13+ prüfen:**
+    Erscheint Indonesisch in Einstellungen → Apps → Sizeguard → Sprache?
+  - `UnusedResources`: Der Text `crop_action` („Zuschneiden“) wird nicht verwendet. Er schadet nicht und kann beim
+    nächsten Aufräumen aus allen 10 Sprachen raus.
+- **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026):**
+  - Test-APK `media.butterweich.sizeguard.test`, Debug-APK `media.butterweich.sizeguard.debug`, Release-Bundle
+    `media.butterweich.sizeguard`;
+  - Name „Sizeguard“, Sprachen u. a. `in`;
+  - keine Internet-Berechtigung. Die einzige Berechtigung ist die interne `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+    von AndroidX.
+  - Die Test-APK ist mit dem Debug-Schlüssel signiert, das Bundle ist unsigniert.
 - **Compose-Test-API:** `createComposeRule` ist als veraltet markiert (Nachfolger „v2“). Die Tests laufen. Die
   Umstellung ist offen.

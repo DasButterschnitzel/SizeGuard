@@ -107,7 +107,7 @@ class AndroidPipelineTest {
                         "zu groß, mindestens ${SizeFormat.exactBytes(result.minimumBytes)}; Vorschlag ${result.suggestedLimitMb} MB / " +
                             (result.splitSuggestion?.joinToString(" + ") { SizeFormat.pageRange(it.first, it.last) } ?: "–"), ms)
                 }
-                is ExportResult.Failed -> fail("$result")
+                is ExportResult.Failed, is ExportResult.SplitSuccess -> fail("$result")
             }
         }
     }

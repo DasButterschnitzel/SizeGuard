@@ -117,9 +117,62 @@ class PdfExporterTest {
                         "zu groß: mindestens ${SizeFormat.exactBytes(result.minimumBytes)}; Vorschlag ${result.suggestedLimitMb} MB oder " +
                             groups.joinToString(" + ") { SizeFormat.pageRange(it.first, it.last) }, ms)
                 }
-                is ExportResult.Failed -> fail("Fehler: $result")
+                is ExportResult.Failed, is ExportResult.SplitSuccess -> fail("Unerwartet: $result")
             }
         }
+    }
+
+    @Test
+    fun `zu gross fuer eine Datei - automatisch auf mehrere PDFs aufgeteilt, jede unter dem Limit`() = runBlocking {
+        val names = TestDataSet.bildlastig.toTypedArray()
+        val limit = SizeLimit.megabytes(1)
+        val tooLarge = run(source(*names), limit, "zu_gross.pdf") as? ExportResult.TooLarge ?: fail("Erwartet TooLarge") as Nothing
+        val parts = tooLarge.splitSuggestion ?: fail("Aufteilung erwartet") as Nothing
+        assertTrue(parts.size >= 2)
+        val outputs = parts.indices.map { tmp.root.resolve("out/teil_${it + 1}.pdf") }
+        val start = System.nanoTime()
+        val split = exporter.exportSplit(source(*names), limit, parts, tmp.root.resolve("work"), outputs)
+        val ms = (System.nanoTime() - start) / 1_000_000
+        val ok = split as? ExportResult.SplitSuccess ?: fail("Kein Erfolg: $split") as Nothing
+        assertEquals(parts.size, ok.parts.size)
+        assertEquals(10, ok.pageCount)
+        ok.parts.forEachIndexed { i, part ->
+            assertEquals(outputs[i], part.file)
+            assertEquals(part.file.length(), part.sizeBytes)
+            assertTrue("Teil ${i + 1}: ${part.sizeBytes}", limit.accepts(part.sizeBytes))
+            assertEquals(parts[i].count(), PdfInspect.verifier.countPages(part.file))
+        }
+        // Reihenfolge über alle Teile erhalten: erste Seite jedes Teils trägt die richtige Markierung.
+        ok.parts.forEachIndexed { i, part ->
+            val img = PdfInspect.render(part.file, 0, 30f)
+            val topLeft = img.getSubimage(0, 0, img.width / 4, img.height / 4)
+            assertEquals(parts[i].first % SyntheticDocuments.MARKER_COLORS.size, MarkerFinder.dominantMarker(topLeft))
+        }
+        assertTrue(tmp.root.resolve("work").listFiles()!!.isEmpty())
+        reportLine("10 bildlastige Seiten → 1 MB, aufgeteilt", inputBytes(*names),
+            ok.parts.joinToString(" + ") { "${SizeFormat.exactBytes(it.sizeBytes)} (${it.pageCount} S.)" }, ms)
+    }
+
+    @Test
+    fun `Aufteilen abgebrochen oder fehlgeschlagen - keine halben Teile bleiben liegen`() = runBlocking {
+        val names = arrayOf("foto1_entgelt_exif6.jpg", "kaputt_kein_bild.jpg", "foto3_miete_exif3.jpg")
+        val src = Java2dPageSource(names.map { Java2dPageSource.Page(TestDataSet.bytes(it)) })
+        val outputs = listOf(tmp.root.resolve("out/a.pdf"), tmp.root.resolve("out/b.pdf"))
+        val result = exporter.exportSplit(src, SizeLimit.megabytes(5), listOf(0..0, 1..2), tmp.root.resolve("work"), outputs)
+        val failed = result as? ExportResult.Failed ?: fail("Erwartet Fehler, war $result") as Nothing
+        assertEquals(ExportError.PageUnreadable(1), failed.error) // Seitennummer bezogen auf alle Seiten
+        assertFalse(outputs[0].exists())
+        assertFalse(outputs[1].exists())
+    }
+
+    @Test
+    fun `Seitenformat wie das Foto - Seite ohne Rand im Seitenverhaeltnis des Bildes`() = runBlocking {
+        val r = exporter.export(source("foto2_kontoauszug_quer.jpg"), SizeLimit.megabytes(5), tmp.root.resolve("work"),
+            tmp.root.resolve("out/fit.pdf"), PageFormat.FIT) as? ExportResult.Success ?: fail("Kein Erfolg") as Nothing
+        val (pw, ph) = PdfInspect.pageSizes(r.file)[0]
+        val (iw, ih) = r.pagePixels[0]
+        assertEquals(iw.toFloat() / ih, pw / ph, 0.002f)
+        assertEquals(r.file.length(), r.sizeBytes)
     }
 
     @Test

@@ -2,6 +2,7 @@ package de.passtinsportal.app.ui.screens
 
 import de.passtinsportal.core.ImageFormat
 import android.graphics.Bitmap
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,6 +76,8 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
@@ -159,6 +162,9 @@ fun PagesScreen(
     onRotate: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onStartOver: () -> Unit,
+    onCrop: (Int) -> Unit = {},
+    onAutoCropAll: () -> Unit = {},
+    autoCropping: Boolean = false,
     onNext: () -> Unit,
     onOpenLibrary: () -> Unit = {},
     onOpenInfo: () -> Unit = {},
@@ -205,6 +211,12 @@ fun PagesScreen(
                             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.auto_crop_all)) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_crop), contentDescription = null) },
+                                enabled = pages.isNotEmpty() && !autoCropping && !importing,
+                                onClick = { menuOpen = false; onAutoCropAll() },
+                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.start_over)) },
                                 onClick = { menuOpen = false; onStartOver() },
@@ -256,6 +268,7 @@ fun PagesScreen(
                     onMove = onMove,
                     onRotate = onRotate,
                     onRemove = onRemove,
+                    onCrop = onCrop,
                     dragging = dragging,
                     handleModifier = Modifier.pointerInput(page.id) {
                         detectDragGestures(
@@ -279,10 +292,13 @@ fun PagesScreen(
                 )
             }
             item {
-                if (importing) {
+                if (importing || autoCropping) {
                     Column(Modifier.fillMaxWidth().padding(8.dp)) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
-                        Text(stringResource(R.string.importing), Modifier.padding(top = 8.dp))
+                        Text(
+                            stringResource(if (importing) R.string.importing else R.string.auto_crop_running),
+                            Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                        )
                     }
                 } else {
                     SecondaryButton(
@@ -310,16 +326,20 @@ fun PageRow(
     onRotate: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    onCrop: (Int) -> Unit = {},
     dragging: Boolean = false,
     handleModifier: Modifier = Modifier,
 ) {
     val number = index + 1
     val orientation = stringResource(if (page.isLandscape) R.string.page_landscape else R.string.page_portrait)
-    val description = stringResource(R.string.page_description, number, count, orientation)
+    val croppedText = stringResource(R.string.page_cropped)
+    val description = stringResource(R.string.page_description, number, count, orientation) +
+        if (page.crop != null) ". $croppedText" else ""
     val upLabel = stringResource(R.string.move_up_page, number)
     val downLabel = stringResource(R.string.move_down_page, number)
     val rotateLabel = stringResource(R.string.rotate_page, number)
     val removeLabel = stringResource(R.string.remove_page, number)
+    val cropLabel = stringResource(R.string.crop_page, number)
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -328,6 +348,7 @@ fun PageRow(
                 customActions = buildList {
                     if (index > 0) add(CustomAccessibilityAction(upLabel) { onMove(index, -1); true })
                     if (index < count - 1) add(CustomAccessibilityAction(downLabel) { onMove(index, 1); true })
+                    add(CustomAccessibilityAction(cropLabel) { onCrop(index); true })
                     add(CustomAccessibilityAction(rotateLabel) { onRotate(index); true })
                     add(CustomAccessibilityAction(removeLabel) { onRemove(index); true })
                 }
@@ -341,9 +362,17 @@ fun PageRow(
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val ratio = if (page.isLandscape) 1.414f else 0.707f
             // 100 dp breit: daneben passen die vier 48-dp-Knöpfe auf üblichen Handys in eine Zeile.
-            Box(Modifier.width(100.dp).aspectRatio(0.707f), contentAlignment = Alignment.Center) {
+            // Tippen auf das Vorschaubild öffnet den Zuschnitt; das Scheren-Symbol zeigt, dass das geht.
+            Box(
+                Modifier
+                    .width(100.dp)
+                    .aspectRatio(0.707f)
+                    .clickable(onClickLabel = cropLabel) { onCrop(index) }
+                    .testTag("zuschnitt_$number"),
+                contentAlignment = Alignment.Center,
+            ) {
                 AsyncBitmap(
-                    key = page.id to page.rotation,
+                    key = Triple(page.id, page.rotation, page.crop),
                     load = { loadThumbnail(page) },
                     contentDescription = stringResource(R.string.thumbnail_cd, number),
                     modifier = Modifier
@@ -351,6 +380,17 @@ fun PageRow(
                         .aspectRatio(ratio)
                         .paperFrame(),
                 )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (page.crop != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = if (page.crop != null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).size(28.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_crop), contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -374,7 +414,7 @@ fun PageRow(
                     }
                 }
                 Text(
-                    orientation,
+                    if (page.crop != null) "$orientation · $croppedText" else orientation,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

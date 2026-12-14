@@ -144,8 +144,8 @@
     <string name="too_large_text">Anche con la qualità più bassa ancora ben leggibile, il PDF sarà di almeno %1$s. Il massimo consentito è %2$s.</string>
     <string name="too_large_options">Cosa puoi fare:</string>
     <string name="too_large_option_limit">Se il portale consente di più: crea con %1$s</string>
-    <string name="too_large_option_split">Meno pagine per file, ad esempio %1$s. Per farlo, rimuovi alcune pagine e crea più PDF uno dopo l\'altro.</string>
-    <string name="too_large_single">La %1$s da sola è già troppo grande per questo limite. Può aiutare una foto con meno margine attorno al documento o un limite più alto.</string>
+    <string name="too_large_option_split">Dividi in più PDF, ciascuno entro il limite: %1$s.</string>
+    <string name="too_large_single">La %1$s da sola è già troppo grande per questo limite. Può essere utile ritagliare la foto lungo i bordi del foglio o scegliere un limite più alto.</string>
     <string name="too_large_no_lower">Di proposito l\'app non riduce ulteriormente le immagini, così il testo resta leggibile.</string>
     <string name="change_limit">Cambia limite</string>
 
@@ -184,7 +184,10 @@
     <string name="privacy_rights_heading">I tuoi diritti e contatti</string>
     <string name="privacy_rights">L\'app stessa non ci trasmette alcun dato. Per domande sulla protezione dei dati: vedi “Titolare del trattamento”. Puoi inoltre proporre reclamo a un\'autorità di controllo per la protezione dei dati. [Prima della pubblicazione: far verificare sotto il profilo legale e completare.]</string>
     <string name="privacy_controller_heading">Titolare del trattamento</string>
-    <string name="privacy_controller">[Da inserire prima della pubblicazione: nome, indirizzo, e-mail]</string>
+    <string name="privacy_controller">Sascha Becker, Butterweich.Media
+[Aggiungere via, numero civico e CAP]
+Dreieich, Germania
+sascha.becker@butterweich.media</string>
     <string name="privacy_date">Aggiornamento: dicembre 2026</string>
     <string name="about_heading">Informazioni sull\'app</string>
     <string name="about_version">Versione %1$s</string>
@@ -193,4 +196,59 @@
     <string name="licenses_intro">Questa app utilizza le seguenti librerie open source con licenza Apache 2.0:</string>
     <string name="licenses_show">Mostra la licenza</string>
     <string name="licenses_hide">Nascondi la licenza</string>
+    <!-- Seitenformat -->
+    <string name="page_format_title">Formato pagina</string>
+    <string name="page_format_a4">A4</string>
+    <string name="page_format_letter">Lettera US</string>
+    <string name="page_format_fit">Come la foto (senza margini)</string>
+    <string name="page_format_hint">Con A4 e Lettera US ogni foto entra per intero nella pagina. Non viene tagliato nulla.</string>
+
+    <!-- Zuschneiden -->
+    <string name="crop_page">Ritaglia la pagina %1$d</string>
+    <string name="crop_action">Ritaglia</string>
+    <string name="crop_hint">Trascina i quattro angoli sugli angoli del foglio. La pagina verrà raddrizzata.</string>
+    <string name="crop_detected">Bordi del foglio rilevati. Controlla gli angoli.</string>
+    <string name="crop_not_detected">Nessun bordo del foglio ben riconoscibile. Trascina tu gli angoli.</string>
+    <string name="crop_invalid">Gli angoli devono formare un quadrilatero i cui lati non si incrociano.</string>
+    <string name="crop_detect">Rileva bordi</string>
+    <string name="crop_whole">Foto intera</string>
+    <string name="crop_apply">Applica</string>
+    <string name="crop_load_failed">Impossibile aprire questa foto per ritagliarla.</string>
+    <string name="page_cropped">Ritagliata</string>
+    <string name="auto_crop_all">Ritaglia automaticamente tutte le pagine</string>
+    <string name="auto_crop_running">Ricerca dei bordi del foglio…</string>
+    <plurals name="auto_crop_done">
+        <item quantity="one">Pagina ritagliata: %1$d di %2$d. Tocca la pagina per controllarla.</item>
+        <item quantity="other">Pagine ritagliate: %1$d di %2$d. Tocca una pagina per controllarla.</item>
+        <item quantity="many">Pagine ritagliate: %1$d di %2$d. Tocca una pagina per controllarla.</item>
+    </plurals>
+    <string name="auto_crop_none">Nessun bordo del foglio ben riconoscibile. Le pagine restano invariate.</string>
+
+    <!-- Aufteilen -->
+    <plurals name="split_button">
+        <item quantity="one">Dividi in %1$d PDF da meno di %2$s</item>
+        <item quantity="other">Dividi in %1$d PDF da meno di %2$s ciascuno</item>
+        <item quantity="many">Dividi in %1$d PDF da meno di %2$s ciascuno</item>
+    </plurals>
+    <string name="exporting_part">Parte %1$d di %2$d</string>
+    <string name="part_file_name">%1$s (parte %2$d di %3$d)</string>
+    <plurals name="split_result_title">
+        <item quantity="one">%d PDF è pronto</item>
+        <item quantity="other">%d PDF sono pronti</item>
+        <item quantity="many">%d PDF sono pronti</item>
+    </plurals>
+    <string name="split_result_line">Meno di %1$s ciascuno · %2$s in totale</string>
+    <string name="split_part_title">Parte %1$d</string>
+    <string name="split_hint">Carica i file uno dopo l\'altro. Se il portale accetta un solo file, ti serve un limite più alto.</string>
+    <string name="share_all">Condividi tutti</string>
+    <string name="save_all">Salva tutti in una cartella</string>
+    <plurals name="saved_all">
+        <item quantity="one">%d PDF salvato</item>
+        <item quantity="other">%d PDF salvati</item>
+        <item quantity="many">%d PDF salvati</item>
+    </plurals>
+    <string name="part_share">Condividi la parte %1$d</string>
+    <string name="part_save">Salva la parte %1$d</string>
+    <string name="part_preview">Anteprima della parte %1$d</string>
+    <string name="result_in_library_many">I PDF ora si trovano anche in “I miei PDF” – solo su questo dispositivo.</string>
 </resources>

@@ -30,12 +30,12 @@ object ExportPlanner {
      * @param candidates je Seite eine Liste von Kandidaten, Index = Qualitätsstufe (0 = beste).
      *        null = nicht gemessen. Stufe 0 muss für jede Seite vorhanden sein.
      */
-    fun plan(candidates: List<List<Candidate?>>, target: Long): Plan {
+    fun plan(candidates: List<List<Candidate?>>, target: Long, format: PageFormat = PageFormat.A4): Plan {
         require(candidates.isNotEmpty())
         require(candidates.all { it.isNotEmpty() && it[0] != null }) { "Stufe 0 fehlt" }
 
         val best = candidates.map { 0 }
-        val bestSize = size(candidates, best)
+        val bestSize = size(candidates, best, format)
         if (bestSize <= target) return Plan.Fits(best, bestSize)
 
         // Effektive Stufe: wenn eine schlechtere Stufe zufällig größer ist als eine bessere,
@@ -55,17 +55,17 @@ object ExportPlanner {
         var uniform = -1
         for (level in 0 until levelCount) {
             val assignment = effective.map { it[level] }
-            if (size(candidates, assignment) <= target) { uniform = level; break }
+            if (size(candidates, assignment, format) <= target) { uniform = level; break }
         }
         if (uniform < 0) {
             val floor = effective.map { it[levelCount - 1] }
-            return Plan.TooLarge(size(candidates, floor))
+            return Plan.TooLarge(size(candidates, floor, format))
         }
 
         // Schritt 3: gezielt verbessern.
         val current = IntArray(candidates.size) { uniform }          // logische Stufe
         val blocked = BooleanArray(candidates.size)
-        var total = size(candidates, current.indices.map { effective[it][current[it]] })
+        var total = size(candidates, current.indices.map { effective[it][current[it]] }, format)
         while (true) {
             var pick = -1
             var pickDelta = Long.MAX_VALUE
@@ -78,7 +78,7 @@ object ExportPlanner {
             }
             if (pick < 0) break
             current[pick]--
-            val trial = size(candidates, current.indices.map { effective[it][current[it]] })
+            val trial = size(candidates, current.indices.map { effective[it][current[it]] }, format)
             if (trial <= target) {
                 total = trial
             } else {
@@ -90,26 +90,69 @@ object ExportPlanner {
         return Plan.Fits(levels, total)
     }
 
-    fun size(candidates: List<List<Candidate?>>, levels: List<Int>): Long =
-        PdfWriter.predictSize(levels.mapIndexed { page, level -> candidates[page][level]!!.spec() })
+    fun size(candidates: List<List<Candidate?>>, levels: List<Int>, format: PageFormat = PageFormat.A4): Long =
+        PdfWriter.predictSize(levels.mapIndexed { page, level -> candidates[page][level]!!.spec() }, format)
 
     /**
-     * Vorschlag „weniger Seiten pro Datei": fortlaufende Seitengruppen, die jeweils als eigene PDF
+     * Aufteilung auf mehrere Dateien: fortlaufende Seitengruppen, die jeweils als eigene PDF
      * (auf der Untergrenze) unter [target] passen. null, wenn schon eine einzelne Seite zu groß ist.
-     * Es wird nichts automatisch aufgeteilt – das ist nur ein Hinweis für die Person.
+     *
+     * 1. So wenige Dateien wie möglich (gierig von vorn – für fortlaufende Gruppen optimal).
+     * 2. Bei gleicher Anzahl die Seiten so verteilen, dass die größte Datei möglichst klein wird.
+     *    Dann haben alle Teile mehr Luft und bekommen beim eigentlichen Export bessere Qualität,
+     *    statt dass die erste Datei randvoll ist und die letzte fast leer.
+     * Jede Gruppe wird am Ende exakt mit [PdfWriter.predictSize] geprüft.
      */
-    fun splitSuggestion(floorCandidates: List<Candidate>, target: Long): List<IntRange>? {
-        val groups = mutableListOf<IntRange>()
+    fun splitSuggestion(floorCandidates: List<Candidate>, target: Long, format: PageFormat = PageFormat.A4): List<IntRange>? {
+        val n = floorCandidates.size
+        if (n == 0) return emptyList()
+        val specs = floorCandidates.map { it.spec() }
+        fun exact(first: Int, last: Int) = PdfWriter.predictSize(specs.subList(first, last + 1), format)
+        if (specs.indices.any { exact(it, it) > target }) return null
+
+        val greedy = mutableListOf<IntRange>()
         var start = 0
-        while (start < floorCandidates.size) {
-            if (PdfWriter.predictSize(listOf(floorCandidates[start].spec())) > target) return null
+        while (start < n) {
             var end = start
-            while (end + 1 < floorCandidates.size &&
-                PdfWriter.predictSize(floorCandidates.subList(start, end + 2).map { it.spec() }) <= target
-            ) end++
-            groups += start..end
+            while (end + 1 < n && exact(start, end + 1) <= target) end++
+            greedy += start..end
             start = end + 1
         }
-        return groups
+        val parts = greedy.size
+        if (parts <= 1 || n > BALANCE_MAX_PAGES) return greedy
+
+        // Ausgleich per dynamischer Programmierung über eine Näherung der Größe; geprüft wird exakt.
+        val prefix = LongArray(n + 1)
+        for (i in 0 until n) prefix[i + 1] = prefix[i] + specs[i].length
+        fun approx(from: Int, to: Int) = prefix[to] - prefix[from] + APPROX_PAGE_OVERHEAD * (to - from) + APPROX_FILE_OVERHEAD
+        val inf = Long.MAX_VALUE
+        val best = Array(parts + 1) { LongArray(n + 1) { inf } }
+        val cut = Array(parts + 1) { IntArray(n + 1) }
+        best[0][0] = 0
+        for (j in 1..parts) {
+            for (i in j..n) {
+                for (m in (j - 1) until i) {
+                    if (best[j - 1][m] == inf) continue
+                    val c = approx(m, i)
+                    if (c > target) continue
+                    val worst = maxOf(best[j - 1][m], c)
+                    if (worst < best[j][i]) { best[j][i] = worst; cut[j][i] = m }
+                }
+            }
+        }
+        if (best[parts][n] == inf) return greedy
+        val balanced = ArrayList<IntRange>(parts)
+        var i = n
+        for (j in parts downTo 1) {
+            val m = cut[j][i]
+            balanced.add(0, m until i)
+            i = m
+        }
+        return if (balanced.all { exact(it.first, it.last) <= target }) balanced else greedy
     }
+
+    /** Oberhalb dieser Seitenzahl wird nur gierig aufgeteilt (Rechenzeit). */
+    private const val BALANCE_MAX_PAGES = 400
+    private const val APPROX_PAGE_OVERHEAD = 600L
+    private const val APPROX_FILE_OVERHEAD = 400L
 }

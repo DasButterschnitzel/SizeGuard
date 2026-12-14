@@ -11,13 +11,19 @@ import androidx.exifinterface.media.ExifInterface
 import de.passtinsportal.core.PageImageSource
 import de.passtinsportal.core.PageReadException
 import de.passtinsportal.core.PreparedPage
+import de.passtinsportal.core.Quad
 import java.io.ByteArrayOutputStream
 import java.io.File
+import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Eine Seite für den Export: lokale Kopie des Fotos plus Drehung durch die Person (0/90/180/270). */
-data class PageInput(val file: File, val rotationDegrees: Int)
+/**
+ * Eine Seite für den Export: lokale Kopie des Fotos, Drehung durch die Person (0/90/180/270)
+ * und optional ein Zuschnitt mit Entzerrung (bezogen auf das gedrehte Foto).
+ */
+data class PageInput(val file: File, val rotationDegrees: Int, val crop: Quad? = null)
 
 /**
  * Android-Bildquelle für den Export.
@@ -36,10 +42,10 @@ class AndroidPageSource(
     override fun open(index: Int, minLongEdgePx: Int): PreparedPage {
         val input = pages[index]
         val bitmap = try {
-            BitmapLoader.loadUpright(input.file, input.rotationDegrees, minLongEdgePx, memoryBudgetBytes)
+            BitmapLoader.loadCropped(input.file, input.rotationDegrees, input.crop, minLongEdgePx, memoryBudgetBytes)
         } catch (e: OutOfMemoryError) {
             try {
-                BitmapLoader.loadUpright(input.file, input.rotationDegrees, minLongEdgePx, memoryBudgetBytes / 4)
+                BitmapLoader.loadCropped(input.file, input.rotationDegrees, input.crop, minLongEdgePx, memoryBudgetBytes / 4)
             } catch (again: OutOfMemoryError) {
                 throw PageReadException(index, PageReadException.Reason.OUT_OF_MEMORY, again)
             }
@@ -144,6 +150,26 @@ object BitmapLoader {
         return flattenOnWhite(upright)
     }
 
+    /**
+     * Wie [loadUpright], schneidet aber zusätzlich entlang [crop] zu und rückt die Seite gerade
+     * (perspektivische Entzerrung). Damit der Ausschnitt scharf bleibt, wird das Foto dafür so groß
+     * dekodiert, dass der Ausschnitt selbst etwa [targetLongEdge] erreicht (im Rahmen des Speicherbudgets).
+     */
+    fun loadCropped(file: File, userRotation: Int, crop: Quad?, targetLongEdge: Int, budgetBytes: Long): Bitmap? {
+        if (crop == null) return loadUpright(file, userRotation, targetLongEdge, budgetBytes)
+        val info = info(file) ?: return null
+        val turned = normalize(userRotation) % 180 != 0
+        val dispW = if (turned) info.uprightHeight else info.uprightWidth
+        val dispH = if (turned) info.uprightWidth else info.uprightHeight
+        val (cw, ch) = crop.outputSize(dispW, dispH)
+        val fraction = (max(cw, ch).toDouble() / max(dispW, dispH)).coerceIn(0.05, 1.0)
+        val loadEdge = ceil(targetLongEdge / fraction).toInt()
+        val full = loadUpright(file, userRotation, loadEdge, budgetBytes) ?: return null
+        val warped = Perspective.warp(full, crop, targetLongEdge)
+        if (warped !== full) full.recycle()
+        return warped
+    }
+
     fun normalize(degrees: Int) = ((degrees % 360) + 360) % 360
 
     /** EXIF-Ausrichtung 1–8 als Matrix (Spiegelungen inklusive). */
@@ -183,5 +209,32 @@ object BitmapLoader {
         val result = Bitmap.createScaledBitmap(cur, width, height, true)
         if (cur !== src && cur !== result) cur.recycle()
         return result
+    }
+}
+
+/** Perspektivische Entzerrung: das Viereck wird auf ein gerades Rechteck abgebildet. */
+object Perspective {
+
+    /**
+     * Bildet [quad] (normiert, bezogen auf [src]) auf ein Rechteck ab. Seitenlängen nach
+     * [Quad.outputSize], höchstens [maxLongEdge] lange Kante. Weißer Grund, keine Transparenz.
+     */
+    fun warp(src: Bitmap, quad: Quad, maxLongEdge: Int): Bitmap {
+        val w = src.width.toFloat()
+        val h = src.height.toFloat()
+        val (nw, nh) = quad.outputSize(src.width, src.height)
+        val scale = min(1.0, maxLongEdge.toDouble() / max(nw, nh))
+        val ow = max(1, (nw * scale).roundToInt())
+        val oh = max(1, (nh * scale).roundToInt())
+        val from = FloatArray(8) { i -> val p = quad.points[i / 2]; (if (i % 2 == 0) p.x * w else p.y * h).toFloat() }
+        val to = floatArrayOf(0f, 0f, ow.toFloat(), 0f, ow.toFloat(), oh.toFloat(), 0f, oh.toFloat())
+        val matrix = Matrix()
+        check(matrix.setPolyToPoly(from, 0, to, 0, 4)) { "Viereck lässt sich nicht entzerren" }
+        val out = Bitmap.createBitmap(ow, oh, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(src, matrix, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        out.setHasAlpha(false)
+        return out
     }
 }
