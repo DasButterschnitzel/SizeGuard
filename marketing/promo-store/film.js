@@ -16,7 +16,7 @@ const C = { blue: '#1C5BBC', blueDeep: '#123F86', white: '#FFFFFF', pale: '#DCE4
 const DISPLAY = 'Display', UI = 'UI';
 const CAPS = [
   // [ein, aus, Schritt, Titel, Unterzeile, Ausgang]
-  [0, 3.5, 0, 'Upload limit', '', 'left'],
+  [-0.35, 3.5, 0, 'Upload limit', '', 'left'],
   [3.9, 7.45, 0, 'Your photos', '', 'up'],
   [11.9, 15.6, 1, 'Sort your pages', 'Drag, rotate, delete', 'left'],
   [15.9, 19.6, 2, 'Crop & straighten', 'Paper edges found for you', 'left'],
@@ -56,6 +56,7 @@ const HITS = [
   [15.3, 'Seite legt sich ab', 'al:click', { semi: -7, gain: 1.4 }],
   [15.75, 'Tipp: Zuschneiden', 'al:click', { gain: 1.9 }],
   [16, 'Schieben: Zuschnitt', 'al:wh_swipe', { pan: 0.3 }],
+  [16.4, 'Blatt hebt sich', 'al:paper', { gain: 1.4 }],
   [16.75, 'Ecke 1', 'al:pop', { semi: POP[0], gain: 2.2 }],
   [17.0, 'Ecke 2', 'al:pop', { semi: POP[1], gain: 2.2 }],
   [17.25, 'Ecke 3', 'al:pop', { semi: POP[2], gain: 2.2 }],
@@ -72,6 +73,7 @@ const HITS = [
   [30, 'unter der Grenze', 'al:chime', { semi: 3 }],
   [32, 'Seite fährt ein', 'al:wh_graphical', { gain: 1.2 }],
   [33, 'Lupe', 'al:paper', { gain: 1.6, semi: 3 }],
+  [39.7, 'Handy kommt zurück', 'al:wh_swipe', { pan: 0.6 }],
   [40, 'Atempause: zu groß', 'al:downer', { gain: 0.45 }],
   [40.75, 'Satz hebt sich', 'al:paper', { gain: 0.7 }],
   [43.4, 'Tipp: Aufteilen', 'al:click', { gain: 1.7 }],
@@ -99,7 +101,8 @@ const L = {
   meter2: { x: 140, y: 760, w: 760, num: 96 },
   lift: { x: 110, w: 820 }, liftY: { ziehen: 420, limit: 380, result: 400, tooLarge: 470, split: 440 },
   brand: { lx: 270, ly: 470, lw: 360, tx: 490, ty: 500, size: 130, tagY: 588, tag: 50 },
-  page: { cx: 520, cy: 690, h: 640 },
+  page: { cx: 1520, cy: 575, h: 880 },
+  crop: { x: 330, y: 345, w: 500 },
   uses: { y: 440, w: 318, h: 380, gap: 36 },
   usps: { y: 330, row: 112, d: 84 },
   end: { lx: 590, ly: 500, lw: 660, tx: 1020, ty: 430, maxW: 860, row: 150, tagY: 870, tag: 56 },
@@ -112,6 +115,7 @@ const CROPS = {
   ziehen: { img: 'ziehen', r: [40, 1006, 1000, 500] },          // angehobene „Page 2"
   limit: { img: 'limit', r: [36, 372, 610, 470] },              // Optionen 2 / 5 / 10 MB
   result: { img: 'ergebnis', r: [44, 208, 880, 214] },          // Haken + „4.7 MB · under 5 MB · 7 pages"
+  crop: { img: 'zuschnitt', r: [150, 460, 790, 1080] },          // Blatt mit den vier gefundenen Ecken
   tooLarge: { img: 'zu_gross', r: [44, 1082, 1000, 136] },      // „The app deliberately doesn't make the images any smaller …"
   split: { img: 'aufgeteilt', r: [44, 212, 990, 196] },         // Haken + „Each under 1 MB · 1.8 MB in total"
 };
@@ -125,7 +129,7 @@ const CORNERS = [[203, 503], [897, 518], [878, 1495], [181, 1483]];   // gefunde
 // Bildschirmfolge im Handy: [beat, bild, übergang]
 const SCREENS = [
   [7, 'start', 'cut'], [11.55, 'seiten', 'cut'], [12.55, 'ziehen', 'cut'], [15.3, 'seiten', 'cut'], [16, 'zuschnitt', 'push'],
-  [20, 'limit', 'push'], [24, 'erstellen', 'push'], [26, 'ergebnis', 'push'], [40, 'zu_gross', 'push'], [44, 'aufgeteilt', 'push'],
+  [20, 'limit', 'push'], [24, 'erstellen', 'push'], [26, 'ergebnis', 'push'], [39.4, 'zu_gross', 'cut'], [44, 'aufgeteilt', 'push'],
   [55, 'meine', 'cut'],
 ];
 const LEAD = 0.25;   // Schiebe-Übergänge starten so viele Beats vor dem Schlag
@@ -415,21 +419,6 @@ function touch(ctx, ph, u, u0, [px, py], { hold = 0.3, drag = null } = {}) {
   ctx.restore();
 }
 
-// Ring um einen Bildschirmpunkt (z. B. gefundene Papierecke), ploppt auf u0
-function screenRing(ctx, ph, u, u0, [px, py], r0 = 40) {
-  if (!ph) return;
-  const k = springU(u, u0, SPRING.bouncy), fade = 1 - prog(u, u0 + 1.6, u0 + 2.2);
-  if (k <= 0 || fade <= 0) return;
-  const [x, y] = ph.map(px, py);
-  ctx.save();
-  ctx.globalAlpha = fade;
-  ctx.beginPath(); ctx.arc(x, y, r0 * ph.s * 2.2 * Math.min(k, 1.15), 0, M.TAU);
-  ctx.lineWidth = 6; ctx.strokeStyle = C.white; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x, y, r0 * ph.s * 2.2 * Math.min(k, 1.15) + 7, 0, M.TAU);
-  ctx.lineWidth = 3; ctx.strokeStyle = C.blue; ctx.stroke();
-  ctx.restore();
-}
-
 // Größenbalken: Zahl groß, Spur, Marke bei 5 MB (die Pille sitzt unter der Marke).
 function meterGeom(m) {
   const ty = m.y + 42, th = 30;
@@ -467,10 +456,10 @@ function photoCard(ctx, img, cx, cy, h, rot) {
 
 // Ausschnitt eines echten Bildschirms hebt sich aus dem Handy (k: 0 = im Handy, 1 = vorn).
 // stamp: fällt stattdessen von nah an der Kamera auf seinen Platz.
-function lift(ctx, IMG, key, ph, y1, k, { rot = 0, dy = 0, ring = null, ringK = 0, stamp = false, arc = 80, w: wTo = null } = {}) {
+function lift(ctx, IMG, key, ph, y1, k, { rot = 0, dy = 0, ring = null, ringK = 0, stamp = false, arc = 80, w: wTo = null, x: xTo = null, marks = null } = {}) {
   if (k <= 0.001 || !ph) return;
   const { img, r: [cx0, cy0, cw, ch] } = CROPS[key];
-  const w1 = wTo || L.lift.w, x1 = L.lift.x;
+  const w1 = wTo || L.lift.w, x1 = xTo ?? L.lift.x;
   let x0, y0, w0;
   if (stamp) { w0 = w1 * 1.45; x0 = x1 - (w0 - w1) / 2; y0 = y1 - 300; }
   else { [x0, y0] = ph.map(cx0, cy0); w0 = cw * ph.s; }
@@ -487,6 +476,15 @@ function lift(ctx, IMG, key, ph, y1, k, { rot = 0, dy = 0, ring = null, ringK = 
   rrect(ctx, -w / 2 - pad, -h / 2 - pad * 0.7, w + 2 * pad, h + 1.4 * pad, 18 + 14 * kk); ctx.fillStyle = C.paper; ctx.fill();
   noShadow(ctx);
   ctx.drawImage(IMG[img], cx0, cy0, cw, ch, -w / 2, -h / 2, w, h);
+  if (marks) for (const [mx, my, mk] of marks) {               // Ring zieht sich auf den Eckpunkt zusammen
+    if (mk <= 0) continue;
+    const qx = (mx - cx0) * s - w / 2, qy = (my - cy0) * s - h / 2;
+    const rr = 26 + 40 * (1 - Math.min(1, mk)) + 4 * bump(mk, 1.08, 0.1);
+    ctx.save(); ctx.globalAlpha *= clamp(mk * 3);
+    ctx.beginPath(); ctx.arc(qx, qy, rr + 5, 0, M.TAU); ctx.lineWidth = 10; ctx.strokeStyle = C.white; ctx.stroke();
+    ctx.beginPath(); ctx.arc(qx, qy, rr, 0, M.TAU); ctx.lineWidth = 6; ctx.strokeStyle = C.blue; ctx.stroke();
+    ctx.restore();
+  }
   if (ring && ringK > 0) {
     const [rx, ry, rw, rh] = ring;
     const px = (rx - cx0) * s - w / 2, py = (ry - cy0) * s - h / 2;
@@ -603,33 +601,35 @@ function brandScene(ctx, u) {
   ctx.restore();
 }
 
-// Lupe über der echten PDF-Seite: Kleinschrift (6–10 pt) bleibt lesbar.
+// Lupe über der echten PDF-Seite: Kleinschrift (6–10 pt) bleibt lesbar. Das Handy macht dafür rechts Platz.
 function pageScene(ctx, u, IMG) {
-  if (u < 31.7 || u > 40.2) return;
+  if (u < 31.6 || u > 40.3) return;
   const p = L.page, img = IMG.pdf;
-  const kin = springU(u, 32, SPRING.gentle);
-  const out = E.inCubic(prog(u, 39.4, 40.0));
+  const kin = springU(u, 31.85, SPRING.gentle);
+  const out = E.inCubic(prog(u, 39.35, 39.95));
   const h = p.h, w = h * (img.width / img.height);
-  const cx = lerp(-w, p.cx, Math.min(kin, 1.02)) - out * L.panOut, cy = p.cy;
-  const rot = (1 - Math.min(1, kin)) * -0.3 - 0.035;
+  const cx = lerp(W + w, p.cx, Math.min(kin, 1.02)) - out * (W + w), cy = p.cy + (1 - Math.min(1, kin)) * 60;
+  const rot = (1 - Math.min(1, kin)) * 0.25 - 0.03 - 0.012 * prog(u, 33, 39.3);
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(rot);
-  shadow(ctx, 50, 24, 0.35);
+  shadow(ctx, 60, 28, 0.38);
   ctx.fillStyle = C.white; ctx.fillRect(-w / 2, -h / 2, w, h);
   noShadow(ctx);
   ctx.drawImage(img, -w / 2, -h / 2, w, h);
-  // Lupe: wandert langsam über die Hinweiszeilen (Quellpixel 300–1900 × 1590–1760)
+  // Lupe: wandert langsam über die Hinweiszeilen (Quellpixel 345–1900 × 1590–1760)
   const kl = springU(u, 33, SPRING.bouncy) * (1 - out);
   if (kl > 0) {
-    const sx = lerp(620, 1350, E.inOutSine(prog(u, 33.2, 39.2))), sy = lerp(1640, 1700, E.inOutSine(prog(u, 33.2, 39.2)));
+    const pp = E.inOutSine(prog(u, 33.2, 39.2));
+    const sx = lerp(640, 1420, pp), sy = lerp(1650, 1690, pp);
     const s = h / img.height;
     const lx = -w / 2 + sx * s, ly = -h / 2 + sy * s;            // Lupenmitte auf der Seite
-    const R = 230 * Math.min(kl, 1.08), z = 1.45;                 // z = Bildpunkte je Quellpixel in der Lupe
-    const ox = 200, oy = -150;                                    // Lupe sitzt versetzt, Stiel zeigt auf die Stelle
+    const R = 300 * Math.min(kl, 1.08), z = 1.5;                  // z = Bildpunkte je Quellpixel in der Lupe
+    const ox = -470 + 60 * pp, oy = 30;                           // Lupe sitzt links daneben, Stiel zeigt auf die Stelle
     ctx.save();
-    pen(ctx, C.white, 16); line(ctx, [[lx, ly], [lx + ox * 0.55, ly + oy * 0.55]]);
-    shadow(ctx, 40, 18, 0.4);
-    ctx.beginPath(); ctx.arc(lx + ox, ly + oy, R + 12, 0, M.TAU); ctx.fillStyle = C.white; ctx.fill();
+    pen(ctx, C.white, 18); line(ctx, [[lx, ly], [lx + ox * 0.5, ly + oy * 0.5]]);
+    ctx.beginPath(); ctx.arc(lx, ly, 12, 0, M.TAU); ctx.fillStyle = C.white; ctx.fill();
+    shadow(ctx, 50, 22, 0.42);
+    ctx.beginPath(); ctx.arc(lx + ox, ly + oy, R + 14, 0, M.TAU); ctx.fillStyle = C.white; ctx.fill();
     noShadow(ctx);
     ctx.beginPath(); ctx.arc(lx + ox, ly + oy, R, 0, M.TAU); ctx.clip();
     const sw = (2 * R) / z;
@@ -649,7 +649,7 @@ function usesScene(ctx, u) {
     const k = springU(u, 48 + i * 0.5 - 0.1, SPRING.bouncy);
     if (k <= 0) return;
     const x = x0 + i * (g.w + g.gap), y = g.y + (1 - Math.min(k, 1)) * 160 + out * -(H + 200) * (1 + i * 0.06);
-    const drift = -12 * prog(u, 50.5, 55.4);
+    const drift = -12 * prog(u, 50.5, 55.4) - 22 * bump(u, 52.1 + i * 0.14, 0.55) - 16 * bump(u, 54.1 + i * 0.14, 0.5);   // Welle auf den Taktanfängen
     ctx.save();
     ctx.translate(x + g.w / 2, y + g.h / 2 + drift); ctx.rotate((1 - Math.min(1, k)) * 0.25 * (i % 2 ? -1 : 1));
     const s = Math.min(k, 1.06); ctx.scale(s, s);
@@ -792,16 +792,17 @@ function draw(ctx, u, t, IMG) {
   // --- Handy: fährt im Drop ein, fährt vor den Anwendungsfällen weg und kommt für „Private by design“ zurück
   let ph = null;
   const away = E.inBack(prog(u, 47.4, 47.95), 1.4) - E.outCubic(prog(u, 55.7, 56.5));
-  if (u >= 7.2 && u < 68.1 && away < 0.999) {
+  const side = E.inBack(prog(u, 31.45, 32.0), 1.3) - E.outCubic(prog(u, 39.5, 40.25));   // macht der PDF-Seite Platz
+  if (u >= 7.2 && u < 68.1 && away < 0.999 && side < 0.999) {
     const kin = springU(u, 7.35, SPRING.gentle);
     const exit = E.inBack(prog(u, 67.3, 67.85), 1.4);
-    const zc = springU(u, 16.4, SPRING.gentle) - springU(u, 19.0, SPRING.snappy);    // Zuschnitt: nah an das Blatt
     const zk = springU(u, 24.1, SPRING.snappy) - springU(u, 25.6, SPRING.snappy);    // Erstellen: an die Fortschrittskarte
     const zp = springU(u, 62.6, SPRING.gentle);                                       // Meine PDFs: „Stored only on this device“
-    const anchor = u > 16.2 && u < 20 ? [540, 1000] : u > 23.9 && u < 26.2 ? [540, 960] : u > 62 ? [540, 330] : null;
-    const zoom = Math.exp(Math.log(1.22) * zc + Math.log(1.32) * zk + Math.log(2.1) * zp);
-    const y = lerp(H + 80, L.phoneTop, kin) + (exit + away) * (H + 200);
-    ph = phone(ctx, L.phoneCx - 120 * zk, y, L.phoneH, zoom, (c, sx, sy, sw, sh) => drawScreens(c, u, IMG, sx, sy, sw, sh), anchor);
+    const anchor = u > 23.9 && u < 26.2 ? [540, 960] : u > 62 ? [540, 330] : null;
+    const zoom = Math.exp(Math.log(1.32) * zk + Math.log(2.0) * zp);
+    const y = lerp(H + 80, L.phoneTop, kin) + (exit + away) * (H + 200) + 90 * zp;
+    const x = L.phoneCx + 60 * zk + 90 * zp + side * 820;
+    ph = phone(ctx, x, y, L.phoneH, zoom, (c, sx, sy, sw, sh) => drawScreens(c, u, IMG, sx, sy, sw, sh), anchor);
   }
 
   cardsScene(ctx, u, IMG, ph);
@@ -810,7 +811,6 @@ function draw(ctx, u, t, IMG) {
   touch(ctx, ph, u, 10.5, TAPS.addPhotos);
   touch(ctx, ph, u, 12.5, TAPS.handle, { drag: [0, 40, 15.2] });
   touch(ctx, ph, u, 15.75, TAPS.cropIcon);
-  CORNERS.forEach((p, i) => screenRing(ctx, ph, u, 16.75 + i * 0.25, p));
   touch(ctx, ph, u, 19.4, TAPS.apply);
   touch(ctx, ph, u, 20.75, TAPS.fiveMb);
   touch(ctx, ph, u, 23.5, TAPS.create);
@@ -820,6 +820,11 @@ function draw(ctx, u, t, IMG) {
   if (u >= 12.7 && u < 15.6) {
     const k = springU(u, 12.9, SPRING.bouncy) - springU(u, 15.05, SPRING.snappy);
     lift(ctx, IMG, 'ziehen', ph, L.liftY.ziehen, k, { rot: -0.035, dy: Math.sin(prog(u, 13.1, 15.0) * Math.PI) * 30 });
+  }
+  if (u >= 16.2 && u < 19.6) {
+    const k = springU(u, 16.4, SPRING.bouncy) - springU(u, 19.0, SPRING.snappy);
+    const marks = CORNERS.map(([x, y], i) => [x, y, springU(u, 16.75 + i * 0.25, SPRING.bouncy)]);
+    lift(ctx, IMG, 'crop', ph, L.crop.y, k, { x: L.crop.x, w: L.crop.w, rot: 0.025, dy: -14 * prog(u, 17.6, 19.0), marks });
   }
   if (u >= 20.8 && u < 23.8) {
     const k = springU(u, 21.0, SPRING.bouncy) - springU(u, 23.25, SPRING.snappy);

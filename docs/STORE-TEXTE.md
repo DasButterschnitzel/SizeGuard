@@ -93,10 +93,16 @@ Nicht verwenden:
 
 ## Store-Video
 
-Für alle Sprachen gibt es ein Video: `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4` (22 s, 16:9, Musik und
-Geräusche aus dem Artlist-Katalog; die Datei liegt wegen der Lizenz nicht im öffentlichen Repository). Es enthält
-keine Sätze, deshalb braucht keine Sprache eine eigene Fassung. Im Store-Eintrag der Standardsprache wird es als
-YouTube-Link eingetragen. Übersetzte Einträge ohne eigenes Video übernehmen es. Das Hochladen und die Anforderungen
+Für alle Sprachen gibt es ein Video: `marketing/video/Sizeguard-Store-Video-16x9.mp4`.
+- 35,5 s, 16:9.
+- Musik und Geräusche aus dem Artlist-Katalog. Die Datei liegt wegen der Lizenz nicht im öffentlichen Repository.
+- Es zeigt die App in Benutzung auf echten Bildschirmen, dazu Anwendungsfälle und Vorteile.
+- Die kurzen Zeilen sind Englisch, weil Englisch die Standardsprache des Eintrags ist.
+
+Wer in den übersetzten Einträgen gar keinen englischen Text zeigen will, nimmt stattdessen die kurze Fassung ohne
+Sätze: `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4` (22 s).
+
+Im Store-Eintrag der Standardsprache wird das Video als YouTube-Link eingetragen. Übersetzte Einträge ohne eigenes Video übernehmen es. Das Hochladen und die Anforderungen
 stehen in der [Release-Checkliste](RELEASE-CHECKLISTE.md#e-store-eintrag), Abschnitt E.
 
 ## Screenshot-Motive

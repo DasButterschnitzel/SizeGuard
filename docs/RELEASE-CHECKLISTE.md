@@ -105,7 +105,7 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   und UKIPO mit Bot-Schranke). Die Shopify-App „SizeGuard“ war nicht überprüfbar. Danach entscheidet eine Anwältin oder
   ein Anwalt über die Anmeldung (Vorschlag der Recherche: Unionsmarke, Klassen 9 und 42). **[recht]**
 - [ ] Ausweichname, falls „Sizeguard“ doch blockiert ist: Slimpage. Dann `app_name`, Teilen-Label,
-  `marketing/brand/brand.json`, Videos (`BRAND` in `marketing/promo/film.js` und `marketing/promo-intl/film.js`) und
+  `marketing/brand/brand.json`, Videos (`BRAND` in `marketing/promo/film.js`, `marketing/promo-intl/film.js` und `marketing/promo-store/film.js`) und
   Store-Texte ändern.
 - [x] **`applicationId` = `media.butterweich.sizeguard`** (umgekehrte Domain der Firma butterweich.media, dort liegen
   Website und E-Mail). Vom Inhaber bestätigt am 14.12.2026. Nach dem ersten Upload nicht mehr änderbar.
@@ -153,13 +153,15 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   Auftraggeberin bzw. des Auftraggebers. Alternative Prompts für Nano Banana: [STORE-GRAFIK-PROMPTS.md](STORE-GRAFIK-PROMPTS.md).
 - [ ] Feature-Grafik 1024 × 500: noch nicht erstellt. Prompts ebenda. Sie ist zugleich das Titelbild des
   Store-Videos.
-- [x] **Store-Video, eins für alle Sprachen:** `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4`.
-  - Technik: 1920 × 1080, 22 s, 60 fps, H.264/AAC, −14 LUFS.
-  - Inhalt: ohne Sätze (Zahlen, Symbole, Piktogramme, englische App-Oberfläche), kein Preis.
+- [x] **Store-Video, eins für alle Sprachen:** `marketing/video/Sizeguard-Store-Video-16x9.mp4`.
+  - Technik: 1920 × 1080, 35,5 s, 60 fps, H.264/AAC, −14 LUFS.
+  - Inhalt: die App in Benutzung auf echten Bildschirmen, dazu Anwendungsfälle und Vorteile. Die kurzen Zeilen sind
+    Englisch, die Oberfläche ist Englisch, ein Preis wird nicht gezeigt.
   - Ton: Song „Fresh Start“ (epshy) und 13 Soundeffekte, alle aus dem Artlist-Katalog. Die Liste steht in
     `marketing/README.md`.
-  - Das MP4 liegt **nicht** im öffentlichen Repository, nur das Vorschaubild. Es wurde direkt übergeben und lässt sich
-    lokal neu erzeugen.
+  - Kurze Fassung ohne Sätze (22 s): `marketing/video/Sizeguard-Store-Video-INTL-16x9.mp4`.
+  - Beide MP4 liegen **nicht** im öffentlichen Repository, nur die Vorschaubilder. Sie wurden direkt übergeben und
+    lassen sich lokal neu erzeugen.
   - Das Video gehört nicht ins AAB. Im Store-Eintrag steht nur ein YouTube-Link.
 - [ ] **Artlist-Lizenz prüfen, bevor das Video online geht** **[prüfen]**:
   - Deckt das Abo, über das die Dateien geladen wurden, YouTube und Werbung für eine verkaufte App ab?
