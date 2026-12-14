@@ -205,4 +205,4 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   - Teilen aus Galerie, Google Fotos und Dateien-App in die App: ein und mehrere Bilder, auch während die App offen
     ist;
   - „Meine PDFs“ nach Neustart und App-Update.
-- [ ] Lint-Warnungen prüfen (derzeit 0 Fehler, 7 Warnungen; siehe Testbericht).
+- [ ] Lint-Warnungen prüfen (letzter Lint-Lauf: 0 Fehler, 10 Warnungen; siehe Testbericht).

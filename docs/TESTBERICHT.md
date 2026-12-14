@@ -19,10 +19,17 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 125 von 125 bestanden. Davon laufen 50 im Kern (JVM) und 75 in der App
-(Robolectric). Befehl: `./gradlew :core:test --rerun :app:testDebugUnitTest`. Letzter Lauf: 14.12.2026, zusammen mit
-Lint, Debug-APK, Test-APK und Release-Bundle in einem Durchgang, Exit-Code 0. Die Zahlen stammen aus den
-JUnit-Ergebnisdateien: 0 Fehler, 0 übersprungen.
+**Ergebnis aller automatischen Tests:** 129 von 129 bestanden. Davon laufen 50 im Kern (JVM) und 79 in der App
+(Robolectric). Die Zahlen stammen aus den JUnit-Ergebnisdateien: 0 Fehler, 0 übersprungen.
+
+- Letzter Lauf: 14.12.2026, 12:39 UTC, Befehl `./gradlew --offline :core:test --rerun :app:testDebugUnitTest --rerun`,
+  Dauer 3:26 min, Exit-Code 0. In diesem Lauf liefen nur die Tests, kein Lint und kein Build der APKs.
+- Gegenüber dem Lauf davor (125 Tests) kamen 4 Tests in `WerbeRohbildschirmeEnTest` dazu. Sie erzeugen echte
+  Bildschirme für das Store-Video: Zuschneiden mit gefundenen Ecken, „zu groß“ und „aufgeteilt“ aus einem echten
+  Export bei 1 MB sowie eine PDF-Seite in hoher Auflösung.
+- Am App-Code selbst hat sich seit dem Bau der APKs nichts geändert, nur diese Testdatei.
+- Der Lauf davor (125 Tests) lief zusammen mit Lint, Debug-APK, Test-APK und Release-Bundle in einem Durchgang,
+  Exit-Code 0.
 
 - Runde 5 (14.12.2026) brachte 2 neue App-Tests: `LaengenTest` (200 % Schrift in allen 10 Sprachen) und die
   Beispielzahlen im Fehlertext nach Region. Im ersten Durchgang schlug 1 Test fehl: `AppFlowTest` suchte
