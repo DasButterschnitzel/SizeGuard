@@ -102,8 +102,24 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   „Size“ (Unionsmarke 019334804, Kl. 9/35/42). Google Play und App Store: keine App „Sizeguard“. **Keine
   Rechtsberatung.**
 - [ ] **Lücke schließen:** UK, US, BR, ID, TR und Polen national waren nicht abfragbar (TMview nicht erreichbar, WIPO
-  und UKIPO mit Bot-Schranke). Die Shopify-App „SizeGuard“ war nicht überprüfbar. Danach entscheidet eine Anwältin oder
-  ein Anwalt über die Anmeldung (Vorschlag der Recherche: Unionsmarke, Klassen 9 und 42). **[recht]**
+  und UKIPO mit Bot-Schranke). Die Shopify-App „SizeGuard“ war nicht überprüfbar. **[recht]**
+  - **Erster Schritt, ohne Kosten (Inhaberin bzw. Inhaber im Browser, etwa 15 Minuten):** Die Ämter sperren nur
+    automatische Abfragen. Gesucht wird nach „sizeguard“ und „size guard“:
+    - USA: tmsearch.uspto.gov
+    - UK: trademarks.ipo.gov.uk
+    - viele Länder auf einmal: branddb.wipo.int und www.tmdn.org/tmview
+    - die Shopify-App: apps.shopify.com, Suche „SizeGuard“
+  - **Relevant ist ein Treffer nur, wenn alles drei zutrifft:**
+    - Der Name ist gleich oder fast gleich, etwa „Sizeguard“, „Size Guard“ oder „Sizegard“.
+    - Die Marke ist eingetragen oder angemeldet, nicht erloschen.
+    - Sie gilt für Klasse 9 oder 42, also Software oder Apps.
+  - Gibt es einen relevanten Treffer, wird vor dem Start bewertet oder auf Slimpage umgestellt.
+  - Gibt es keinen, kann der Start unter „Sizeguard“ erfolgen. Dann das Datum der ersten Veröffentlichung im Store
+    mit Screenshots belegen.
+  - Eine eigene Marke ist für die Nutzung des Namens nicht nötig. Sie schützt nur gegen Nachahmer. Vorschlag der
+    Recherche: Unionsmarke, Klassen 9 und 42.
+  - Für die Anmeldung lohnt sich eine Anwältin oder ein Anwalt, weil der Inhaber der Unionsmarke „Size“
+    (019334804) Widerspruch einlegen könnte. Die Recherche schätzt das Risiko dafür als gering bis mittel ein.
 - [ ] Ausweichname, falls „Sizeguard“ doch blockiert ist: Slimpage. Dann `app_name`, Teilen-Label,
   `marketing/brand/brand.json`, Videos (`BRAND` in `marketing/promo/film.js`, `marketing/promo-intl/film.js` und `marketing/promo-store/film.js`) und
   Store-Texte ändern.
