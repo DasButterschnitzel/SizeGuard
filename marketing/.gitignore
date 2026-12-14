@@ -13,3 +13,8 @@ ads/out/**/_test_probe.png
 promo-intl/audio/artlist/
 promo-intl/audio/music.wav
 video/Sizeguard-Store-Video-INTL-16x9.mp4
+promo-store/audio/artlist
+promo-store/audio/music.wav
+promo-store/audio/sfx.wav
+promo-store/audio/mix.wav
+video/Sizeguard-Store-Video-16x9.mp4
