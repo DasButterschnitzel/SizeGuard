@@ -431,7 +431,7 @@ class AppFlowTest {
         waitForText("Datenschutz\u00ADerklärung")
         compose.onNodeWithText("Kurz gesagt").assertExists()
         compose.onNodeWithText("keine Internet-Berechtigung", substring = true).assertExists()
-        compose.onNodeWithText("Version 0.2.0", substring = true).assertExists()
+        compose.onNodeWithText("Version 1.0.0", substring = true).assertExists()
         compose.onNodeWithText("Apache License 2.0", substring = true).assertExists()
         clickButton("Lizenztext anzeigen")
         waitForText("Version 2.0, January 2004")

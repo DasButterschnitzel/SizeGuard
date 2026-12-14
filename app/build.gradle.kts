@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
 }
+
+// Upload-Schlüssel für das Release-Bundle: aus keystore.properties im Projektordner (steht in .gitignore)
+// oder aus Umgebungsvariablen. Ohne beides entsteht ein unsigniertes Bundle. Anleitung: docs/FAHRPLAN.md.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun signingValue(property: String, env: String): String? = keystoreProperties.getProperty(property) ?: System.getenv(env)
+val releaseStoreFile: String? = signingValue("storeFile", "PIP_KEYSTORE_FILE")
 
 android {
     namespace = "de.passtinsportal.app"
@@ -18,20 +29,19 @@ android {
         applicationId = "media.butterweich.sizeguard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        // Release-Signatur nur über Umgebungsvariablen – kein Schlüssel im Repository.
+        // Release-Signatur nur über keystore.properties (nicht im Repository) oder Umgebungsvariablen.
         create("release") {
-            val storeFilePath = System.getenv("PIP_KEYSTORE_FILE")
-            if (storeFilePath != null) {
-                storeFile = file(storeFilePath)
-                storePassword = System.getenv("PIP_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("PIP_KEY_ALIAS")
-                keyPassword = System.getenv("PIP_KEY_PASSWORD")
+            if (releaseStoreFile != null) {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "PIP_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "PIP_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "PIP_KEY_PASSWORD")
             }
         }
     }
@@ -41,7 +51,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (System.getenv("PIP_KEYSTORE_FILE") != null) signingConfig = signingConfigs.getByName("release")
+            if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
         }
         debug {
             applicationIdSuffix = ".debug"

@@ -24,6 +24,8 @@ import de.passtinsportal.app.export.BitmapLoader
 import de.passtinsportal.app.export.EdgeDetection
 import de.passtinsportal.app.export.PageInput
 import de.passtinsportal.app.export.PageRenderer
+import de.passtinsportal.app.support.DeviceInfo
+import de.passtinsportal.app.support.SupportReport
 import de.passtinsportal.core.ColorMode
 import de.passtinsportal.core.ExportProgress
 import de.passtinsportal.core.ExportResult
@@ -45,10 +47,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
-enum class Screen { START, PAGES, CROP, SETTINGS, EXPORTING, RESULT, TOO_LARGE, ERROR, PREVIEW, LIBRARY, INFO }
+enum class Screen { START, PAGES, CROP, SETTINGS, EXPORTING, RESULT, TOO_LARGE, ERROR, PREVIEW, LIBRARY, INFO, SUPPORT }
 
 /** Bildschirme, die über einen anderen gelegt werden und mit „Zurück" dorthin zurückkehren. */
-private val OVERLAYS = setOf(Screen.PREVIEW, Screen.LIBRARY, Screen.INFO)
+private val OVERLAYS = setOf(Screen.PREVIEW, Screen.LIBRARY, Screen.INFO, Screen.SUPPORT)
 
 /** Welche PDF die Vorschau zeigt (Ergebnis oder Eintrag aus „Meine PDFs"). */
 data class PreviewTarget(val file: File, val pageCount: Int)
@@ -75,6 +77,9 @@ sealed interface UiMessage {
 
 /** Für „Rückgängig" nach dem Zusammenfügen zweier Seiten. */
 /** [secondIndex]: Position der zweiten Seite vor dem Zusammenlegen, damit „Rückgängig“ sie dorthin zurücklegt. */
+/** „Problem melden": die technischen Angaben, wie sie in der E-Mail stehen würden. */
+data class SupportDraft(val details: String, val includesCrash: Boolean)
+
 data class CombineUndo(val first: DraftPage, val second: DraftPage, val combinedId: String, val secondIndex: Int)
 
 data class UiState(
@@ -109,6 +114,13 @@ data class UiState(
     /** Zwei Seiten werden gerade auf ein Blatt gelegt. */
     val combining: Boolean = false,
     val lastCombined: CombineUndo? = null,
+    /** Fehlerbericht vom letzten Absturz, solange er weder gesendet noch verworfen ist. */
+    val crashReport: String? = null,
+    /** Beim Start einmal fragen, ob der Fehlerbericht gesendet werden soll. */
+    val crashPrompt: Boolean = false,
+    val support: SupportDraft? = null,
+    /** Keine Mail-App gefunden: Adresse zum Abschreiben und Kopieren anzeigen. */
+    val supportNoMailApp: Boolean = false,
 ) {
     val pages: List<DraftPage> get() = draft.pages
     val fileName: String get() = FileNames.sanitize(draft.fileBaseName, defaultFileBase)
@@ -130,6 +142,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val pdfImporter = PdfImporter(application.contentResolver, files, pdfBackend, thumbnails)
     private val combiner = PageCombiner(files)
     private val exporter = PdfExporter(verifier = pdfBackend.verifier)
+    private val log = app.sessionLog
+    private val crashStore = app.crashStore
 
     private val _state = MutableStateFlow(initialState())
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -160,7 +174,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // weiterführen: sie werden beim Start als Problem gemeldet.
         val (present, missing) = draft.pages.partition { files.draftFile(it.fileName).exists() }
         val (custom, customText) = customLimitFields(draft.limit)
+        val crash = crashStore.load()
         return UiState(
+            crashReport = crash,
+            crashPrompt = crash != null && !crashStore.asked,
             library = library.list(),
             draft = draft.copy(pages = present),
             screen = if (present.isEmpty()) Screen.START else Screen.PAGES,
@@ -204,6 +221,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 try { after() } catch (e: Exception) { }
                 ImportResult(pages, problems) to fromPdf
             }
+            log.add(
+                "import: items=${uris.size} pages=${result.pages.size} fromPdf=$pdfPages problems=" +
+                    result.problems.joinToString(",", "[", "]") { p -> listOfNotNull(p.reason.name, p.format?.name).joinToString("/") },
+            )
             updateDraft { it.copy(pages = it.pages + result.pages) }
             _state.update {
                 it.copy(
@@ -251,8 +272,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         importAll(listOf(Uri.fromFile(file))) { file.delete() }
     }
 
-    fun onCameraUnavailable() = _state.update { it.copy(message = UiMessage.CameraUnavailable) }
-    fun onPdfPickerUnavailable() = _state.update { it.copy(message = UiMessage.PdfPickerUnavailable) }
+    fun onCameraUnavailable() {
+        log.add("camera app unavailable")
+        _state.update { it.copy(message = UiMessage.CameraUnavailable) }
+    }
+
+    fun onPdfPickerUnavailable() {
+        log.add("pdf picker unavailable")
+        _state.update { it.copy(message = UiMessage.PdfPickerUnavailable) }
+    }
 
     // ---------- Zwei Seiten auf ein Blatt ----------
 
@@ -278,12 +306,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Während des Zusammenlegens darf sich nichts verschoben haben, sonst lieber nichts ändern.
             if (combined == null || now.getOrNull(i)?.id != first.id || now.getOrNull(j)?.id != second.id) {
                 combined?.let { withContext(Dispatchers.IO) { files.draftFile(it.fileName).delete() } }
+                log.add("combine failed: ${if (combined == null) "render" else "list changed"}")
                 _state.update { it.copy(combining = false, message = UiMessage.CombineFailed) }
                 return@launch
             }
             updateDraft { d ->
                 d.copy(pages = d.pages.toMutableList().apply { this[i] = combined; removeAt(j) })
             }
+            log.add("combine ok: pages ${i + 1}+${j + 1}")
             _state.update {
                 it.copy(
                     combining = false,
@@ -392,6 +422,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (found.isNotEmpty()) {
                 updateDraft { d -> d.copy(pages = d.pages.map { p -> found[p.id]?.let { q -> if (p.crop == null) p.copy(crop = q) else p } ?: p }) }
             }
+            log.add("auto crop: ${found.size}/${pages.size}")
             _state.update { it.copy(autoCropping = false, message = UiMessage.AutoCropped(found.size, pages.size)) }
         }
     }
@@ -502,7 +533,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Screen.SETTINGS, Screen.RESULT, Screen.TOO_LARGE, Screen.ERROR -> goToPages()
             Screen.EXPORTING -> cancelExport()
             Screen.LIBRARY -> if (_state.value.renaming != null) dismissLibraryDialog() else pop()
-            Screen.PREVIEW, Screen.INFO -> pop()
+            Screen.PREVIEW, Screen.INFO, Screen.SUPPORT -> pop()
         }
         return true
     }
@@ -543,6 +574,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update {
             it.copy(screen = Screen.EXPORTING, progress = null, result = null, backStack = emptyList(), preview = null, exportPart = null)
         }
+        log.add("export start: pages=${pages.size} limit=${limit.limitBytes} format=$format color=${s.draft.colorMode}")
+        val started = System.nanoTime()
         exportJob = viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.Default) {
@@ -550,6 +583,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         _state.update { it.copy(progress = p) }
                     }
                 }
+                log.add(describe(result, started))
                 if (result is ExportResult.Success) {
                     withContext(Dispatchers.IO) {
                         // Ohne info.json bleibt die PDF nutzbar, erscheint aber nicht in „Meine PDFs".
@@ -571,6 +605,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             } catch (e: CancellationException) {
+                log.add("export cancelled")
                 output.parentFile?.deleteRecursively()
                 _state.update { it.copy(progress = null, screen = Screen.SETTINGS) }
                 throw e
@@ -608,6 +643,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 exportPart = 0 to parts.size,
             )
         }
+        log.add("split export start: pages=${pages.size} parts=${parts.size} limit=${limit.limitBytes} format=$format color=${s.draft.colorMode}")
+        val started = System.nanoTime()
         exportJob = viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.Default) {
@@ -615,6 +652,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         _state.update { it.copy(progress = p, exportPart = part to parts.size) }
                     }
                 }
+                log.add(describe(result, started))
                 if (result is ExportResult.SplitSuccess) {
                     withContext(Dispatchers.IO) {
                         result.parts.forEachIndexed { i, part ->
@@ -638,10 +676,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             } catch (e: CancellationException) {
+                log.add("split export cancelled")
                 outputs.forEach { it.parentFile?.deleteRecursively() }
                 _state.update { it.copy(progress = null, exportPart = null, screen = Screen.SETTINGS) }
                 throw e
             }
+        }
+    }
+
+    /** Kurzbeschreibung eines Exports für das Protokoll, ohne Dateinamen. */
+    private fun describe(result: ExportResult, startedNanos: Long): String {
+        val ms = (System.nanoTime() - startedNanos) / 1_000_000
+        return when (result) {
+            is ExportResult.Success -> "export ok: pages=${result.pageCount} bytes=${result.sizeBytes} levels=${result.pageLevels} ms=$ms"
+            is ExportResult.SplitSuccess -> "split export ok: parts=${result.parts.size} bytes=${result.parts.map { it.sizeBytes }} ms=$ms"
+            is ExportResult.TooLarge ->
+                "export too large: min=${result.minimumBytes} suggestedMb=${result.suggestedLimitMb} split=${result.splitSuggestion?.size} oversizedPage=${result.oversizedPage} ms=$ms"
+            is ExportResult.Failed -> "export failed: ${result.error} ms=$ms"
         }
     }
 
@@ -712,14 +763,62 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-    fun onSaved(success: Boolean, fileName: String) = _state.update {
-        it.copy(message = if (success) UiMessage.Saved(fileName) else UiMessage.SaveFailed)
+    fun onSaved(success: Boolean, fileName: String) {
+        log.add(if (success) "save ok" else "save failed")
+        _state.update { it.copy(message = if (success) UiMessage.Saved(fileName) else UiMessage.SaveFailed) }
     }
 
-    fun onShareFailed() = _state.update { it.copy(message = UiMessage.ShareFailed) }
-    fun onSavedAll(count: Int, success: Boolean) = _state.update {
-        it.copy(message = if (success) UiMessage.SavedAll(count) else UiMessage.SaveFailed)
+    fun onShareFailed() {
+        log.add("share failed: no target app")
+        _state.update { it.copy(message = UiMessage.ShareFailed) }
     }
+
+    fun onSavedAll(count: Int, success: Boolean) {
+        log.add("save all: saved=$count ok=$success")
+        _state.update { it.copy(message = if (success) UiMessage.SavedAll(count) else UiMessage.SaveFailed) }
+    }
+
+    // ---------- Problem melden ----------
+
+    /** Öffnet „Problem melden" mit den technischen Angaben, die die Person vor dem Senden sieht. */
+    fun openSupport() {
+        val crash = _state.value.crashReport
+        if (crash != null) crashStore.markAsked()
+        val details = SupportReport.details(DeviceInfo.of(app, app.buildTypeName), log.snapshot(), crash)
+        _state.update { it.copy(support = SupportDraft(details, includesCrash = crash != null), crashPrompt = false) }
+        push(Screen.SUPPORT)
+    }
+
+    /** Frage nach dem Absturz geschlossen, ohne zu entscheiden: Der Bericht bleibt unter „Problem melden". */
+    fun dismissCrashPrompt() {
+        crashStore.markAsked()
+        _state.update { it.copy(crashPrompt = false) }
+    }
+
+    /** „Nicht senden": Fehlerbericht löschen. */
+    fun discardCrash() {
+        crashStore.clear()
+        _state.update { it.copy(crashReport = null, crashPrompt = false) }
+    }
+
+    /**
+     * Die Mail-App ist geöffnet. Ein mitgeschickter Fehlerbericht steht jetzt in der E-Mail und wird in der App
+     * gelöscht; die App kann nicht wissen, ob die E-Mail auch abgeschickt wird.
+     */
+    fun onSupportMailOpened(withDetails: Boolean) {
+        val crashSent = withDetails && _state.value.support?.includesCrash == true
+        if (crashSent) crashStore.clear()
+        log.add("support mail opened: details=$withDetails")
+        _state.update { it.copy(crashReport = if (crashSent) null else it.crashReport) }
+        pop()
+    }
+
+    fun onSupportMailUnavailable() {
+        log.add("support: no mail app")
+        _state.update { it.copy(supportNoMailApp = true) }
+    }
+
+    fun dismissNoMailApp() = _state.update { it.copy(supportNoMailApp = false) }
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
     // ---------- Meine PDFs ----------

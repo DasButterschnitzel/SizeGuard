@@ -138,6 +138,20 @@ du das ändern?“
   an Sizeguard)? Liest sie den Hinweis, dass der Text danach Teil der Bilder ist? Was tut sie, wenn 2 MB nicht reicht?
 - Nachfrage: „Was ist mit der ursprünglichen PDF passiert?“ (Richtig: nichts, sie bleibt unverändert.)
 
+**C6 Problem melden (neu in 1.0.0):**
+
+> „Angenommen, die App hat gerade nicht getan, was du wolltest. Sag den Leuten, die sie gemacht haben, Bescheid.“
+
+- Beobachten:
+  - Findet die Person „Problem melden“ unter „Datenschutz & Info“, oder sucht sie woanders, etwa im Menü oder im
+    Store?
+  - Liest sie die technischen Angaben, bevor sie auf „E-Mail schreiben“ tippt? Wählt sie den Haken ab?
+  - Wenn die Mail-App aufgeht: Nicht absenden lassen. Den Entwurf gemeinsam verwerfen.
+- Nachfrage:
+  - „Was hätte die App jetzt geschickt, und wann?“ Richtig ist: noch nichts. Erst „Senden“ in der Mail-App
+    verschickt.
+  - „Wäre es für dich in Ordnung, diese Angaben mitzuschicken?“
+
 Hinweis für die Auswertung: Gesagte Zahlungsbereitschaft ist kein Kauf. Nur als Tendenz werten. Begründungen sind
 wichtiger als das Ja.
 
@@ -164,6 +178,9 @@ wichtiger als das Ja.
 | C1 Zuschneiden: gefunden? Vorschlag übernommen / Ecke gezogen / aufgegeben? Zeit | |
 | C2 Aufteilen: Meldung verstanden? Aufteilen / Limit erhöht / aufgegeben? Alle Teile gespeichert oder geteilt? | |
 | C3 Seitenformat gefunden? | |
+| C4 Karte vorn und hinten: „Foto aufnehmen“ und „Zwei Seiten auf ein Blatt“ gefunden? Rückseite lesbar? | |
+| C5 PDF verkleinern: gefunden? Hinweis gelesen? | |
+| C6 Problem melden: gefunden? Angaben gelesen oder abgewählt? Verstanden, dass erst „Senden“ verschickt? | |
 
 ## 6. Auswertung
 

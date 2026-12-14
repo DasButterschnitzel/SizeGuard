@@ -77,6 +77,7 @@ PRIVAT
 • Deine Originalfotos bleiben unverändert.
 • Entwürfe und gespeicherte PDFs bleiben auf diesem Gerät und werden nicht in Backups übertragen.
 • Die Datenschutzerklärung steht vollständig in der App.
+• Hilfe per E-Mail direkt aus der App – nur wenn du willst. Du siehst vorher, was mitgeht, und sendest selbst.
 
 GUT ZU WISSEN
 • Unterstützt: Fotos im Format JPEG, PNG und WebP sowie PDFs ohne Passwort (bis 100 Seiten).
@@ -84,7 +85,7 @@ GUT ZU WISSEN
 • Keine Texterkennung (OCR), keine Unterschrift, kein Passwortschutz.
 ```
 
-Länge: 3.141 Zeichen (Grenze 4.000), per Skript gezählt.
+Länge: 3.256 Zeichen (Grenze 4.000), per Skript gezählt.
 
 Nicht verwenden:
 

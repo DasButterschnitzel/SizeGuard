@@ -47,8 +47,13 @@ etwa 5 MB für ein Upload-Portal.
   umbenennen oder löschen, **mehrere auswählen** und zusammen teilen oder speichern, und mit **„Seiten ergänzen“**
   eine fertige PDF wieder öffnen, um Seiten hinzuzufügen.
 - **„Datenschutz & Info“:** Datenschutzerklärung, Version und Open-Source-Lizenzen stehen direkt in der App.
+- **„Problem melden“:** öffnet die eigene Mail-App mit einer vorbereiteten E-Mail an den Support. Technische Angaben
+  (Version, Gerät, letzte Schritte, nach einem Absturz der Fehlerbericht) sieht man vorher und kann sie abwählen.
+  Fotos, PDFs und Dateinamen sind nie dabei. Die App selbst sendet nichts, sie hat weiterhin keine
+  Internet-Berechtigung. Details: [Datenschutz – technischer Stand](docs/DATENSCHUTZ-TECHNIK.md#2a-problem-melden-support-per-mail-app-ab-100).
 
-**Status:** Version 0.2.0, Testversion.
+**Status:** Version 1.0.0 (`versionCode` 3), Kandidat für den ersten Store-Release. Was bis dahin noch zu tun ist:
+[Fahrplan](docs/FAHRPLAN.md).
 
 - Nicht veröffentlicht, nichts hochgeladen, keine Werbung geschaltet.
 - Getestet nur automatisiert, auf dem Build-Rechner (JVM und Robolectric).
@@ -58,16 +63,16 @@ etwa 5 MB für ein Upload-Portal.
 
 | Datei | Paket | Was |
 |---|---|---|
-| `dist/Sizeguard-0.2.0-test.apk` | `media.butterweich.sizeguard.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
-| `dist/Sizeguard-0.2.0-debug.apk` | `media.butterweich.sizeguard.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
-| `dist/Sizeguard-0.2.0-release-unsigned.aab` | `media.butterweich.sizeguard` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
+| `dist/Sizeguard-1.0.0-test.apk` | `media.butterweich.sizeguard.test` | **Empfohlen für Tests und den Nutzertest.** Optimiert wie der Release (R8), mit Debug-Schlüssel signiert. Noch nie gestartet (kein Gerät verfügbar). |
+| `dist/Sizeguard-1.0.0-debug.apk` | `media.butterweich.sizeguard.debug` | Debug-Build. Diese Variante haben die automatischen Tests geprüft. |
+| `dist/Sizeguard-1.0.0-release-unsigned.aab` | `media.butterweich.sizeguard` | Vorbereitetes Release-Bundle, **unsigniert**, **nicht hochgeladen**. |
 
 Prüfsummen: `dist/SHA256SUMS.txt`.
 
 Installieren (USB-Debugging an oder APK aufs Handy kopieren und öffnen):
 
 ```
-adb install dist/Sizeguard-0.2.0-test.apk
+adb install dist/Sizeguard-1.0.0-test.apk
 ```
 
 Die APKs sind mit einem Debug-Schlüssel aus der Build-Umgebung signiert. Der Schlüssel liegt nicht im Repo. Ist schon
@@ -96,16 +101,20 @@ Debug-, Test- und Release-Paket haben verschiedene Paketnamen und können nebene
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleQa           # app/build/outputs/apk/qa/app-qa.apk (R8, Debug-Signatur)
 ./gradlew :app:bundleRelease        # app/build/outputs/bundle/release/app-release.aab
-./gradlew :core:test :app:testDebugUnitTest   # alle 147 automatischen Tests (Kern 57, App 90)
+./gradlew :core:test :app:testDebugUnitTest   # alle 157 automatischen Tests (Kern 57, App 100)
 ./gradlew :app:lintDebug
 ```
 
 **Signiertes Release-Bundle**
 
 - Ohne Upload-Schlüssel bleibt das AAB unsigniert.
-- Der Schlüssel kommt **nur über Umgebungsvariablen** in den Build, nie über das Repo:
-  `PIP_KEYSTORE_FILE`, `PIP_KEYSTORE_PASSWORD`, `PIP_KEY_ALIAS`, `PIP_KEY_PASSWORD`.
-- Ablauf: [Release-Checkliste](docs/RELEASE-CHECKLISTE.md#d-build-und-signatur).
+- Der Schlüssel kommt **nie** ins Repo. Entweder `keystore.properties` im Projektordner anlegen (Vorlage
+  `keystore.properties.example`, die Datei ist in `.gitignore`) oder die Umgebungsvariablen `PIP_KEYSTORE_FILE`,
+  `PIP_KEYSTORE_PASSWORD`, `PIP_KEY_ALIAS`, `PIP_KEY_PASSWORD` setzen.
+- `tools/release.sh`: Lint, alle Tests, signiertes AAB; prüft die Signatur und legt AAB, `mapping.txt` und
+  Prüfsummen in `dist/release-<Version>/` ab (nur lokal, in `.gitignore`). Lädt nichts hoch.
+- `tools/retrace.sh <mapping.txt> <bericht.txt>`: macht einen Fehlerbericht aus „Problem melden“ lesbar.
+- Ablauf: [Release-Checkliste](docs/RELEASE-CHECKLISTE.md#d-build-und-signatur) und [Fahrplan](docs/FAHRPLAN.md).
 
 **Testdaten und Berichte**
 
@@ -136,7 +145,7 @@ app/    Android: Fotoauswahl und Import (EXIF, Formate, defekte Dateien), Entwur
 docs/   Dokumentation (siehe unten), bilder/: Store-Motive und Kontrollbilder.
 dist/   Installierbare Test-APKs, vorbereitetes AAB, Prüfsummen.
 testmaterial/druckvorlagen/  Musterseiten zum Ausdrucken für den Nutzertest.
-tools/  Lesbarkeitsprüfung (OCR) und Kontaktbogen.
+tools/  Lesbarkeitsprüfung (OCR) und Kontaktbogen, Textprüfung (check_strings.py), Release (release.sh, retrace.sh).
 marketing/  Marke (brand.json, Logo, Store-Icon), echte App-Bildschirme DE/EN (screens/), Werbebilder
             (ads/src → ads/out, `node marketing/ads/render.cjs de|en`), Feature-Grafik für den Store (store/),
             Promo- und Store-Videos (promo*/, fertige Videos in video/).
@@ -147,6 +156,7 @@ Android-Gerät testbar.
 
 ## Dokumentation
 
+- [**Fahrplan bis zum Play-Store-Release**](docs/FAHRPLAN.md): was in welcher Reihenfolge zu tun ist, und von wem.
 - [Größenlogik](docs/GROESSENLOGIK.md): MB-Definition, Puffer, Qualitätsleiter, Lesbarkeits-Untergrenze, Randfälle.
 - [Testbericht](docs/TESTBERICHT.md): Eingangs- und Exportgrößen, Qualität, was **nicht** getestet wurde, offene Punkte.
 - [Datenschutz – technischer Stand](docs/DATENSCHUTZ-TECHNIK.md): Speicherorte, „Meine PDFs“, Backups, Entwurf

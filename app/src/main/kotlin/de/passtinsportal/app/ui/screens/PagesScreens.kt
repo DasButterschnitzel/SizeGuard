@@ -194,6 +194,8 @@ fun PagesScreen(
     onNext: () -> Unit,
     onOpenLibrary: () -> Unit = {},
     onOpenInfo: () -> Unit = {},
+    /** Nur für Tests und Kontrollbilder: Auswahlmodus „Zwei Seiten auf ein Blatt“ mit diesen Seiten starten. */
+    initiallyPicked: List<String>? = null,
 ) {
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
@@ -225,8 +227,8 @@ fun PagesScreen(
     }
     var menuOpen by remember { mutableStateOf(false) }
     // „Zwei Seiten auf ein Blatt“: erst zwei Seiten antippen, dann bestätigen. Die Seiten müssen nicht nebeneinander liegen.
-    var picking by rememberSaveable { mutableStateOf(false) }
-    var pickedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var picking by rememberSaveable { mutableStateOf(initiallyPicked != null) }
+    var pickedIds by rememberSaveable { mutableStateOf(initiallyPicked.orEmpty()) }
     val pickedNow = pickedIds.filter { id -> pages.any { it.id == id } }
     if (picking && (pages.size < 2 || importing || combining)) {
         picking = false

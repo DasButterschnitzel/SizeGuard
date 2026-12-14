@@ -173,7 +173,7 @@
     <string name="info_title">Privacidade e info</string>
     <string name="privacy_heading">Política de privacidade</string>
     <string name="privacy_short_heading">Em resumo</string>
-    <string name="privacy_short">O app processa suas fotos exclusivamente neste dispositivo. Ele não tem permissão de acesso à internet, não transmite nada para nós nem para terceiros, não usa serviços de análise nem de publicidade e não precisa de conta.</string>
+    <string name="privacy_short">O app processa suas fotos exclusivamente neste dispositivo. Ele não tem permissão de acesso à internet, por si só não transmite nada para nós nem para terceiros, não usa serviços de análise nem de publicidade e não precisa de conta. Só se você nos escrever por meio de “Informar um problema” é que nos envia um e-mail pelo seu app de e-mail.</string>
     <string name="privacy_data_heading">Quais dados</string>
     <string name="privacy_data">Somente as fotos e os PDFs que você escolhe ou envia para o app com “Compartilhar”, e as fotos que você tira com o app de câmera do seu celular. O app copia esses arquivos para o armazenamento privado dele, para que seu rascunho seja mantido, e cria um PDF a partir deles no dispositivo. As páginas de um PDF são salvas como imagens. O app não inclui no PDF a localização nem os dados da câmera que estão nas fotos. O app não tem acesso ao restante da sua galeria nem permissão para usar a câmera.</string>
     <string name="privacy_storage_heading">Onde os dados ficam e por quanto tempo</string>
@@ -297,4 +297,29 @@ sascha.becker@butterweich.media</string>
         <item quantity="many">%d de 2 páginas escolhidas</item>
         <item quantity="other">%d de 2 páginas escolhidas</item>
     </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Fechar</string>
+    <string name="help_heading">Ajuda</string>
+    <string name="help_text">Algo não está funcionando ou você tem uma sugestão? Escreva para nós pelo seu app de e-mail.</string>
+    <string name="support_title">Informar um problema</string>
+    <string name="support_intro">Você escreve e envia o e-mail pelo seu próprio app de e-mail. Ele só é enviado quando você toca em “Enviar” nesse app.</string>
+    <string name="support_crash_included">O relatório de erro da última falha está incluído.</string>
+    <string name="support_attach_details">Anexar dados técnicos</string>
+    <string name="support_details_heading">Estes dados vão aparecer no e-mail:</string>
+    <string name="support_privacy_hint">O app nunca inclui fotos, PDFs nem o conteúdo deles. Ele remove os nomes de arquivo dos dados; o que sobra aparece acima. Não anexe documentos de identidade nem outros documentos ao e-mail.</string>
+    <string name="support_write_mail">Escrever e-mail</string>
+    <string name="support_mail_subject">Sizeguard %1$s: problema</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s: falha</string>
+    <string name="support_mail_intro">O que aconteceu e qual foi a última coisa que você fez no app?</string>
+    <string name="support_mail_details">Dados técnicos (incluídos pelo app):</string>
+    <string name="support_no_mail_title">Nenhum app de e-mail encontrado</string>
+    <string name="support_no_mail_text">Escreva para nós neste endereço, por exemplo de outro dispositivo. Você pode copiar os dados técnicos e colar no e-mail.</string>
+    <string name="support_copy">Copiar</string>
+    <string name="support_copied">Endereço e dados copiados</string>
+    <string name="crash_prompt_title">O Sizeguard fechou inesperadamente</string>
+    <string name="crash_prompt_text">Sentimos muito. Quer enviar o relatório de erro para nós? Antes, você vai ver exatamente o que ele contém e vai enviá-lo pelo seu app de e-mail.</string>
+    <string name="crash_prompt_view">Ver</string>
+    <string name="crash_prompt_discard">Não enviar</string>
+    <string name="privacy_support_heading">Informar um problema</string>
+    <string name="privacy_support">Somente se você usar “Informar um problema”: o app abre seu app de e-mail com um e-mail pronto para nós. Ele contém o que você escrever e — a menos que você desmarque essa opção — dados técnicos que você vê antes no app: versão do app e do Android, modelo do dispositivo, idioma, armazenamento livre, seus últimos passos no app desde que ele foi aberto e, após uma falha, o relatório de erro. Fotos, PDFs e o conteúdo deles nunca são incluídos, e o app remove os nomes de arquivo. O e-mail só é enviado quando você toca em “Enviar” no seu app de e-mail. Então, nós o recebemos com seu endereço de remetente e o usamos apenas para responder a você e corrigir o erro. Após uma falha, o app guarda o relatório de erro no armazenamento privado dele. Ele exclui o relatório assim que você o passa para o app de e-mail ou o descarta e, no máximo, após 30 dias. [Antes da publicação: submeter a uma revisão jurídica o prazo de armazenamento dos e-mails e a base legal.]</string>
 </resources>

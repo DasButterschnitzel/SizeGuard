@@ -1,6 +1,7 @@
 # Release-Checkliste: kostenpflichtige App, 2,99 € / US$ 2.99 (Google Play)
 
-Stand der Recherche: 13.12.2026. Kennzeichnung:
+Stand der Recherche: 13.12.2026, angepasst an Version 1.0.0 am 14.12.2026. Die Reihenfolge zum Abarbeiten steht im
+[Fahrplan](FAHRPLAN.md). Kennzeichnung:
 
 - **[belegt]**: aus der vollständigen offiziellen Android-Entwicklerdoku (developer.android.com) gelesen.
 - **[prüfen]**: aus Google-Hilfeseiten (support.google.com), die nur als Suchauszug lesbar waren. Vor der
@@ -35,7 +36,7 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 - [x] **App Bundle (AAB) + Play App Signing**: Pflicht für neue Apps. `bundleRelease` erzeugt ein AAB. **[belegt]**
 - [x] **16-KB-Speicherseiten**:
   - Betrifft nur nativen Code. Die einzige native Bibliothek (`libandroidx.graphics.path.so`, aus Compose) ist mit
-    0x4000 ausgerichtet; `zipalign -c -P 16` bestanden.
+    0x4000 ausgerichtet; `zipalign -c -P 16` bestanden (zuletzt an der Test-APK 1.0.0, 14.12.2026).
   - Ab 01.02.2027 sperrt Google Updates ohne 16 KB. **[belegt]**
 - [x] **Edge-to-Edge** (Pflicht ab targetSdk 35/36): `enableEdgeToEdge()` aktiv. **Auf einem Gerät nicht geprüft.**
 - [x] **Vorhersagende Zurück-Geste**: `enableOnBackInvokedCallback="true"`, Zurück per Compose-`BackHandler`. Auf einem
@@ -46,13 +47,15 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 - [x] **Fotoauswahl**: Ohne `READ_MEDIA_IMAGES` ist keine Berechtigungs-Erklärung nötig. **[prüfen]**
 - [ ] **Data-Safety-Formular**: Pflicht, auch wenn keine Daten erhoben werden. Entwurf in
   [DATENSCHUTZ-TECHNIK.md](DATENSCHUTZ-TECHNIK.md#3-entwurf-data-safety-angaben-play-console). **[prüfen]**
+  - Seit 1.0.0 mit „Problem melden“: entscheiden zwischen A („keine Daten erhoben“) und B (Absturzprotokolle,
+    Diagnosedaten und E-Mail-Adresse als optional angeben). Empfehlung dort: B. **[recht]**
 - [ ] **Datenschutzerklärung**:
   - Pflicht für alle Apps: öffentliche URL (keine PDF) in der Play Console, dazu in der App ein Link **oder der
     Text**. **[prüfen]**
   - [x] In der App: vollständiger Text unter „Datenschutz & Info“, ohne Internet. Ein Test prüft, dass er erreichbar
     ist.
-  - [ ] Drei Platzhalter in `strings.xml` füllen: Verantwortlicher, Bestelldaten von Google, Betroffenenrechte.
-    **[recht]**
+  - [ ] Vier Platzhalter in `strings.xml` füllen: Verantwortlicher, Bestelldaten von Google, Betroffenenrechte,
+    Speicherdauer der Support-E-Mails. In allen 10 Sprachen. **[recht]**
   - [ ] Denselben Text als öffentliche Webseite veröffentlichen und die URL in der Play Console eintragen.
   - Entwurf und Begründung: [DATENSCHUTZ-TECHNIK.md](DATENSCHUTZ-TECHNIK.md#in-der-app-oder-als-link).
 - [ ] **Inhaltseinstufung (IARC-Fragebogen)**, **Zielgruppe** (Erwachsene; keine Kinder-App), **Werbung: nein**,
@@ -135,28 +138,38 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 
 ## D. Build und Signatur
 
-- [ ] **Upload-Schlüssel erzeugen** (lokal, **nie ins Repo**; `*.jks`, `*.keystore` sind in `.gitignore`):
+- [ ] **Upload-Schlüssel erzeugen** (lokal, **nie ins Repo**; `*.jks`, `*.keystore` und `keystore.properties` sind in
+  `.gitignore`):
   ```
   keytool -genkeypair -v -keystore ~/sicher/sizeguard-upload.jks -alias upload \
           -keyalg RSA -keysize 4096 -validity 10000
   ```
-  - Schlüssel und Passwort getrennt sichern.
+  - Schlüssel und Passwort getrennt sichern, z. B. Passwortmanager plus verschlüsselter USB-Stick.
   - Bei Verlust ist ein Zurücksetzen über Google möglich, weil die App-Signatur bei Google liegt.
-- [ ] Release-Bundle signiert bauen:
-  ```
-  export PIP_KEYSTORE_FILE=~/sicher/sizeguard-upload.jks
-  export PIP_KEYSTORE_PASSWORD=…  PIP_KEY_ALIAS=upload  PIP_KEY_PASSWORD=…
-  ./gradlew :app:bundleRelease
-  jarsigner -verify app/build/outputs/bundle/release/app-release.aab
-  ```
-  Ohne diese Variablen entsteht ein **unsigniertes** AAB. So ist es im Repo vorbereitet:
-  `app-release.aab` (in `dist/` als `Sizeguard-0.2.0-release-unsigned.aab`), 3.938.661 Bytes (Build vom 14.12.2026, 15:07 UTC), unsigniert, **nicht hochgeladen**.
-- [ ] `versionCode` (derzeit 2) bei jedem Upload erhöhen und `versionName` (0.2.0) pflegen.
+- [ ] `keystore.properties.example` nach `keystore.properties` kopieren und ausfüllen (Pfad, Passwörter, Alias). Die
+  Datei bleibt lokal. Alternativ die Umgebungsvariablen `PIP_KEYSTORE_FILE`, `PIP_KEYSTORE_PASSWORD`,
+  `PIP_KEY_ALIAS`, `PIP_KEY_PASSWORD`.
+- [ ] **Release bauen mit `tools/release.sh`**. Das Skript:
+  - bricht ab, wenn kein Schlüssel eingerichtet ist;
+  - lässt Lint und alle Tests laufen und baut das AAB;
+  - bricht ab, wenn das AAB mit dem Debug-Schlüssel signiert ist;
+  - legt AAB, `mapping.txt` und `SHA256SUMS` in `dist/release-<Version>/` ab. Der Ordner ist in `.gitignore`.
+  - Probelauf mit einem Wegwerf-Schlüssel am 14.12.2026 bestanden, siehe Testbericht, Runde 7.
+  Ohne Schlüssel baut `./gradlew :app:bundleRelease` ein **unsigniertes** AAB. So liegt es in `dist/` als
+  `Sizeguard-1.0.0-release-unsigned.aab`: zum Prüfen, **nicht zum Hochladen**.
+- [x] Version **1.0.0**, `versionCode` **3**. Bei jedem weiteren Upload `versionCode` erhöhen
+  (`app/build.gradle.kts`).
 - [ ] R8-Build vor dem Upload **auf Geräten testen**:
-  - Die QA-Variante (`assembleQa`) entspricht dem Release, ist aber mit dem Debug-Schlüssel signiert.
-  - Sie ist gebaut, aber **nie ausgeführt** worden.
-- [ ] Optional: `mapping.txt` aus `app/build/outputs/mapping/release/` in der Play Console hochladen, damit
-  Absturzberichte lesbar werden.
+  - Die QA-Variante (`assembleQa`, `Sizeguard-1.0.0-test.apk`) entspricht dem Release, ist aber mit dem
+    Debug-Schlüssel signiert und läuft neben der Store-Version (`media.butterweich.sizeguard.test`).
+  - Sie ist gebaut, aber **nie auf einem Gerät ausgeführt** worden.
+- [ ] Zuordnungsdatei (`mapping.txt`):
+  - Das AAB enthält sie bereits (`BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map`, im Probelauf
+    gesehen).
+  - Ob Play sie von dort automatisch übernimmt, im App-Bundle-Explorer nachsehen **[prüfen]**. Sonst
+    `mapping-<Version>.txt` aus `dist/release-<Version>/` dort als Deobfuscation-Datei hochladen.
+  - Fehlerberichte, die per „Problem melden“ kommen, macht `tools/retrace.sh <mapping.txt> <bericht.txt>` lesbar.
+  - Die `mapping.txt` jeder veröffentlichten Version aufheben.
 
 ## E. Store-Eintrag
 
@@ -191,7 +204,9 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
   Video übernehmen es. Deshalb bei den Übersetzungen nichts eintragen.
 - Herkunft der Video-Anforderungen: Sie stammen aus Drittquellen. Die offizielle Hilfeseite von Google war von hier aus
   nicht erreichbar. Vor dem Upload in der Play Console gegenprüfen. **[prüfen]**
-- [ ] Kontakt-E-Mail für den Store-Eintrag.
+- [ ] Kontakt-E-Mail für den Store-Eintrag. Sie ist öffentlich und Pflicht. **Nicht** die Support-Adresse aus der
+  App nehmen, sonst landet sie bei Adress-Sammlern. Vorschlag: eine eigene Adresse oder ein Alias nur für den
+  Store, mit Spamfilter. Siehe [Fahrplan](FAHRPLAN.md), Phase 2.
 
 ## F. Pflicht-Testrunde vor der Produktion
 
@@ -214,9 +229,18 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
       nebeneinander liegen; Auswahlmodus mit TalkBack;
     - Farbmodus „Dokument“ mit Schatten und farbigem Papier;
     - in „Meine PDFs“ mehrere auswählen und zusammen teilen bzw. speichern;
+  - **neu in 1.0.0, „Problem melden“:**
+    - aus „Datenschutz & Info“ und aus einem Fehlerbildschirm, mit Gmail und einer zweiten Mail-App (Outlook,
+      Samsung E-Mail oder K-9/Thunderbird): Stehen Empfänger, Betreff und Text in der E-Mail?
+    - Haken „Technische Angaben anhängen“ abwählen: Ist der Text dann ohne Angaben?
+    - Gerät ohne Mail-App bzw. Mail-App deaktiviert: Dialog mit Adresse und „Kopieren“;
+    - echten Absturz auslösen (nur im Debug-Build, z. B. mit `adb shell am crash media.butterweich.sizeguard.debug`)
+      und neu starten: Frage „Sizeguard wurde unerwartet beendet“, dann „Ansehen“ bzw. „Nicht senden“. **[prüfen]**,
+      ob `am crash` den Handler der App auslöst;
+    - im Fehlerbericht nachsehen: keine Dateinamen, keine Pfade;
   - Teilen an Mail und Messenger, Speichern in „Dateien“ und auf Google Drive;
-  - TalkBack-Durchlauf und 200 % Schrift, dabei besonders die Texte, die `LaengenTest` nicht abdeckt: Farbmodus,
-    Auswahlmodus „Zwei Seiten auf ein Blatt“, Mehrfachauswahl in „Meine PDFs“ (z. B. auf Türkisch und Französisch);
+  - TalkBack-Durchlauf und 200 % Schrift. `LaengenTest` deckt seit 1.0.0 auch Auswahlmodus, Mehrfachauswahl und
+    „Problem melden“ ab, aber nur als Robolectric-Messung. Auf dem Gerät besonders Türkisch und Französisch ansehen;
   - 10 bildlastige Fotos auf dem schwächsten Gerät: Dauer, Abbruch, Hintergrund.
 - [ ] Nutzertest mit 5 Personen: [NUTZERTEST.md](NUTZERTEST.md). Erkenntnisse vor dem Release einarbeiten.
 
@@ -235,3 +259,8 @@ Stand der Recherche: 13.12.2026. Kennzeichnung:
 - [x] Lint: 0 Fehler, 0 Warnungen (14.12.2026). Drei bewusste Ausnahmen stehen mit Begründung in `app/lint.xml`
   (targetSdk 36, Ordner `mipmap-anydpi-v26`, Indonesisch `id`/`in`).
 - [ ] Auf Android 13+ prüfen: Erscheint Indonesisch unter Einstellungen → Apps → Sizeguard → Sprache?
+- [x] „Problem melden“ (1.0.0): freiwillige E-Mail an den Support über die Mail-App, mit Vorschau und Abwahl der
+  technischen Angaben. Fehlerbericht nach Absturz lokal, höchstens 30 Tage. Keine `INTERNET`-Berechtigung.
+  10 Robolectric-Tests (`SupportTest`). Details: [DATENSCHUTZ-TECHNIK.md](DATENSCHUTZ-TECHNIK.md#2a-problem-melden-support-per-mail-app-ab-100).
+- [ ] Support-Postfach einrichten, bevor die App veröffentlicht wird. Die Adresse ist im Code fest eingetragen
+  (`SupportContact` in `app/src/main/kotlin/de/passtinsportal/app/support/Support.kt`).

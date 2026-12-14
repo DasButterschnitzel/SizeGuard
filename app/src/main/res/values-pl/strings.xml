@@ -177,7 +177,7 @@
     <string name="info_title">Prywatność i informacje</string>
     <string name="privacy_heading">Polityka prywatności</string>
     <string name="privacy_short_heading">W skrócie</string>
-    <string name="privacy_short">Aplikacja przetwarza Twoje zdjęcia wyłącznie na tym urządzeniu. Nie ma uprawnienia dostępu do internetu, niczego nie przesyła ani nam, ani osobom trzecim, nie korzysta z usług analitycznych ani reklamowych i nie wymaga konta.</string>
+    <string name="privacy_short">Aplikacja przetwarza Twoje zdjęcia wyłącznie na tym urządzeniu. Nie ma uprawnienia dostępu do internetu, sama niczego nie przesyła ani nam, ani osobom trzecim, nie korzysta z usług analitycznych ani reklamowych i nie wymaga konta. Tylko gdy piszesz do nas za pomocą opcji „Zgłoś problem”, wysyłasz nam wiadomość e-mail ze swojej aplikacji pocztowej.</string>
     <string name="privacy_data_heading">Jakie dane</string>
     <string name="privacy_data">Tylko zdjęcia i pliki PDF, które samodzielnie wybierzesz lub wyślesz do aplikacji za pomocą opcji „Udostępnij”, oraz zdjęcia zrobione aplikacją aparatu w telefonie. Aplikacja kopiuje je do swojej prywatnej pamięci, aby zachować Twoją wersję roboczą, i tworzy z nich plik PDF na urządzeniu. Strony pliku PDF zapisuje przy tym jako obrazy. Nie przenosi do pliku PDF danych o lokalizacji ani danych aparatu zapisanych w zdjęciach. Aplikacja nie ma dostępu do reszty Twojej galerii ani uprawnienia do aparatu.</string>
     <string name="privacy_storage_heading">Gdzie i jak długo są przechowywane dane</string>
@@ -309,4 +309,29 @@ sascha.becker@butterweich.media</string>
         <item quantity="many">Wybrano %d z 2 stron</item>
         <item quantity="other">Wybrano %d z 2 stron</item>
     </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Zamknij</string>
+    <string name="help_heading">Pomoc</string>
+    <string name="help_text">Coś nie działa albo masz sugestię? Napisz do nas ze swojej aplikacji pocztowej.</string>
+    <string name="support_title">Zgłoś problem</string>
+    <string name="support_intro">Wiadomość e-mail piszesz i wysyłasz we własnej aplikacji pocztowej. Zostanie wysłana dopiero wtedy, gdy dotkniesz w niej przycisku „Wyślij”.</string>
+    <string name="support_crash_included">Dołączono raport o błędzie z ostatniej awarii.</string>
+    <string name="support_attach_details">Dołącz dane techniczne</string>
+    <string name="support_details_heading">Te dane znajdą się w wiadomości e-mail:</string>
+    <string name="support_privacy_hint">Aplikacja nigdy nie dołącza zdjęć, plików PDF ani ich zawartości. Usuwa z danych nazwy plików; to, co pozostaje, widzisz powyżej. Nie dołączaj do wiadomości dokumentów tożsamości ani innych dokumentów.</string>
+    <string name="support_write_mail">Napisz e-mail</string>
+    <string name="support_mail_subject">Sizeguard %1$s: problem</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s: awaria</string>
+    <string name="support_mail_intro">Co się stało i jaki był Twój ostatni krok w aplikacji?</string>
+    <string name="support_mail_details">Dane techniczne (dodane przez aplikację):</string>
+    <string name="support_no_mail_title">Nie znaleziono aplikacji pocztowej</string>
+    <string name="support_no_mail_text">Napisz do nas na ten adres, na przykład z innego urządzenia. Dane techniczne możesz skopiować i wkleić do wiadomości.</string>
+    <string name="support_copy">Kopiuj</string>
+    <string name="support_copied">Skopiowano adres i dane</string>
+    <string name="crash_prompt_title">Aplikacja Sizeguard nieoczekiwanie się zamknęła</string>
+    <string name="crash_prompt_text">Przepraszamy. Czy chcesz wysłać nam raport o błędzie? Najpierw zobaczysz dokładnie, co zawiera, a wyślesz go ze swojej aplikacji pocztowej.</string>
+    <string name="crash_prompt_view">Wyświetl</string>
+    <string name="crash_prompt_discard">Nie wysyłaj</string>
+    <string name="privacy_support_heading">Zgłoś problem</string>
+    <string name="privacy_support">Tylko jeśli korzystasz z opcji „Zgłoś problem”: aplikacja otwiera Twoją aplikację pocztową z przygotowaną wiadomością e-mail do nas. Zawiera ona to, co napiszesz, oraz – jeśli tego nie odznaczysz – dane techniczne, które wcześniej widzisz w aplikacji: wersję aplikacji i Androida, model urządzenia, język, ilość wolnego miejsca, Twoje ostatnie kroki w aplikacji od jej uruchomienia oraz, po awarii, raport o błędzie. Zdjęcia, pliki PDF i ich zawartość nigdy nie są dołączane, a nazwy plików aplikacja usuwa. Wiadomość zostanie wysłana dopiero wtedy, gdy dotkniesz przycisku „Wyślij” w swojej aplikacji pocztowej. Otrzymamy ją wtedy wraz z Twoim adresem nadawcy i wykorzystamy wyłącznie do udzielenia Ci odpowiedzi i usunięcia błędu. Po awarii aplikacja przechowuje raport o błędzie w swojej prywatnej pamięci. Usuwa go, gdy tylko przekażesz go do aplikacji pocztowej lub zrezygnujesz z jego wysłania, a najpóźniej po 30 dniach. [Przed publikacją zlecić weryfikację prawną okresu przechowywania wiadomości e-mail i podstawy prawnej.]</string>
 </resources>

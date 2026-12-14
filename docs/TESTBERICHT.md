@@ -1,4 +1,4 @@
-# Testbericht „Sizeguard“ (Arbeitstitel „Passt ins Portal“) 0.2.0
+# Testbericht „Sizeguard“ (Arbeitstitel „Passt ins Portal“) 1.0.0
 
 Stand: 14.12.2026. Alle Zahlen stammen aus tatsächlich gelaufenen Tests. Was **nicht** gelaufen ist, steht
 ausdrücklich in Abschnitt 6.
@@ -19,15 +19,23 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 147 von 147 bestanden. Davon laufen 57 im Kern (JVM) und 90 in der App
+**Ergebnis aller automatischen Tests:** 157 von 157 bestanden. Davon laufen 57 im Kern (JVM) und 100 in der App
 (Robolectric). Die Zahlen stammen aus den JUnit-Ergebnisdateien: 0 Fehler, 0 übersprungen.
 
-- Letzter Lauf: 14.12.2026, 15:01–15:07 UTC, Befehl `./gradlew --offline :app:lintDebug :core:test --rerun
-  :app:testDebugUnitTest --rerun :app:assembleDebug :app:assembleQa :app:bundleRelease`, Dauer 6:06 min, Exit-Code 0.
-  Lint, alle Tests, Debug-APK, Test-APK und Release-Bundle liefen in einem Durchgang. Die Dateien in `dist/` stammen
-  aus genau diesem Lauf.
-- Gegenüber dem Stand 0.1.0 (129 Tests) kamen 18 Tests dazu: 7 im Kern und 11 in der App, siehe „Neue Funktionen
-  (Runde 6)“.
+- Letzter Lauf (Version 1.0.0): 14.12.2026, 16:12–16:18 UTC.
+  - Befehl: `./gradlew --offline :app:lintDebug :core:test --rerun :app:testDebugUnitTest --rerun :app:assembleDebug
+    :app:assembleQa :app:bundleRelease`.
+  - Dauer 5:36 min, Exit-Code 0, Lint „No issues found“, `LaengenTest` „keine Befunde“.
+  - Lint, alle Tests, Debug-APK, Test-APK und Release-Bundle liefen in einem Durchgang. Die Dateien in `dist/`
+    stammen aus genau diesem Lauf.
+- Gegenüber 0.2.0 (147 Tests) kamen 10 App-Tests dazu (`SupportTest`), siehe „Problem melden und Politur
+  (Runde 7)“.
+- Davor gab es in Runde 7 zwei vollständige Läufe:
+  - Einer wurde abgebrochen, weil beim Gegenlesen zwei Fehler auffielen.
+  - Einer war grün, Lint meldete aber 2 neue Hinweise (`UsableSpace`, `UseKtx`) im Support-Code. Beide sind
+    erledigt: `toUri()`, und eine begründete Ausnahme für den freien Speicher, der nur im Bericht steht.
+- Version 0.2.0 hatte gegenüber 0.1.0 (129 Tests) 18 Tests mehr: 7 im Kern und 11 in der App, siehe „Neue
+  Funktionen (Runde 6)“.
 - Vor diesem Lauf gab es in Runde 6 Teilläufe mit Fehlschlägen. Sie stehen in „Fehler, die diese Runde gefunden hat“
   und beim angepassten `ScreensTest`.
 
@@ -367,6 +375,73 @@ benachbarte Seiten ohne den Auswahlmodus zusammenlegen. Während der Auswahl hat
 TalkBack-Aktionen; sie ist dann ein Kontrollkästchen („ausgewählt“/„nicht ausgewählt“). Die Prüfung der
 Tippflächen (mindestens 48 dp) läuft wieder über die vier sichtbaren Knöpfe.
 
+### Problem melden und Politur (Runde 7, 14.12.2026, Version 1.0.0)
+
+10 neue App-Tests in `SupportTest`. Dazu kommen 4 neue Bildschirme im `LaengenTest`: Auswahlmodus der Seitenliste,
+Mehrfachauswahl in „Meine PDFs“, „Datenschutz & Info“ mit Hilfe-Bereich und „Problem melden“. Die Mail-App und der
+Absturz sind simuliert: Robolectric fängt den gestarteten Intent ab, der Absturz ist ein geworfener Fehler im
+Handler.
+
+| Geprüft | Wie | Ergebnis |
+|---|---|---|
+| Die Support-Adresse wird richtig zusammengesetzt. Sie steht im Quelltext nicht am Stück | `SupportTest` | ✅ |
+| **Schwärzen:** `content://`- und `file://`-Adressen, Pfade unter `/storage` und `/data`, E-Mail-Adressen und Dateinamen von Bildern und PDFs verschwinden. Klassen- und Methodennamen im Stacktrace bleiben lesbar | `SupportTest` | ✅ |
+| Protokoll: höchstens 40 Einträge, die ältesten fallen weg, jeder mit Zeit seit dem App-Start | `SupportTest` | ✅ |
+| Absturz: Der Bericht wird gespeichert, danach läuft der bisherige Handler von Android weiter. Bei mehrfachem App-Start wird der Handler nicht verkettet | `SupportTest` | ✅ |
+| Nach einem Absturz fragt die App beim nächsten Start. „Ansehen“ zeigt den Bericht, „E-Mail schreiben“ startet `ACTION_SEND` mit Empfänger, Betreff „…: Absturz“ und Bericht im Text, der Selektor ist `mailto:`. Danach ist der Bericht in der App gelöscht | `SupportTest` | ✅ |
+| „Nicht senden“ löscht den Bericht | `SupportTest` | ✅ |
+| „Problem melden“ aus „Datenschutz & Info“: Ist der Haken abgewählt, enthält die E-Mail keine technischen Angaben | `SupportTest` | ✅ |
+| Ohne Mail-App: Der Dialog zeigt die Adresse, „Kopieren“ legt Adresse, Betreff und Text in die Zwischenablage | `SupportTest` | ✅ |
+| Die Datenschutzerklärung in der App nennt „Problem melden“ | `SupportTest` | ✅ |
+| Weiterhin **keine** `INTERNET`-Berechtigung im fertigen Manifest | `AppFlowTest` und `aapt2` (Abschnitt 7) | ✅ |
+
+**Fehler, die diese Runde gefunden hat (behoben):**
+
+1. **„Meine PDFs“, Mehrfachauswahl bei 200 % Schrift.** Der neue Bildschirm im `LaengenTest` fand 42 Befunde in allen
+   10 Sprachen:
+   - Der Knopf „Alle auswählen“ in der Titelzeile ließ dem Titel kaum Platz. „2 sélectionnés“ brach Buchstabe für
+     Buchstabe um.
+   - Das Kontrollkästchen als eigene Spalte machte den Dateinamen so schmal, dass „Unterlagen.pd|f“ mitten im Wort
+     brach und „Unterlagen (Teil 1 von 2).pdf“ abgeschnitten wurde.
+
+   Die Lösung: „Alle auswählen“ steht jetzt in der Liste unter der Zusammenfassung. Das Häkchen sitzt auf der
+   Miniatur, und gewählte Karten sind farbig hinterlegt. Danach: 0 Befunde. Der Fehler steckte schon in 0.2.0, er
+   war dort nur nicht getestet.
+2. **Zwei Lücken in der Signaturprüfung von `tools/release.sh`:**
+   - `jarsigner -verify` endet auch bei einer unsignierten Datei ohne Fehler. Das Skript hätte so ein unsigniertes
+     Bundle durchgelassen.
+   - `jarsigner -certs` zeigt den Unterzeichner nur zusammen mit `-verbose`. Die Prüfung auf den Debug-Schlüssel
+     hätte deshalb nie angeschlagen. Das zeigte die Ausgabe des Probelaufs.
+
+   Jetzt verlangt das Skript „jar verified“ und liest den Unterzeichner mit `keytool -printcert`. Geprüft an drei
+   Dateien: Das Bundle mit dem Wegwerf-Schlüssel wird angenommen, das unsignierte und das Debug-signierte abgelehnt.
+3. **Signatur-Trenner in der E-Mail.** Vor den technischen Angaben stand „-- “. Das ist der übliche Trenner für eine
+   E-Mail-Signatur, und manche Mail-Apps blenden alles darunter aus oder lassen es beim Antworten weg. Jetzt steht
+   dort „----------“. `SupportTest` prüft, dass keine Zeile „-- “ mehr vorkommt. Gefunden beim Gegenlesen des Codes.
+4. **Dialog „keine Mail-App“ nach dem Drehen.** Der vorbereitete Text lag nur im Speicher der Oberfläche. Nach dem
+   Drehen hätte „Kopieren“ nur Adresse und Betreff kopiert. Jetzt übersteht er das Drehen (`rememberSaveable`).
+   Gefunden beim Gegenlesen, **nicht durch einen Test belegt**.
+
+**Release-Werkzeuge, Probelauf am 14.12.2026:**
+
+- `tools/release.sh` lief mit einem Wegwerf-Schlüssel (`CN=Wegwerf Testschluessel`, 2 Tage gültig, nur im
+  Scratchpad, nie im Repository):
+  - Lint, alle Tests und das signierte AAB in 4:23 min, Exit-Code 0, „jar verified“;
+  - AAB 4.087.513 Bytes, `mapping-1.0.0.txt` 36,5 MB.
+  - Das Ergebnis wurde danach gelöscht. Ohne Schlüssel bricht das Skript sofort mit einem Hinweis ab (Exit-Code 1).
+- Das AAB enthält die R8-Zuordnung zusätzlich selbst (`BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map`).
+- `tools/retrace.sh` übersetzte einen von Hand gebauten Stacktrace mit der echten Zuordnung dieses Builds
+  (`at es.a(SourceFile:5)` → `PdfLibrary.cleanIncomplete…(PdfLibrary.java:92)`), Dauer 2,5 s. Der Absturz selbst war
+  nicht echt.
+
+**Nicht getestet:**
+
+- echte Mail-Apps;
+- ein echter Absturz auf einem Gerät;
+- `tools/retrace.sh` mit dem Bericht eines echten Absturzes;
+
+Siehe Abschnitt 6.
+
 ### Mehrsprachigkeit (10 Sprachen)
 
 | Geprüft | Wie | Ergebnis |
@@ -474,6 +549,14 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     und auf Geräten mit wenig Arbeitsspeicher.
 22. **Farbmodus mit echten Handyfotos:** Sichtprüfung von „Dokument“ bei Schatten, Farbstempeln und farbigem Papier.
 23. **Mehrere PDFs zusammen teilen** an echte Apps. Manche Apps nehmen nur eine Datei an.
+24. **„Problem melden“ mit echten Mail-Apps** (Gmail, Outlook, Samsung E-Mail, K-9/Thunderbird):
+    - Übernimmt jede App Empfänger, Betreff und Text?
+    - Was passiert, wenn mehrere Mail-Apps installiert sind?
+    - Kommt die E-Mail im Postfach an, mit lesbaren Umlauten?
+25. **Echter Absturz auf einem Gerät:** Wird der Bericht geschrieben, bevor Android die App beendet? Kommt die Frage
+    beim nächsten Start?
+26. **`tools/retrace.sh`** mit dem Bericht eines echten Absturzes aus dem R8-Build. Geprüft ist nur ein von Hand
+    gebauter Stacktrace (Runde 7).
 
 ## 7. Weitere offene Punkte
 
@@ -482,7 +565,8 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
 - **Store-Motiv 1 zeigt den echten Messwert.** Der Lauf mit den 7 Testfotos ergab 4,7 MB (4.731.531 B). Diesen Wert
   zeigen jetzt Motiv 1, „Meine PDFs“ (erster Eintrag), die Werbebilder und das Promo-Video. Der frühere Beispielwert
   4,6 MB aus dem Auftrag kommt nicht mehr vor.
-- **Lint (14.12.2026, 15:04 UTC, Version 0.2.0):** „No issues found“, 0 Fehler und 0 Warnungen.
+- **Lint (14.12.2026, 16:18 UTC, Version 1.0.0):** „No issues found“, 0 Fehler und 0 Warnungen. Die
+  Ausnahme `UsableSpace` gilt nur für `DeviceInfo.of` und ist im Code begründet.
   - Behoben: `UseKtx` (`createBitmap`/`scale` aus androidx.core), der unbenutzte Text `crop_action` ist aus allen
     10 Sprachen entfernt, und der Lint-Fehler `PermissionImpliesUnsupportedChromeOsHardware` ist erledigt (Kamera als
     „nicht nötig“ markiert).
@@ -496,9 +580,10 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
   - Frühere Runden: In Runde 5 meldete der erste Lint-Lauf 1 Fehler im neuen `LaengenTest`
     (`LocalContextConfigurationRead`). Er ist behoben. Dazu kamen 4 Hinweise `Typos` zu tr „kağıt“. Die App schreibt
     bewusst „kağıt“ wie Android, deshalb ist der Hinweis für diese 4 Texte mit Kommentar abgeschaltet.
-- **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026, 15:08 UTC, Version 0.2.0, versionCode 2):**
-  - Test-APK `media.butterweich.sizeguard.test` (0.2.0-test), Debug-APK `media.butterweich.sizeguard.debug`
-    (0.2.0-debug), Release-Bundle `media.butterweich.sizeguard`;
+- **Paket und Builds geprüft (`aapt2 dump badging`, 14.12.2026, 16:18 UTC, Version 1.0.0, versionCode 3):**
+  - Test-APK `media.butterweich.sizeguard.test` (1.0.0-test), Debug-APK `media.butterweich.sizeguard.debug`
+    (1.0.0-debug), Release-Bundle `media.butterweich.sizeguard`;
+  - Größen: Test-APK 1.666.900 B, Debug-APK 13.619.578 B, Bundle 4.079.926 B (unsigniert);
   - minSdk 26, targetSdk 36, Name „Sizeguard“, Sprachen de, es, fr, in, it, nl, pl, pt-BR, tr und Englisch als
     Standard;
   - keine Internet- und keine Kamera-Berechtigung. Die einzige Berechtigung ist die interne
@@ -507,6 +592,10 @@ Diese Punkte sind **nicht getestet** und müssen vor einer Veröffentlichung auf
     Einträge; geprüft sind sie dort nur über die Zeichenketten, weil `aapt2` das Bundle-Format nicht liest.
   - Die Test-APK ist mit dem Debug-Schlüssel signiert (`apksigner verify`: „CN=Android Debug“), das Bundle ist
     unsigniert.
+  - Im Manifest steht `android.permission.DUMP` nur als Schutz am Empfänger von AndroidX ProfileInstaller
+    (`receiver android:permission`). Die App fordert diese Berechtigung nicht an.
+  - **16-KB-Speicherseiten:** `zipalign -c -P 16 -v 4` an der Test-APK: „Verification successful“. Die einzige
+    native Bibliothek (`libandroidx.graphics.path.so`) ist mit 0x4000 ausgerichtet.
 - **Compose-Test-API:** umgestellt auf die Version 2 (`androidx.compose.ui.test.junit4.v2`), in allen 8
   Testklassen, die Compose-Regeln nutzen. Damit gibt es keine Warnungen wegen veralteter Aufrufe mehr.
 - **Kotlin-Compiler:** 0 Warnungen. Geprüft durch erzwungenes Neukompilieren von App, App-Tests und Kern-Tests nach

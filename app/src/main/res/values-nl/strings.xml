@@ -169,7 +169,7 @@
     <string name="info_title">Privacy &amp; info</string>
     <string name="privacy_heading">Privacyverklaring</string>
     <string name="privacy_short_heading">In het kort</string>
-    <string name="privacy_short">De app verwerkt je foto\'s uitsluitend op dit apparaat. De app heeft geen rechten voor internettoegang, stuurt niets naar ons of naar derden, gebruikt geen analyse- of advertentiediensten en heeft geen account nodig.</string>
+    <string name="privacy_short">De app verwerkt je foto\'s uitsluitend op dit apparaat. De app heeft geen rechten voor internettoegang, stuurt zelf niets naar ons of naar derden, gebruikt geen analyse- of advertentiediensten en heeft geen account nodig. Alleen als je via “Probleem melden” schrijft, stuur je ons met je e-mailapp een e-mail.</string>
     <string name="privacy_data_heading">Welke gegevens</string>
     <string name="privacy_data">Alleen de foto\'s en PDF\'s die je zelf kiest of via “Delen” naar de app stuurt, en foto\'s die je met de camera-app van je telefoon maakt. De app kopieert ze naar zijn privéopslag, zodat je concept bewaard blijft, en maakt er op het apparaat een PDF van. De pagina\'s van een PDF slaat de app daarbij op als afbeeldingen. Locatie- en cameragegevens uit de foto\'s neemt de app niet over in de PDF. De app heeft geen toegang tot de rest van je galerij en geen rechten voor de camera.</string>
     <string name="privacy_storage_heading">Waar en hoelang de gegevens worden bewaard</string>
@@ -286,4 +286,29 @@ sascha.becker@butterweich.media</string>
         <item quantity="one">%d van 2 pagina\'s gekozen</item>
         <item quantity="other">%d van 2 pagina\'s gekozen</item>
     </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Sluiten</string>
+    <string name="help_heading">Help</string>
+    <string name="help_text">Werkt er iets niet of heb je een suggestie? Stuur ons een bericht met je e-mailapp.</string>
+    <string name="support_title">Probleem melden</string>
+    <string name="support_intro">Je schrijft en verzendt de e-mail met je eigen e-mailapp. De e-mail gaat pas weg als je daar op “Verzenden” tikt.</string>
+    <string name="support_crash_included">Het foutrapport van de laatste crash is toegevoegd.</string>
+    <string name="support_attach_details">Technische gegevens toevoegen</string>
+    <string name="support_details_heading">Deze gegevens staan dan in de e-mail:</string>
+    <string name="support_privacy_hint">Foto\'s, PDF\'s en hun inhoud stuurt de app nooit mee. Bestandsnamen haalt de app uit de gegevens; wat overblijft, zie je hierboven. Voeg geen identiteitsbewijzen of andere documenten toe aan de e-mail.</string>
+    <string name="support_write_mail">E-mail schrijven</string>
+    <string name="support_mail_subject">Sizeguard %1$s: probleem</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s: crash</string>
+    <string name="support_mail_intro">Wat is er gebeurd en wat deed je als laatste in de app?</string>
+    <string name="support_mail_details">Technische gegevens (toegevoegd door de app):</string>
+    <string name="support_no_mail_title">Geen e-mailapp gevonden</string>
+    <string name="support_no_mail_text">Mail ons op dit adres, bijvoorbeeld vanaf een ander apparaat. Je kunt de technische gegevens kopiëren en in de e-mail plakken.</string>
+    <string name="support_copy">Kopiëren</string>
+    <string name="support_copied">Adres en gegevens gekopieerd</string>
+    <string name="crash_prompt_title">Sizeguard is onverwacht gestopt</string>
+    <string name="crash_prompt_text">Het spijt ons. Wil je ons het foutrapport sturen? Je ziet eerst precies wat erin staat, en je verzendt het met je e-mailapp.</string>
+    <string name="crash_prompt_view">Bekijken</string>
+    <string name="crash_prompt_discard">Niet verzenden</string>
+    <string name="privacy_support_heading">Probleem melden</string>
+    <string name="privacy_support">Alleen als je “Probleem melden” gebruikt: de app opent je e-mailapp met een voorbereide e-mail aan ons. Daarin staat wat je schrijft en – tenzij je dit uitvinkt – technische gegevens die je vooraf in de app ziet: app- en Android-versie, apparaatmodel, taal, vrije opslagruimte, je laatste stappen in de app sinds die is gestart en, na een crash, het foutrapport. Foto\'s, PDF\'s en hun inhoud zitten er nooit bij, en bestandsnamen haalt de app eruit. De e-mail wordt pas verzonden als je in je e-mailapp op “Verzenden” tikt. We ontvangen de e-mail dan met je afzenderadres en gebruiken die alleen om je te antwoorden en de fout te verhelpen. Na een crash bewaart de app het foutrapport in zijn privéopslag. De app verwijdert het zodra je het aan je e-mailapp doorgeeft of besluit het niet te verzenden, en uiterlijk na 30 dagen. [Vóór publicatie juridisch laten controleren: bewaartermijn van de e-mails en rechtsgrondslag.]</string>
 </resources>

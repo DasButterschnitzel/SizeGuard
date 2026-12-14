@@ -15,7 +15,10 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +39,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -109,12 +113,14 @@ fun LibraryScreen(
     renamingId: String? = null,
     onRenameConfirm: (SavedPdf, String) -> Unit = { _, _ -> },
     onRenameCancel: () -> Unit = {},
+    /** Nur für Tests und Kontrollbilder: mit dieser Mehrfachauswahl starten. */
+    initiallySelected: List<String>? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val texts = rememberTexts()
     // Mehrfachauswahl zum gemeinsamen Teilen oder Speichern (übersteht Drehen).
-    var selecting by rememberSaveable { mutableStateOf(false) }
-    var selectedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var selecting by rememberSaveable { mutableStateOf(initiallySelected != null) }
+    var selectedIds by rememberSaveable { mutableStateOf(initiallySelected.orEmpty()) }
     val selected = entries.filter { it.id in selectedIds }
     if (selecting && entries.isEmpty()) selecting = false
     val endSelection = { selecting = false; selectedIds = emptyList() }
@@ -134,11 +140,8 @@ fun LibraryScreen(
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.selection_end))
                         }
                     },
-                    actions = {
-                        TextButton(onClick = { selectedIds = entries.map { it.id } }, enabled = selected.size < entries.size) {
-                            Text(stringResource(R.string.select_all))
-                        }
-                    },
+                    // „Alle auswählen“ steht in der Liste, nicht hier: Bei 200 % Schrift ließ der Knopf dem Titel
+                    // kaum Platz, „2 ausgewählt“ brach dann mitten im Wort (LaengenTest).
                 )
             } else {
                 TopAppBar(
@@ -238,6 +241,15 @@ fun LibraryScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (selecting) {
+                        TextButton(
+                            onClick = { selectedIds = entries.map { it.id } },
+                            enabled = selected.size < entries.size,
+                            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+                        ) {
+                            Text(stringResource(R.string.select_all))
+                        }
+                    }
                 }
             }
             items(entries, key = { it.id }) { entry ->
@@ -287,10 +299,12 @@ private fun LibraryItem(
     val shareLabel = stringResource(R.string.library_share, entry.name)
     val saveLabel = stringResource(R.string.library_save, entry.name)
     val selectLabel = stringResource(R.string.library_select, entry.name)
+    val cardColor =
+        if (selecting && selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        colors = CardDefaults.cardColors(containerColor = cardColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(
@@ -311,13 +325,26 @@ private fun LibraryItem(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (selecting) Checkbox(checked = selected, onCheckedChange = null)
-            AsyncBitmap(
-                key = entry.file.path to entry.file.lastModified(),
-                load = { loadThumbnail(entry) },
-                contentDescription = viewLabel,
-                modifier = Modifier.width(64.dp).aspectRatio(0.707f).paperFrame(),
-            )
+            // Im Auswahlmodus sitzt das Häkchen auf der Miniatur. Eine eigene Spalte dafür machte den Namen bei großer
+            // Schrift so schmal, dass „Unterlagen.pdf“ mitten im Wort brach (LaengenTest „ablage_auswahl“).
+            Box(Modifier.width(64.dp)) {
+                AsyncBitmap(
+                    key = entry.file.path to entry.file.lastModified(),
+                    load = { loadThumbnail(entry) },
+                    contentDescription = if (selecting) null else viewLabel,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(0.707f).paperFrame(),
+                )
+                if (selecting) {
+                    Checkbox(
+                        checked = selected,
+                        onCheckedChange = null,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = (-8).dp, y = (-8).dp)
+                            .background(cardColor, CircleShape),
+                    )
+                }
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     entry.name,
@@ -431,7 +458,7 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onConfirm: () ->
 /** Datenschutzerklärung, Version und Lizenzen – direkt in der App, ohne Internet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InfoScreen(onBack: () -> Unit) {
+fun InfoScreen(onBack: () -> Unit, onReportProblem: (() -> Unit)? = null) {
     val context = LocalContext.current
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
@@ -461,11 +488,22 @@ fun InfoScreen(onBack: () -> Unit) {
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            if (onReportProblem != null) {
+                Text(stringResource(R.string.help_heading), style = MaterialTheme.typography.headlineSmall.hyphenated(), modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.help_text), style = MaterialTheme.typography.bodyLarge.hyphenated())
+                SecondaryButton(
+                    stringResource(R.string.support_title),
+                    onClick = onReportProblem,
+                    icon = rememberVectorPainter(Icons.Filled.Email),
+                )
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            }
             Text(stringResource(R.string.privacy_heading), style = MaterialTheme.typography.headlineSmall.hyphenated(), modifier = Modifier.semantics { heading() })
             Section(R.string.privacy_short_heading, R.string.privacy_short)
             Section(R.string.privacy_data_heading, R.string.privacy_data)
             Section(R.string.privacy_storage_heading, R.string.privacy_storage)
             Section(R.string.privacy_sharing_heading, R.string.privacy_sharing)
+            Section(R.string.privacy_support_heading, R.string.privacy_support)
             Section(R.string.privacy_purchase_heading, R.string.privacy_purchase)
             Section(R.string.privacy_rights_heading, R.string.privacy_rights)
             Section(R.string.privacy_controller_heading, R.string.privacy_controller)

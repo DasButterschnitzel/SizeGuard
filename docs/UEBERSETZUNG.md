@@ -148,6 +148,74 @@ er nicht eigens: den Farbmodus weiter unten auf der Limit-Seite, den Auswahlmodu
 die Mehrfachauswahl in „Meine PDFs“. Die Knopfleiste im Auswahlmodus nutzt dieselbe Bauweise wie die übrigen Knopfleisten: Bei
 Platzmangel stehen die Knöpfe untereinander. Das ist für diese Leiste nicht eigens getestet.
 
+*Nachtrag Runde 5:* Der Farbmodus war doch geprüft. Die Limit-Seite ist eine scrollbare Spalte, deshalb stehen alle
+ihre Texte im Baum, und `LaengenTest` prüft alle Texte im Baum, auch die unterhalb des sichtbaren Bereichs.
+Auswahlmodus und Mehrfachauswahl prüft der Test seit Runde 5, siehe dort.
+
+## Runde 5 (14.12.2026, Version 1.0.0): „Problem melden“
+
+**24 neue Texte** für „Problem melden“: Hilfe-Bereich, Support-Bildschirm, E-Mail-Betreff und -Einleitung, Dialog
+ohne Mail-App, Frage nach einem Absturz und ein neuer Absatz der Datenschutzerklärung (`privacy_support`).
+
+`privacy_short` ist geändert. Die App „überträgt selbst nichts“, und ein Satz ist neu: Nur wenn man über „Problem
+melden“ schreibt, schickt man mit der eigenen Mail-App eine E-Mail. Der Absatz `privacy_support` endet in allen
+Sprachen mit dem sichtbaren Hinweis in eckigen Klammern **[recht]**.
+
+Ablauf wie bisher: Ein KI-Durchgang übersetzte die 8 Sprachen. Ein getrennter KI-Durchgang lektorierte danach
+unabhängig und änderte selbst nichts.
+
+Geprüft wurden:
+
+- die Bedeutung gegen das Deutsche, besonders in den Datenschutztexten;
+- Grammatik und Anrede;
+- gleiche Begriffe innerhalb jeder Datei („Mail-App“, „technische Angaben“, „Fehlerbericht“);
+- dass der zitierte Titel „Problem melden“ genau dem Knopf entspricht;
+- Platzhalter und Escaping.
+
+**Geändert nach dem Lektorat:**
+
+| Sprache | Text | Änderung | Grund |
+|---|---|---|---|
+| fr | `privacy_support` | „dès que vous le transmettez …“ statt „… l'avez transmis …“ | Zeitform: beide Verben nach „dès que“ im Präsens, wie im Deutschen |
+| nl | `privacy_short` | „Alleen als je via “Probleem melden” schrijft …“ statt „… gebruikt …“ | „gebruikt“ klang, als ginge schon beim Öffnen eine E-Mail raus |
+
+Davor hatte der Übersetzungsdurchgang selbst eine Zeitform in `crash_prompt_text` korrigiert (es „lo enviarás“, it
+„lo invierai“).
+
+**Bewusst so gelassen** (vom Lektorat geprüft):
+
+- it „Assistenza“ als Überschrift für „Hilfe“, weil „Aiuto“ wie ein Hilferuf klingt;
+- tr „Gönderme“ für „Nicht senden“;
+- fr „infos techniques“ im Bildschirm neben „informations techniques“ in der Datenschutzerklärung. Die Kurzform
+  steht schon in „Vie privée et infos“.
+
+**Die Wörter je Sprache:**
+
+| | Problem melden | Mail-App | Absturz | Anrede |
+|---|---|---|---|---|
+| es | Informar de un problema | app de correo | cierre inesperado | tú |
+| fr | Signaler un problème | application e-mail | arrêt inattendu | vous |
+| it | Segnala un problema | app di posta | arresto anomalo | tu |
+| nl | Probleem melden | e-mailapp | crash | je |
+| pl | Zgłoś problem | aplikacja pocztowa | awaria | Ty |
+| pt-BR | Informar um problema | app de e-mail | falha | você |
+| tr | Sorun bildir | e-posta uygulaması | çökme | siz |
+| in | Laporkan masalah | aplikasi email | berhenti tiba-tiba | Anda |
+
+Der E-Mail-Betreff beginnt in jeder Sprache mit „Sizeguard “. Darauf kann ein Mailfilter prüfen.
+
+**Prüfungen:**
+
+- `check_strings.py`: 0 Fehler in allen 10 Ordnern (226 Texte, 11 Mehrzahl-Texte).
+- `LaengenTest` deckt jetzt 4 Bildschirme mehr ab:
+  - Auswahlmodus der Seitenliste;
+  - Mehrfachauswahl in „Meine PDFs“;
+  - „Datenschutz & Info“ mit Hilfe-Bereich;
+  - „Problem melden“.
+- Der erste Lauf fand 42 Befunde, alle in der Mehrfachauswahl von „Meine PDFs“. Ursache war das Layout, nicht die
+  Übersetzung, siehe Testbericht, Runde 7. Nach dem Umbau: 0 Befunde.
+- Lange Titel wie „Informar de un problema“ stehen bei 200 % Schrift auf zwei Zeilen, aber vollständig.
+
 ## Was nicht geprüft ist
 
 - Keine Prüfung auf einem echten Gerät und kein TalkBack mit echter Sprachausgabe in den übersetzten Sprachen. Die 200-%-Schrift prüft `LaengenTest` in Robolectric mit Androids echter Textbibliothek, aber ohne Herstellerschriften und ohne vergrößerte Anzeige.

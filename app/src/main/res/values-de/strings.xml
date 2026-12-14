@@ -168,7 +168,7 @@
     <string name="info_title">Datenschutz &amp; Info</string>
     <string name="privacy_heading">Datenschutz\u00ADerklärung</string>
     <string name="privacy_short_heading">Kurz gesagt</string>
-    <string name="privacy_short">Die App verarbeitet deine Fotos ausschließlich auf diesem Gerät. Sie hat keine Internet-Berechtigung, überträgt nichts an uns oder an Dritte, nutzt keine Analyse- oder Werbedienste und braucht kein Konto.</string>
+    <string name="privacy_short">Die App verarbeitet deine Fotos ausschließlich auf diesem Gerät. Sie hat keine Internet-Berechtigung, überträgt selbst nichts an uns oder an Dritte, nutzt keine Analyse- oder Werbedienste und braucht kein Konto. Nur wenn du über „Problem melden“ schreibst, schickst du uns mit deiner Mail-App eine E-Mail.</string>
     <string name="privacy_data_heading">Welche Daten</string>
     <string name="privacy_data">Nur die Fotos und PDFs, die du selbst auswählst oder mit „Teilen“ an die App schickst, und Fotos, die du mit der Kamera-App deines Handys aufnimmst. Die App kopiert sie in ihren privaten Speicher, damit dein Entwurf erhalten bleibt, und erstellt daraus auf dem Gerät eine PDF. Die Seiten einer PDF speichert sie dabei als Bilder. Ort und Kameradaten aus den Fotos übernimmt sie nicht in die PDF. Auf deine übrige Galerie hat die App keinen Zugriff, und sie hat keine Kamera-Berechtigung.</string>
     <string name="privacy_storage_heading">Wo die Daten liegen und wie lange</string>
@@ -285,4 +285,29 @@ sascha.becker@butterweich.media</string>
         <item quantity="one">%d von 2 Seiten gewählt</item>
         <item quantity="other">%d von 2 Seiten gewählt</item>
     </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Schließen</string>
+    <string name="help_heading">Hilfe</string>
+    <string name="help_text">Etwas klappt nicht, oder du hast einen Vorschlag? Schreib uns mit deiner Mail-App.</string>
+    <string name="support_title">Problem melden</string>
+    <string name="support_intro">Die E-Mail schreibst und sendest du mit deiner eigenen Mail-App. Erst wenn du dort auf „Senden“ tippst, geht sie raus.</string>
+    <string name="support_crash_included">Der Fehlerbericht vom letzten Absturz ist dabei.</string>
+    <string name="support_attach_details">Technische Angaben anhängen</string>
+    <string name="support_details_heading">Diese Angaben stehen dann in der E-Mail:</string>
+    <string name="support_privacy_hint">Fotos, PDFs und ihre Inhalte schickt die App nie mit. Dateinamen entfernt sie aus den Angaben; was übrig bleibt, siehst du oben. Bitte hänge keine Ausweise oder Unterlagen an die E-Mail an.</string>
+    <string name="support_write_mail">E-Mail schreiben</string>
+    <string name="support_mail_subject">Sizeguard %1$s: Problem</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s: Absturz</string>
+    <string name="support_mail_intro">Was ist passiert, und was hast du zuletzt in der App gemacht?</string>
+    <string name="support_mail_details">Technische Angaben (von der App eingefügt):</string>
+    <string name="support_no_mail_title">Keine Mail-App gefunden</string>
+    <string name="support_no_mail_text">Schreib uns an diese Adresse, zum Beispiel von einem anderen Gerät. Die technischen Angaben kannst du kopieren und in die E-Mail einfügen.</string>
+    <string name="support_copy">Kopieren</string>
+    <string name="support_copied">Adresse und Angaben kopiert</string>
+    <string name="crash_prompt_title">Sizeguard wurde unerwartet beendet</string>
+    <string name="crash_prompt_text">Das tut uns leid. Möchtest du uns den Fehlerbericht schicken? Du siehst vorher genau, was drinsteht, und sendest ihn mit deiner Mail-App.</string>
+    <string name="crash_prompt_view">Ansehen</string>
+    <string name="crash_prompt_discard">Nicht senden</string>
+    <string name="privacy_support_heading">Problem melden</string>
+    <string name="privacy_support">Nur wenn du „Problem melden“ nutzt: Die App öffnet deine Mail-App mit einer vorbereiteten E-Mail an uns. Darin steht, was du schreibst, und – wenn du es nicht abwählst – technische Angaben, die du vorher in der App siehst: App- und Android-Version, Gerätemodell, Sprache, freier Speicher, die letzten Schritte in der App seit ihrem Start und nach einem Absturz der Fehlerbericht. Fotos, PDFs und ihre Inhalte sind nie dabei, Dateinamen entfernt die App. Die E-Mail geht erst raus, wenn du in deiner Mail-App auf „Senden“ tippst. Wir erhalten sie dann mit deiner Absenderadresse und nutzen sie nur, um dir zu antworten und den Fehler zu beheben. Den Fehlerbericht nach einem Absturz legt die App in ihrem privaten Speicher ab. Sie löscht ihn, sobald du ihn an die Mail-App übergibst oder verwirfst, spätestens nach 30 Tagen. [Speicherdauer der E-Mails und Rechtsgrundlage vor der Veröffentlichung rechtlich prüfen.]</string>
 </resources>

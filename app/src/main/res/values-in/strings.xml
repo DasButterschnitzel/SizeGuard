@@ -164,7 +164,7 @@
     <string name="info_title">Privasi &amp; info</string>
     <string name="privacy_heading">Kebijakan privasi</string>
     <string name="privacy_short_heading">Ringkasnya</string>
-    <string name="privacy_short">Aplikasi ini memproses foto Anda hanya di perangkat ini. Aplikasi tidak memiliki izin internet, tidak mengirim apa pun kepada kami atau kepada pihak ketiga, tidak menggunakan layanan analisis atau iklan, dan tidak memerlukan akun.</string>
+    <string name="privacy_short">Aplikasi ini memproses foto Anda hanya di perangkat ini. Aplikasi tidak memiliki izin internet, tidak mengirimkan apa pun dengan sendirinya kepada kami atau kepada pihak ketiga, tidak menggunakan layanan analisis atau iklan, dan tidak memerlukan akun. Hanya jika Anda menulis kepada kami melalui “Laporkan masalah”, Anda mengirimi kami email dengan aplikasi email Anda.</string>
     <string name="privacy_data_heading">Data apa saja</string>
     <string name="privacy_data">Hanya foto dan PDF yang Anda pilih sendiri atau yang Anda kirim ke aplikasi melalui “Bagikan”, serta foto yang Anda ambil dengan aplikasi kamera ponsel Anda. Aplikasi menyalinnya ke penyimpanan pribadinya agar draf Anda tetap tersimpan, lalu membuat PDF darinya di perangkat. Halaman PDF disimpan sebagai gambar. Data lokasi dan data kamera dari foto tidak disalin ke dalam PDF. Aplikasi tidak memiliki akses ke bagian lain galeri Anda dan tidak memiliki izin kamera.</string>
     <string name="privacy_storage_heading">Tempat dan lama data disimpan</string>
@@ -274,4 +274,29 @@ sascha.becker@butterweich.media</string>
     <plurals name="combine_picked">
         <item quantity="other">%d dari 2 halaman dipilih</item>
     </plurals>
+    <!-- Problem melden (Support per Mail-App) -->
+    <string name="close">Tutup</string>
+    <string name="help_heading">Bantuan</string>
+    <string name="help_text">Ada yang tidak berfungsi, atau Anda punya saran? Kirimkan email kepada kami melalui aplikasi email Anda.</string>
+    <string name="support_title">Laporkan masalah</string>
+    <string name="support_intro">Anda menulis dan mengirim email dengan aplikasi email Anda sendiri. Email baru terkirim setelah Anda mengetuk “Kirim” di aplikasi tersebut.</string>
+    <string name="support_crash_included">Laporan kesalahan saat aplikasi terakhir kali berhenti tiba-tiba sudah disertakan.</string>
+    <string name="support_attach_details">Lampirkan detail teknis</string>
+    <string name="support_details_heading">Detail ini akan dicantumkan di email:</string>
+    <string name="support_privacy_hint">Aplikasi tidak pernah menyertakan foto, PDF, atau isinya. Nama file dihapus dari detail; sisanya dapat Anda lihat di atas. Jangan lampirkan kartu identitas atau dokumen lain ke email.</string>
+    <string name="support_write_mail">Tulis email</string>
+    <string name="support_mail_subject">Sizeguard %1$s: Masalah</string>
+    <string name="support_mail_subject_crash">Sizeguard %1$s: Berhenti tiba-tiba</string>
+    <string name="support_mail_intro">Apa yang terjadi, dan apa yang terakhir Anda lakukan di aplikasi?</string>
+    <string name="support_mail_details">Detail teknis (ditambahkan oleh aplikasi):</string>
+    <string name="support_no_mail_title">Aplikasi email tidak ditemukan</string>
+    <string name="support_no_mail_text">Kirim email ke alamat ini, misalnya dari perangkat lain. Anda dapat menyalin detail teknis lalu menempelkannya ke email.</string>
+    <string name="support_copy">Salin</string>
+    <string name="support_copied">Alamat dan detail disalin</string>
+    <string name="crash_prompt_title">Sizeguard berhenti secara tiba-tiba</string>
+    <string name="crash_prompt_text">Mohon maaf. Apakah Anda ingin mengirimkan laporan kesalahan kepada kami? Anda akan melihat dulu apa saja isinya, lalu mengirimkannya dengan aplikasi email Anda.</string>
+    <string name="crash_prompt_view">Lihat</string>
+    <string name="crash_prompt_discard">Jangan kirim</string>
+    <string name="privacy_support_heading">Laporkan masalah</string>
+    <string name="privacy_support">Hanya jika Anda menggunakan “Laporkan masalah”: aplikasi membuka aplikasi email Anda dengan email yang sudah disiapkan untuk kami. Email itu berisi apa yang Anda tulis dan – kecuali jika Anda menghapus centangnya – detail teknis yang Anda lihat terlebih dahulu di aplikasi: versi aplikasi dan Android, model perangkat, bahasa, ruang penyimpanan kosong, langkah terakhir Anda di aplikasi sejak aplikasi dimulai, dan laporan kesalahan jika aplikasi sebelumnya berhenti tiba-tiba. Foto, PDF, dan isinya tidak pernah disertakan, dan aplikasi menghapus nama file. Email baru terkirim setelah Anda mengetuk “Kirim” di aplikasi email Anda. Kami lalu menerimanya beserta alamat pengirim Anda dan hanya menggunakannya untuk membalas Anda dan memperbaiki kesalahan. Setelah aplikasi berhenti tiba-tiba, aplikasi menyimpan laporan kesalahan di penyimpanan pribadinya. Laporan dihapus segera setelah Anda menyerahkannya ke aplikasi email atau memilih untuk tidak mengirimnya, dan paling lambat setelah 30 hari. [Minta tinjauan hukum atas lama penyimpanan email dan dasar hukumnya sebelum publikasi.]</string>
 </resources>

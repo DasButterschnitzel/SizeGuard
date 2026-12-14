@@ -35,6 +35,10 @@ import de.passtinsportal.app.testing.TestApp
 import de.passtinsportal.app.ui.screens.CropScreen
 import de.passtinsportal.app.ui.screens.ExportingScreen
 import de.passtinsportal.app.ui.screens.InfoScreen
+import de.passtinsportal.app.support.SupportReport
+import de.passtinsportal.app.support.DeviceInfo
+import de.passtinsportal.app.ui.SupportDraft
+import de.passtinsportal.app.ui.screens.SupportScreen
 import de.passtinsportal.app.ui.screens.LibraryScreen
 import de.passtinsportal.app.ui.screens.PagesScreen
 import de.passtinsportal.app.ui.screens.ResultScreen
@@ -124,6 +128,14 @@ class LaengenTest {
                     autoCropping = true, onNext = {},
                 )
             },
+            "seiten_auswahl" to {
+                PagesScreen(
+                    pages = pages, importing = false, loadThumbnail = { null }, snackbarHostState = SnackbarHostState(),
+                    onAddPhotos = {}, onMove = { _, _ -> }, onRotate = {}, onRemove = {}, onStartOver = {},
+                    autoCropping = true, onNext = {},
+                    onCombinePages = { _, _ -> }, initiallyPicked = listOf(pages[0].id),
+                )
+            },
             "zuschnitt" to { CropScreen(page(1), 1, loadSource = { photo }, detect = { cropQuad }, onApply = {}, onCancel = {}) },
             "zuschnitt_ohne" to { CropScreen(page(2), 2, loadSource = { photo }, detect = { null }, onApply = {}, onCancel = {}) },
             "limit" to {
@@ -167,7 +179,26 @@ class LaengenTest {
                     onSave = {}, onRename = {}, onDelete = {}, onDeleteAll = {},
                 )
             },
-            "info" to { InfoScreen(onBack = {}) },
+            "ablage_auswahl" to {
+                LibraryScreen(
+                    saved, SnackbarHostState(), loadThumbnail = { null }, onBack = {}, onView = {}, onShare = {},
+                    onSave = {}, onRename = {}, onDelete = {}, onDeleteAll = {}, initiallySelected = listOf("a", "b"),
+                )
+            },
+            "info" to { InfoScreen(onBack = {}, onReportProblem = {}) },
+            "hilfe" to {
+                SupportScreen(
+                    SupportDraft(
+                        SupportReport.details(
+                            DeviceInfo("1.0.0", 3, "release", "15", 35, "Google Pixel 8", "de-DE", 51_234, 256),
+                            listOf("0:12 import: items=7 pages=7 fromPdf=0 problems=[]", "1:03 export ok: pages=7 bytes=4731531 levels=[3, 2, 3] ms=4700"),
+                            null,
+                        ),
+                        includesCrash = true,
+                    ),
+                    onBack = {}, onWriteMail = {},
+                )
+            },
         )
     }
 

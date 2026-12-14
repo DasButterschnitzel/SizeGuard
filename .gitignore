@@ -9,3 +9,5 @@ captures/
 *.keystore
 keystore.properties
 /app/release/
+# Signierte Release-Bundles aus tools/release.sh: nur lokal
+/dist/release-*/
