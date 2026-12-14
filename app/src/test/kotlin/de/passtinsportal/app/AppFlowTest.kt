@@ -426,7 +426,8 @@ class AppFlowTest {
     @Test
     fun `Datenschutz und Lizenzen stehen direkt in der App, ohne Internet`() {
         clickButton("Datenschutz & Info")
-        waitForText("Datenschutzerklärung")
+        // Mit weicher Trennstelle (U+00AD), damit das Wort bei 200 % Schrift an der Wortfuge umbricht.
+        waitForText("Datenschutz\u00ADerklärung")
         compose.onNodeWithText("Kurz gesagt").assertExists()
         compose.onNodeWithText("keine Internet-Berechtigung", substring = true).assertExists()
         compose.onNodeWithText("Version 0.1.0", substring = true).assertExists()

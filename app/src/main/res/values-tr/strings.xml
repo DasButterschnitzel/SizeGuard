@@ -142,7 +142,7 @@
     <string name="too_large_option_limit">Portal daha fazlasına izin veriyorsa: %1$s sınırıyla oluştur</string>
     <string name="too_large_option_split">Birkaç PDF\'ye bölün, her biri sınırın altında: %1$s.</string>
     <!-- %1$s = page_single (“sayfa 3”); cümle başında durmamalı. -->
-    <string name="too_large_single">Tek başına %1$s bile bu sınır için çok büyük. Fotoğrafı kâğıdın kenarlarına göre kırpmak veya daha yüksek bir sınır işe yarayabilir.</string>
+    <string name="too_large_single">Tek başına %1$s bile bu sınır için çok büyük. Fotoğrafı kağıdın kenarlarına göre kırpmak veya daha yüksek bir sınır işe yarayabilir.</string>
     <string name="too_large_no_lower">Uygulama, yazının okunabilir kalması için görüntüleri bilerek daha fazla küçültmez.</string>
     <string name="change_limit">Sınırı değiştir</string>
 
@@ -203,7 +203,7 @@ sascha.becker@butterweich.media</string>
     <!-- Kırpma -->
     <string name="crop_page">%1$d numaralı sayfayı kırp</string>
     <string name="crop_action">Kırp</string>
-    <string name="crop_hint">Dört köşeyi kâğıdın köşelerine sürükleyin. Bu sırada sayfanın eğikliği de düzeltilir.</string>
+    <string name="crop_hint">Dört köşeyi kağıdın köşelerine sürükleyin. Bu sırada sayfanın eğikliği de düzeltilir.</string>
     <string name="crop_detected">Kağıt kenarları bulundu. Köşeleri kontrol edin.</string>
     <string name="crop_not_detected">Belirgin kağıt kenarları bulunamadı. Köşeleri kendiniz sürükleyin.</string>
     <string name="crop_invalid">Köşeler, çizgileri birbirini kesmeyen bir dörtgen oluşturmalıdır.</string>

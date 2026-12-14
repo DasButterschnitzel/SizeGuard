@@ -19,14 +19,18 @@ ausdrücklich in Abschnitt 6.
 `BitmapFactory` und `Bitmap.compress` liefen also mit echtem Android-Code, allerdings auf einem PC-Prozessor und nicht
 auf einem Handy.
 
-**Ergebnis aller automatischen Tests:** 123 von 123 bestanden. Davon laufen 50 im Kern (JVM) und 73 in der App
+**Ergebnis aller automatischen Tests:** 125 von 125 bestanden. Davon laufen 50 im Kern (JVM) und 75 in der App
 (Robolectric). Befehl: `./gradlew :core:test --rerun :app:testDebugUnitTest`. Letzter Lauf: 14.12.2026, zusammen mit
 Lint, Debug-APK, Test-APK und Release-Bundle in einem Durchgang, Exit-Code 0. Die Zahlen stammen aus den
 JUnit-Ergebnisdateien: 0 Fehler, 0 übersprungen.
 
-- Der erste Durchgang am 14.12. hatte 1 Fehler von 73 App-Tests. `ScreensTest` erwartete die neue TalkBack-Aktion
+- Runde 5 (14.12.2026) brachte 2 neue App-Tests: `LaengenTest` (200 % Schrift in allen 10 Sprachen) und die
+  Beispielzahlen im Fehlertext nach Region. Im ersten Durchgang schlug 1 Test fehl: `AppFlowTest` suchte
+  „Datenschutzerklärung“, der Text enthält jetzt eine weiche Trennstelle („Datenschutz\u00ADerklärung“). Die Erwartung
+  im Test wurde angepasst.
+- Der erste Durchgang von Runde 4 hatte 1 Fehler von 73 App-Tests. `ScreensTest` erwartete die neue TalkBack-Aktion
   „Seite n zuschneiden“ noch nicht (siehe Abschnitt 5). Nach der Anpassung lief alles grün.
-- Davor waren es 98 Tests, noch davor 77 und 63.
+- Davor waren es 123 Tests, dann 98, 77 und 63.
 - Die 25 Tests aus Runde 4 decken ab: Zuschneiden mit Kantensuche und Entzerrung, automatisches Aufteilen,
   Seitenformat A4 / US Letter / wie das Foto und Indonesisch. 12 davon laufen im Kern, 13 in der App, darunter 2
   Abläufe über die echte `MainActivity`.

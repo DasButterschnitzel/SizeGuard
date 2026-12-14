@@ -80,7 +80,7 @@ Debug-, Test- und Release-Paket haben verschiedene Paketnamen und können nebene
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleQa           # app/build/outputs/apk/qa/app-qa.apk (R8, Debug-Signatur)
 ./gradlew :app:bundleRelease        # app/build/outputs/bundle/release/app-release.aab
-./gradlew :core:test :app:testDebugUnitTest   # alle 123 automatischen Tests (Kern 50, App 73)
+./gradlew :core:test :app:testDebugUnitTest   # alle 125 automatischen Tests (Kern 50, App 75)
 ./gradlew :app:lintDebug
 ```
 
